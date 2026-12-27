@@ -211,7 +211,7 @@ fails((d) => { d.flexspline.rootDiameterMm = 60; }, "flexspline: teeth must star
 nix develop -c bash -c 'npx vitest run src/mechanism/design.test.ts && npm run typecheck && npm run deps'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 8. The two gears
 

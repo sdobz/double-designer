@@ -82,3 +82,19 @@ Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--5-test-the-ge
 Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--6-the-design-file-and-its-parser--worker-1798411926182.log
 
 ### Done: 6. The design file and its parser
+
+## Task: 7-test-the-parser
+
+### Attempt 1: 7. Test the parser (2026-12-27T22:54)
+- Facts:
+  - Created `src/mechanism/design.test.ts` (11 tests): valid design drops `version`, unknown fields dropped, every error-table row from docs/interfaces.md § Design files with exact messages; positive-number row tried 0, -1, NaN, string, missing field.
+  - Valid design written as a literal in the test (no `designs/` or `node:fs` import), mirroring `designs/baseline.json`.
+  - `src/mechanism/design.ts` needed no changes — no real bug found. Verify exits 0 (vitest 11 passed, tsc, depcruise clean).
+- Dead ends:
+  - none
+- Next:
+  - ticked line 214 `- [x]`; nothing left in this task
+
+Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--7-test-the-parser--worker-1798412076820.log
+
+### Done: 7. Test the parser
