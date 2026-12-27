@@ -24,3 +24,19 @@ Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--1-acceptanc
 Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--2-move-the-circles-out-of-the-app--worker-1798407975384.log
 
 ### Done: 2. Move the circles out of the app
+
+## Task: 3-the-viewport-takes-a-shape
+
+### Attempt 1: 3. The viewport takes a shape (2026-12-27T21:48)
+- `Facts:`
+  - `src/app/demo.ts` created: `Move`, `Shape` (fields: `ReadonlySignal<{a,b}>`, `grab`), `Demo`, per docs/interfaces.md § Demos; `ReadonlySignal` is a type import from `@preact/signals`.
+  - `createCircles()` in `src/demos/circles.ts`: compiles `compileDiscs(typescriptBackend)` once, design in a `signal`, `fields` a `computed` that re-binds (`program.bind(params)` returns a `Field`, so no cast needed). `grab` uses `pickDisc` and returns a move function dispatching `moveDisc`. circles.ts now imports `Shape` (type) from `../app/demo.ts` and `typescriptBackend` at runtime — allowed; the only enforced direction is app→demos (task 11's rule).
+  - `mountViewport(canvas, shape)` in `src/app/viewport.ts`: three signals (view, size, drag); `drag.target` is `Move | null`; the paint effect tracks `shape.fields.value` and the animation frame re-reads `shape.fields.value` fresh before `paint(image, view, a, b)`. No demos/ imports.
+  - `main.tsx`: `useEffect` now does `mountViewport(canvas, createCircles())` — one shape per mount.
+  - Verified: full Verify command exits 0 (typecheck, 25 src tests, depcruise clean, node probe of createCircles, accept/01- 4 passed).
+- `Dead ends:` none; no pre-existing partial work from earlier attempts.
+- `Next:` task 4 (`src/app/needs.ts`).
+
+Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--3-the-viewport-takes-a-shape--worker-1798408115703.log
+
+### Done: 3. The viewport takes a shape

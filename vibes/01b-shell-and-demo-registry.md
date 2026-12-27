@@ -84,7 +84,7 @@ assert.ok(shape.fields.value.b(6, 0) < 0);
 ' && nix develop -c npx vitest run accept/01-
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 4. Typed needs
 

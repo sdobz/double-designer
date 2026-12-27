@@ -9,4 +9,5 @@ Facts every task should know. Prefer a check or a doc; keep this under 4 KB.
 - In a `requestAnimationFrame` callback, read signal values inside the callback, and allow for a canvas size of 0.
 - Playwright `page.evaluate` callbacks run in the page and can't see Node-side variables. Pass every value as an argument.
 - An acceptance test written before the app has never run past its first failure, so it may hold bugs. Planners: let the task that first makes it pass fix a real test bug, without weakening any check.
+- `Program.bind(params)` already returns a `Field`; a `computed` over the design re-binds into a fresh fields object on every change, so viewport effects track it.
 - `playwright-core` (no test runner) doesn't export `expect`: vitest's `expect` lacks `toBeVisible`/`toBeDisabled`/`toHaveAttribute`. Use `expect(locator.isVisible()).resolves.toBe(...)`, `isDisabled()`, `getAttribute()`; `expect.poll(fn).resolves.toBe/toEqual` works.

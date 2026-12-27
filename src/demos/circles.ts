@@ -1,5 +1,8 @@
+import { computed, signal } from "@preact/signals";
+import type { Shape } from "../app/demo.ts";
 import type { Backend, Field, Params, Program } from "../sdf/backend.ts";
 import { circle, lower, param, translate } from "../sdf/geometry.ts";
+import { typescriptBackend } from "../sdf/typescript.ts";
 
 export type DiscId = "a" | "b";
 interface Disc {
@@ -54,4 +57,32 @@ export function designParams(design: Design): Params {
 export function pickDisc(a: Field, b: Field, xMm: number, yMm: number): DiscId | null {
   if (b(xMm, yMm) < 0) return "b";
   return a(xMm, yMm) < 0 ? "a" : null;
+}
+
+export function createCircles(): Shape {
+  const programs = compileDiscs(typescriptBackend); // compiled once
+  const design = signal<Design>(initialDesign);
+  // A new fields object whenever the design changes; it only re-binds.
+  const fields = computed(() => {
+    const params = designParams(design.value);
+    return {
+      a: programs.a.bind(params),
+      b: programs.b.bind(params),
+    };
+  });
+  return {
+    fields,
+    grab(xMm, yMm) {
+      const id = pickDisc(fields.value.a, fields.value.b, xMm, yMm);
+      if (id === null) return null;
+      return (dxMm, dyMm) => {
+        design.value = reduceDesign(design.value, {
+          kind: "moveDisc",
+          id,
+          dxMm,
+          dyMm,
+        });
+      };
+    },
+  };
 }
