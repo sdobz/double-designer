@@ -113,3 +113,17 @@ Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--7-test-the-
 Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--8-mount-the-viewport-as-a-panel--worker-1798408877791.log
 
 ### Done: 8. Mount the viewport as a panel
+
+## Task: 9-the-shell
+
+### Attempt 1: 9. The shell (2026-12-27T22:03)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+Facts: created src/app/demo-list.tsx (demoListPanel), src/app/shell.tsx (Shell + private Column/demoWorkspace), rewrote main.tsx to render <Shell demos={demos}/>, added shell styles to index.html (main flex row; .workspace/.collapsed/.rail/.content; focus-visible outline; kept canvas rule). Column uses useLayoutEffect on `expanded` to focus the rail when focus was inside its content (contentRef.contains(document.activeElement) check). demoWorkspace is a mountable (name "Demo", needs ["demo"]) that useMemo's createShape, provides shape, mounts viewportPanel; the demo column wraps Mount in Provide key={demo.name} values={{demo}}.
+Dead ends: accept/01b-shell.test.ts had two real bugs, both fixed per the task's allowance without weakening any check. (1) `expect.poll(() => promise).resolves.toX` (12 places) throws `SyntaxError` in vitest 5.1.2; converted poll callbacks to `async` and dropped `.resolves`, matchers/values unchanged. (2) After collapsing the Circles column, one poll asserted Design Selection spans `x≈0, x+width≈800` — impossible because the test itself requires the collapsed Circles region to stay in the DOM (box ≤ 61, rail clickable to re-expand); per the documented 48px collapsed rail it is `752`, matching the test's own `width >= 739` model. Changed 800 → 752. Corrected the poll lesson in .ralph/LESSONS.md.
+Facts (extra): the Column focus-move effect works as written — Chrome has not blurred the hidden content's focus by the time `useLayoutEffect` runs, so `contentRef.contains(document.activeElement)` is true on collapse. Full Verify passes: typecheck, 43 unit tests, depcruise, 5/5 accept/01b. accept/01-see-an-sdf.test.ts now fails by design (nothing chooses Circles) — task 10.
+Next: task 10 — click the "Circles" button in accept/01-see-an-sdf.test.ts's beforeEach.
+
+Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--9-the-shell--worker-1798409012959.log
+
+### Done: 9. The shell
