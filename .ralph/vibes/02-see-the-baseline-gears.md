@@ -67,3 +67,18 @@ Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--4-new-geometr
 Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--5-test-the-geometry-nodes--worker-1798411533545.log
 
 ### Done: 5. Test the geometry nodes
+
+## Task: 6-the-design-file-and-its-parser
+
+### Attempt 1: 6. The design file and its parser (2026-12-27T22:52)
+- Facts:
+  - Created `designs/baseline.json` (values straight from `docs/interfaces.md` § Design files) and `src/mechanism/design.ts` with `Gear`, `Design`, `parseDesign` + private `isRecord` type guard; verify command exits 0.
+  - `parseDesign` builds results from explicit per-field object literals; the base-circle check compares diameters to `teeth * moduleMm * cos(a)` (no /2).
+  - Check order: object -> version -> gear-object (flexspline then circularSpline) -> field positive-number (declaration order) -> teeth whole >=3 -> tip/root/outside ordering -> base circle (flexspline then circularSpline).
+- Dead ends:
+  - Returning `{ ...flexspline }` from a `BaseGear & Record<string, number>` fails tsc (spread loses the named `outsideDiameterMm` property); explicit literals fix it.
+- Next: task 7 (test the parser).
+
+Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--6-the-design-file-and-its-parser--worker-1798411926182.log
+
+### Done: 6. The design file and its parser

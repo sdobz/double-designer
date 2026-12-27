@@ -196,7 +196,7 @@ fails((d) => { d.flexspline.rootDiameterMm = 60; }, "flexspline: teeth must star
 '
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 7. Test the parser
 
