@@ -1,23 +1,17 @@
-import { useEffect, useRef } from "preact/hooks";
 import { render } from "preact";
-import { mountViewport } from "./viewport.ts";
-import { createCircles } from "../demos/circles.ts";
+import { demos } from "../demos/registry.ts";
+import { Mount, Provide } from "./context.tsx";
+import { viewportPanel } from "./viewport-panel.tsx";
 
-function App() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current!;
-    return mountViewport(canvas, createCircles());
-  }, []);
-
-  return (
-    <main>
-      <canvas ref={canvasRef} />
-    </main>
-  );
-}
+const shape = demos[0].createShape();
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 
-render(<App />, app);
+render(
+  <main>
+    <Provide values={{ shape }}>
+      <Mount item={viewportPanel} />
+    </Provide>
+  </main>,
+  app
+);

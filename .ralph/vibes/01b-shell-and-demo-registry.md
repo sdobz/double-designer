@@ -101,3 +101,15 @@ Next:
 Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--7-test-the-layout-reducer--worker-1798408717112.log
 
 ### Done: 7. Test the layout reducer
+
+## Task: 8-mount-the-viewport-as-a-panel
+
+### Attempt 1: 8. Mount the viewport as a panel (2026-12-27T22:01)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- Facts: Created `src/app/context.tsx` (Provide merges values over inherited `useContext` result; Mount returns `mount(item, useContext(Ctx))`), `src/app/viewport-panel.tsx` (viewportPanel = mountable, name "Viewport", needs ["shape"], component holds canvas ref + effect calling mountViewport), `src/demos/registry.ts` (demos = [{ name: "Circles", createShape: createCircles }]), rewrote `src/app/main.tsx` (shape = demos[0].createShape() at module scope, renders `<main><Provide values={{ shape }}><Mount item={viewportPanel} /></Provide></main>`). Full Verify passed: typecheck, 43 unit tests, depcruise, 4 acceptance tests in accept/01-see-an-sdf.test.ts.
+- Dead ends: preact 11 root does NOT export `useContext` (import from "preact/hooks") and has no global `JSX` namespace (use `import type { JSX } from "preact"`).
+- Next: Task 9 — write `demo-list.tsx`, `shell.tsx` and have `main.tsx` render `<Shell demos={demos} />`.
+
+Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--8-mount-the-viewport-as-a-panel--worker-1798408877791.log
+
+### Done: 8. Mount the viewport as a panel

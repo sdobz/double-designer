@@ -182,7 +182,7 @@ The page still shows only the circles after this, but through the registry, the 
 test -f src/app/viewport-panel.tsx && test -f src/demos/registry.ts && nix develop -c bash -c 'npm run typecheck && npm test && npm run deps && npx vitest run accept/01-'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 9. The shell
 
