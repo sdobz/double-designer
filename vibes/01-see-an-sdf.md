@@ -104,7 +104,7 @@ assert.equal(graph.ops[graph.output].kind, "sub");
 '
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 5. TypeScript backend
 

@@ -55,3 +55,19 @@ Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--2-acceptance-test--worker
 Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--3-scalar-graph--worker-1798400354642.log
 
 ### Done: 3. Scalar graph
+
+## Task: 4-geometry-ast
+
+### Attempt 1: 4. Geometry AST (2026-12-27T19:40)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- `Facts:`
+  - Created `src/sdf/geometry.ts` per `docs/interfaces.md` § Geometry AST: `Value`, `Node` (circle + translate only), `param`, `circle`, `translate`, `lower` via the `nodes` table + generic `lowerNode`.
+  - `lowerNode` typechecked WITHOUT the allowed cast — the mapped `{ [K in NodeKind]: NodeDef<K> }` table indexes cleanly with `node.kind` and accepts the `Node` union. No cast needed, none used.
+  - `lower` reuses `createGraphBuilder` from `src/sdf/scalar.ts`; op dedup means one `sqrt` for a translated circle. `Value` numbers become `constant` ops, `{param}` becomes `param` ops.
+  - Full Verify (typecheck + node assertions) exits 0. No test file written (that is task 6).
+- `Dead ends:` none — passed first run.
+- `Next:` task 5 (TypeScript backend) — `lower` output is a plain `ScalarGraph`, ready for `typescriptBackend.compile`. Box ticked on line 107 of `vibes/01-see-an-sdf.md`.
+
+Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--4-geometry-ast--worker-1798400417049.log
+
+### Done: 4. Geometry AST
