@@ -56,7 +56,7 @@ Written before the app exists, so it must fail now, and only because there is no
 nix develop -c bash -c 'npm run typecheck || exit 1; mkdir -p build; if npm run accept > build/accept.log 2>&1; then echo "passed too early"; exit 1; fi; grep -q "no canvas in the page" build/accept.log && grep -Eq "4 failed" build/accept.log'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 3. Scalar graph
 
