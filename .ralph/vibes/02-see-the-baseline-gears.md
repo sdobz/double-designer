@@ -98,3 +98,26 @@ Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--6-the-design-
 Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--7-test-the-parser--worker-1798412076820.log
 
 ### Done: 7. Test the parser
+
+## Task: 8-the-two-gears
+
+### Attempt 1: 8. The two gears (2026-12-27T22:56)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+Result: unfinished; stopped after 180s without using a tool; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--8-the-two-gears--worker-1798412172603.log
+
+### Attempt 2: 8. The two gears (2026-12-27T23:13)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- Facts: `src/mechanism/gears.ts` exists (untracked, written by an earlier unrecorded run) and matches `docs/interfaces.md` § Gears exactly: private `toothedDisc(gear)` = `intersection(circle(outerRadiusMm), union(circle(innerRadiusMm), polarRepeat(involuteTooth(baseRadiusMm, baseHalfAngleRad), teeth)))`, all sizes `param(…)`, no literals; `gearParams` per the table. Typecheck + depcruise pass.
+- Facts: the SDF matches FreeCAD's real tooth profile. circularSpline: worst |field| over its 2664 outline points = 0.00449 mm (≤ 0.005, the documented worst chord, at a tip chord (12.125, 34.317)). flexspline: worst over the 288 tooth-profile edges (2592 pts: tip arcs, flanks, root chords) = 0.00214 mm at (33.140, −10.449), angle −17.5° (a root chord). Tooth phase is correct: teeth centred on +x in both.
+- Facts: the flexspline outline also contains 145 extra edges, all arcs at exactly r=37.000, together covering the full 360° — a complete circle at the tip radius. 504 of its points lie in gap regions (beyond the 0.62° tip corners, between teeth). Our correct solid toothed disc is +1.11288 mm from them at worst, at the gap centres, angles 2.5°+5k° (e.g. (−22.524, −29.354) at 232.5°). Exactly those 504 points fail the 0.005 assert; every other point in both outlines passes.
+- Facts: this circle is a seam wire of the FreeCAD solid, not the tooth outline: task 1's record says the flexspline's z=0 plane holds 433 in-band edges (288 profile + 145 circle) while z=5 holds a clean 288; the extraction kept the z=0 plane (most in-band edges). The FCStd at `/mnt/f/Dropbox/StrainWave/Printums/Attempt.FCStd` is accessible, but `nix shell … freecadcmd` currently fails in this environment ("unable to execute … No such file or directory", even `nix shell nixpkgs#hello -c 'echo hi'`), so the solid could not be re-inspected directly.
+- Dead ends: no spec-conforming SDF passes Verify: `flexspline()` must be the solid toothed disc per interfaces.md ("The flexspline is solid for now"), and no solid disc can be within 0.005 mm of points that lie 1.11 mm outside the toothed wire. Only a non-simple annulus `subtract(circle(37), toothedDisc)` (boundary = full tip circle + tooth wire) fits the data, which contradicts the spec. Regenerating the outline from the z=5 plane (or dropping the r=37 seam wire) is forbidden by this task ("Don't change the outline points").
+- Next: fix the data, then re-run: regenerate `designs/attempt.outlines.json` from the 288-edge z=5 profile of `InvoluteGear.Shape.brp` (e.g. prefer the plane whose in-band edges form the toothed wire, or drop in-band edges that are arcs of a full circle at the tip radius), then re-run task 8's Verify as-is — the committed `src/mechanism/gears.ts` should then pass both gears (expected worsts ≈ 0.00214 / 0.00449 mm).
+
+Result: blocked; outline data (task 1 artifact) contains a 145-edge r=37 seam circle that no spec-conforming SDF can match (worst 1.11288 mm at gap centres 2.5°+5k°); line 245 marked `[!] BLOCKED`.
+
+Result: blocked; src/mechanism/gears.ts is done and matches docs/interfaces.md § Gears; circularSpline passes (worst 0.00449 mm) and all 2592 flexspline tooth-profile points pass (worst 0.00214 mm), but the committed designs/attempt.outlines.json also contains 145 extra edges forming a full circle at the tip radius r=37 (a seam wire in the FreeCAD solid's z=0 plane, kept by the task-1 extraction). 504 of those points sit in gap regions where no solid toothed disc can come within 0.005 mm; worst distance is 1.11288 mm at the gap centres, angles 2.5°+5k° (e.g. (−22.524, −29.354) at 232.5°). Needs the outline regenerated from the clean 288-edge z=5 profile (or the seam wire dropped) before Verify can pass.; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--8-the-two-gears--worker-1798413229514.log
+
+### Replan (free-planner): split: Drop the r=37 seam circle from the flexspline outline data | 8. The two gears
+Why: Task 8's code is done and right (gears.ts matches docs/interfaces.md § Gears; SDF matches FreeCAD's tooth profile, worst 0.00214/0.00449 mm). What fails is the committed task-1 artifact: designs/attempt.outlines.json's flexspline set contains the clean 288-edge tooth wire (2592 points) plus a 145-edge seam wire, a full circle at r=37 from the FreeCAD solid's z=0 plane, kept by the extraction. 504 seam points sit in gap regions 1.11288 mm from any solid toothed disc (gap centres 2.5°+5k°), and task 8 forbids changing outline points, so it cannot pass as written. The data needs a separate fix first; it needs no FreeCAD (nix shell is broken here), because the seam circle can be dropped from the committed points.
