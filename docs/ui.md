@@ -109,7 +109,7 @@ workspace Demo
     does     pan, zoom, drag where the shape allows
 ```
 
-Demos: `circles`.
+Demos: `Circles`, `Gears`. Gears has nothing to drag, so every drag pans.
 
 ## Open
 

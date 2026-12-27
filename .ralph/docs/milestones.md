@@ -12,6 +12,9 @@ The real app in Chromium shows two overlapping circles with a red overlap that u
 
 ### Not planned: Should the gears replace the draggable circles in the app, with the milestone 01 acceptance test rewritten to check overlap, pan and zoom on the gears (dropping the drag check), or should the circles stay available as a second design file so that test keeps its current checks? I recommend replacing them, since `docs/design.md` says to replace rather than add beside.
 
+### Planned: vibes/02-see-the-baseline-gears.md
+Sample FreeCAD's own outlines into a JSON file first, then write an acceptance test that checks the app's real gear fields against those points and switches demos in the browser. An involute tooth has an exact, simple distance formula, so the gears need only a few new scalar operations and geometry nodes, a parsed design file and one registry entry.
+
 ## Task: 01b-shell-and-demo-registry
 
 ### Planned: vibes/01b-shell-and-demo-registry.md

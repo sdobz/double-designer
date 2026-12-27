@@ -28,6 +28,17 @@ Notes:
 The FCStd is a zip. `InvoluteGear.Shape.brp` and `InternalInvoluteGear.Shape.brp` are ASCII BREP files with the outlines
 FreeCAD actually generated, in the undeformed state. There is no reference for the flexed state.
 
+`designs/attempt.outlines.json` holds points sampled from them. `tools/extract-outlines.py` regenerates it, and runs inside FreeCAD
+because that reads the curves and their placements for us:
+
+```bash
+FCSTD=/mnt/f/Dropbox/StrainWave/Printums/Attempt.FCStd OUT=designs/attempt.outlines.json \
+  nix shell --inputs-from . nixpkgs#freecad -c freecadcmd tools/extract-outlines.py < /dev/null
+```
+
+Points are in each gear's own frame, with its placement removed. They cover the whole outline: flanks, tips and roots of every tooth.
+Tips and roots may be straight chords instead of arcs. On our arcs, the worst chord (a circular spline tip) would be about 0.0044 mm off.
+
 ## First estimate of overlap
 
 From a throwaway script using the rigid-tooth model in `architecture.md`. **Unverified**; milestone 03 should confirm or refute it.

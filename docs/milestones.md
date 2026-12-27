@@ -37,7 +37,7 @@ Not yet: property panes, restoring from the URL, hotkey overlays, a second demo.
   <!-- ralph: base=27058bf0bae4c4c7c70347e731c1cc16fc4f9022 -->
 
 ### Look at the shell
-- [!] Open the circles, then expand and collapse both columns. Does the space go where you expect?
+- [x] Open the circles, then expand and collapse both columns. Does the space go where you expect?
 
 ### 02 — See the baseline gears
 Involute teeth and polar repeat. Both gears, undeformed, from a design JSON file.
@@ -45,7 +45,8 @@ The gears are a second demo. The circles stay, with their drag check.
 **Done when** FreeCAD's own outline points lie on our boundary within 0.005 mm, and you can switch between the two demos.
 **Unknown:** how closely FreeCAD's fitted curves follow a true involute.
 
-- [ ] Done
+- [ ] Done → [02-see-the-baseline-gears.md](../vibes/02-see-the-baseline-gears.md)
+  <!-- ralph: base=264bcce97ce3d8212a1b6e6bfdd3ff058dbe6b36 -->
 
 ### Look at the gears
 - [!] Zoom in on a few teeth of each gear. Do the flanks, tips and roots match the FreeCAD design?

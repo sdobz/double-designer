@@ -19,7 +19,14 @@ interface OpFields {
   add: { a: Ref; b: Ref };
   sub: { a: Ref; b: Ref };
   mul: { a: Ref; b: Ref };
+  div: { a: Ref; b: Ref };
+  min: { a: Ref; b: Ref };
+  max: { a: Ref; b: Ref };
+  atan2: { a: Ref; b: Ref }; // a is y, b is x; result in -π ... π
   sqrt: { a: Ref };
+  floor: { a: Ref };
+  sin: { a: Ref };
+  cos: { a: Ref };
 }
 export type OpKind = keyof OpFields;
 export type OpOf<K extends OpKind> = { [P in K]: { kind: P } & OpFields[P] }[K];
@@ -35,7 +42,14 @@ export interface GraphBuilder {
   add(a: Ref, b: Ref): Ref;
   sub(a: Ref, b: Ref): Ref;
   mul(a: Ref, b: Ref): Ref;
+  div(a: Ref, b: Ref): Ref;
+  min(a: Ref, b: Ref): Ref;
+  max(a: Ref, b: Ref): Ref;
+  atan2(y: Ref, x: Ref): Ref;
   sqrt(a: Ref): Ref;
+  floor(a: Ref): Ref;
+  sin(a: Ref): Ref;
+  cos(a: Ref): Ref;
   build(output: Ref): ScalarGraph;
 }
 export function createGraphBuilder(): GraphBuilder;
@@ -52,6 +66,11 @@ export type Value = number | { readonly param: string }; // a literal, or a name
 interface NodeFields {
   circle: { readonly radiusMm: Value };                                     // centred on the origin
   translate: { readonly child: Node; readonly xMm: Value; readonly yMm: Value };
+  union: { readonly a: Node; readonly b: Node };
+  intersection: { readonly a: Node; readonly b: Node };
+  subtract: { readonly a: Node; readonly b: Node };                         // a without b
+  polarRepeat: { readonly child: Node; readonly count: Value };             // copies about the origin; the child sits on +x
+  involuteTooth: { readonly baseRadiusMm: Value; readonly baseHalfAngleRad: Value }; // centred on +x, no tip or root
 }
 type NodeKind = keyof NodeFields;
 type NodeOf<K extends NodeKind> = { [P in K]: { readonly kind: P } & NodeFields[P] }[K];
@@ -60,6 +79,11 @@ export type Node = NodeOf<NodeKind>;
 export function param(name: string): Value;
 export function circle(radiusMm: Value): Node;
 export function translate(child: Node, xMm: Value, yMm: Value): Node;
+export function union(a: Node, b: Node): Node;
+export function intersection(a: Node, b: Node): Node;
+export function subtract(a: Node, b: Node): Node;
+export function polarRepeat(child: Node, count: Value): Node;
+export function involuteTooth(baseRadiusMm: Value, baseHalfAngleRad: Value): Node;
 export function lower(node: Node): ScalarGraph;
 ```
 
@@ -68,7 +92,7 @@ One typed table holds what is known about each kind, and one generic function di
 ```ts
 interface Point { x: Ref; y: Ref }
 interface NodeDef<K extends NodeKind> { lower(node: NodeOf<K>, p: Point, g: GraphBuilder): Ref }
-const nodes: { [K in NodeKind]: NodeDef<K> } = { /* circle, translate */ };
+const nodes: { [K in NodeKind]: NodeDef<K> } = { /* one entry per kind */ };
 
 function lowerNode<K extends NodeKind>(node: NodeOf<K>, p: Point, g: GraphBuilder): Ref {
   return nodes[node.kind].lower(node, p, g);
@@ -79,8 +103,102 @@ If the compiler rejects that call, one commented cast inside `lowerNode` is allo
 
 - `circle` lowers to `sqrt(x*x + y*y) - radius`.
 - `translate` lowers its child at the point `(x - xMm, y - yMm)`.
+- `union` is `min(a, b)`, `intersection` is `max(a, b)`, and `subtract` is `max(a, 0 - b)`.
+- `polarRepeat` turns the point into the sector around +x, then lowers its child there:
+  `r = sqrt(x*x + y*y)`, `angle = atan2(y, x)`, `sector = 2π / count`,
+  `folded = angle - sector * floor(angle / sector + 0.5)`, child at `(r * cos(folded), r * sin(folded))`.
+  The child must fit inside its own sector.
+- `involuteTooth` is the region between two mirrored involutes of the base circle. `baseHalfAngleRad` is half the tooth's angle where
+  they meet the base circle. With `rb` the base radius:
+  `t = sqrt(max(x*x + y*y - rb*rb, 0))`, `angle = atan2(y, x)`, `absAngle = max(angle, 0 - angle)`,
+  distance `= rb * (absAngle - baseHalfAngleRad) + t - rb * atan2(t, rb)`.
+  Involutes of one circle are parallel curves, so outside the base circle this is the true distance to the nearer flank's curve.
+  Inside the base circle the sides are radial lines.
 
-Whether a node's distance is exact is not recorded yet. Both kinds are exact, and nothing reads it before measurement exists.
+Whether a node's distance is exact is not recorded yet, because nothing reads it before measurement exists. `union`, `intersection`,
+`subtract` and `polarRepeat` keep the boundary right but not always the distance.
+
+## Design files: `designs/` and `src/mechanism/design.ts`
+
+`designs/baseline.json` is the design the app shows. The values are from [baseline.md](baseline.md) and `designs/attempt.raw.json`.
+
+```json
+{
+  "version": 1,
+  "flexspline": {
+    "teeth": 72, "moduleMm": 1, "pressureAngleDeg": 20, "tipDiameterMm": 74, "rootDiameterMm": 69.5
+  },
+  "circularSpline": {
+    "teeth": 74, "moduleMm": 1, "pressureAngleDeg": 20, "tipDiameterMm": 72.8, "rootDiameterMm": 76.5,
+    "outsideDiameterMm": 80
+  }
+}
+```
+
+```ts
+// design.ts: pure
+export interface Gear {
+  readonly teeth: number;
+  readonly moduleMm: number;
+  readonly pressureAngleDeg: number;
+  readonly tipDiameterMm: number;
+  readonly rootDiameterMm: number;
+}
+export interface Design {
+  readonly flexspline: Gear;
+  readonly circularSpline: Gear & { readonly outsideDiameterMm: number };
+}
+export function parseDesign(json: unknown): Design; // drops version; throws Error on the first problem
+```
+
+Checks run in this order, for the file and then for `flexspline` before `circularSpline`. `<gear>` is the gear's key:
+
+| Problem | Message |
+|---|---|
+| the file isn't an object | `design must be an object` |
+| `version` isn't 1 | `unsupported design version: <version>` |
+| a gear isn't an object | `<gear> must be an object` |
+| a field isn't a finite number above 0 | `<gear>.<field> must be a positive number` |
+| `teeth` isn't whole, or is below 3 | `<gear>.teeth must be a whole number of at least 3` |
+| flexspline tip <= root | `flexspline.tipDiameterMm must be larger than rootDiameterMm` |
+| circular spline root <= tip | `circularSpline.rootDiameterMm must be larger than tipDiameterMm` |
+| circular spline outside <= root | `circularSpline.outsideDiameterMm must be larger than rootDiameterMm` |
+| the smaller of tip and root < `teeth * moduleMm * cos(pressure angle)` | `<gear>: teeth must start outside the base circle` |
+
+Use a type guard `isRecord(value: unknown): value is Record<string, unknown>`, not casts or `any`.
+
+`designs/attempt.outlines.json` holds points on the outlines FreeCAD generated, in mm, for checking only. The app never loads it:
+`{ "flexspline": [[x, y], ...], "circularSpline": [[x, y], ...] }`. See [baseline.md](baseline.md) § Tooth outlines.
+
+## Gears: `src/mechanism/gears.ts`
+
+```ts
+export function flexspline(): Node;
+export function circularSpline(): Node;
+export function gearParams(design: Design): Params; // for both gears
+```
+
+Both are undeformed and centred on the origin. A flexspline tooth is centred on +x, and so is a gap of the circular spline.
+The flexspline is solid for now: its inner wall comes with the wave generator.
+
+The circular spline is a disc with a gear-shaped hole, so both gears use one private function `toothedDisc(gear)`, where `gear` is
+`"flexspline"` or `"circularSpline"` and prefixes the parameter names:
+
+    intersection(circle(outerRadiusMm), union(circle(innerRadiusMm), polarRepeat(involuteTooth(baseRadiusMm, baseHalfAngleRad), teeth)))
+
+- `flexspline()` is `toothedDisc("flexspline")`.
+- `circularSpline()` is `subtract(circle(param("circularSpline.outsideRadiusMm")), toothedDisc("circularSpline"))`.
+
+| Parameter, after `<gear>.` | Value |
+|---|---|
+| `teeth` | `teeth` |
+| `innerRadiusMm` | half the smaller of tip and root diameter |
+| `outerRadiusMm` | half the larger |
+| `baseRadiusMm` | `teeth * moduleMm / 2 * cos(a)`, with `a` the pressure angle in radians |
+| `baseHalfAngleRad` | `π / (2 * teeth) + tan(a) - a` |
+| `outsideRadiusMm` | half `outsideDiameterMm`; circular spline only |
+
+Tooth and gap are equally wide on the pitch circle, because the baseline has no backlash or shift.
 
 ## Backend: `src/sdf/backend.ts` and `src/sdf/typescript.ts`
 
@@ -152,7 +270,10 @@ export interface Shape {
 export interface Demo { readonly name: string; createShape(): Shape }
 
 // src/demos/registry.ts
-export const demos: readonly Demo[]; // [{ name: "Circles", createShape: createCircles }]
+export const demos: readonly Demo[]; // Circles (createCircles), then Gears (createGears)
+
+// src/demos/gears.ts
+export function createGears(): Shape; // a: flexspline, b: circular spline
 
 // src/demos/circles.ts
 export type DiscId = "a" | "b";
@@ -171,6 +292,8 @@ export function createCircles(): Shape;
   `translate(circle(param("a.radiusMm")), param("a.xMm"), param("a.yMm"))`.
 - `createCircles` compiles once, holds the design in a `signal`, and makes `fields` a `computed` that only calls `bind`.
   `grab` uses `pickDisc`, and returns a function that dispatches `moveDisc` for that disc.
+- `createGears` imports `designs/baseline.json`, passes it through `parseDesign`, and compiles and binds both gears once. `fields` is a
+  `signal` that never changes, and `grab` always returns `null`, so a drag pans. The undeformed gears really do overlap in places.
 
 ## Needs: `src/app/needs.ts` and `src/app/context.tsx`
 
