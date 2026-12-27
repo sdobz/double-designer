@@ -164,7 +164,7 @@ assert.equal(toggle(split, "demo").collapsed, "demo");
 nix develop -c bash -c 'npx vitest run src/app/layout.test.ts && npm run typecheck'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 8. Mount the viewport as a panel
 

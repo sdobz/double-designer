@@ -84,3 +84,20 @@ Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--5-test-the-
 Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--6-layout-reducer--worker-1798408655536.log
 
 ### Done: 6. Layout reducer
+
+## Task: 7-test-the-layout-reducer
+
+### Attempt 1: 7. Test the layout reducer (2026-12-27T21:58)
+Facts:
+- Created `src/app/layout.test.ts` (vitest, no config file needed — bare `npx vitest run` works); stub `Demo` via `{ name, createShape }` per `src/app/demo.ts`.
+- `reduceLayout` returns the *same* Layout object on a blocked toggle, so the no-mutation test only uses actions that change state; the blocked-returns-same-ref case is tested separately with `toBe`.
+- All required cases covered; `src/app/layout.ts` unchanged (no bugs found).
+Dead ends:
+- First draft asserted `start` equals the pre-action snapshot on every iteration of a loop — trivially false after step 1.
+- Second draft built the snapshot array from `seen` before the loop (`seen` had one entry → `undefined` comparisons). Correct pattern: push the layout and its snapshot *before* each `reduceLayout` call — a snapshot taken after the call would mask in-place mutation, since `seen` holds the same object references.
+Next:
+- Done; line 167 ticked, verify rc=0 (10 tests, typecheck clean).
+
+Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--7-test-the-layout-reducer--worker-1798408717112.log
+
+### Done: 7. Test the layout reducer
