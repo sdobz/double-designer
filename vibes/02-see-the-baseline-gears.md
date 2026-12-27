@@ -243,13 +243,36 @@ for (const [key, node] of [["flexspline", flexspline()], ["circularSpline", circ
 ```
 
 - [ ] Drop the r=37 seam circle from the flexspline outline data
-  <!-- ralph: family=8-the-two-gears free=1 -->
-  - Fix designs/attempt.outlines.json: its flexspline set is the clean 288-edge tooth wire (2592 points, all within 0.00214 mm of the SDF) plus a 145-edge seam circle at r=37 (FreeCAD solid's z=0 plane). 504 seam points are in gaps, worst 1.11288 mm away (gap centres 2.5°+5k°). This task is the sanctioned data fix; task 8's 'don't change outline points' is about not fudging formulas.
-  - Create tools/clean-outlines.mjs (run: nix develop -c node tools/clean-outlines.mjs). For flexspline: (1) drop every point in a maximal run of consecutive points with |hypot(x,y) - 37| < 1e-3 of length > 20 (a tip arc is a run of at most 11; the seam circle is one long run); (2) then drop any remaining flexspline point with |SDF| > 0.004, importing flexspline, gearParams, parseDesign, lower, typescriptBackend exactly like task 8's Verify and binding designs/baseline.json. (The 2592 tooth points are all ≤ 0.00214, so both steps keep them.)
-  - Copy circularSpline through untouched (it is clean: worst 0.00449). Write the JSON back compact, separators (",",""), final newline.
-  - No FreeCAD needed and nix shell is broken here: work only from the committed JSON.
-  - Don't move, rotate or add points, don't touch src/ or the tolerance.
-  - Don't fix tools/extract-outlines.py (it needs FreeCAD to re-run, which is unavailable).
+  <!-- ralph: family=8-the-two-gears free=1 paid=1 -->
+  Your FIRST action: run the command below exactly as written with your shell tool. Do not analyse the data or design your own filter first. It rewrites only designs/attempt.outlines.json (9 points per edge; drops gap arcs of the seam circle, keeps one tip arc per tooth). Then run Verify. Do not edit src/, tools/ or any tolerance.
+  ```bash
+  nix develop -c node --input-type=module <<'EOF'
+  import { readFileSync, writeFileSync } from "node:fs";
+  import { parseDesign } from "./src/mechanism/design.ts";
+  import { flexspline, gearParams } from "./src/mechanism/gears.ts";
+  import { lower } from "./src/sdf/geometry.ts";
+  import { typescriptBackend } from "./src/sdf/typescript.ts";
+  const read = (p) => JSON.parse(readFileSync(p, "utf8"));
+  const file = "designs/attempt.outlines.json";
+  const data = read(file);
+  const field = typescriptBackend.compile(lower(flexspline())).bind(gearParams(parseDesign(read("designs/baseline.json"))));
+  const pts = data.flexspline;
+  if (pts.length % 9 !== 0) throw new Error("not 9 per edge: " + pts.length);
+  const others = [];
+  const tips = new Map();
+  const len = (e) => Math.hypot(e[8][0] - e[0][0], e[8][1] - e[0][1]);
+  for (let i = 0; i < pts.length; i += 9) {
+    const e = pts.slice(i, i + 9);
+    if (e.some(([x, y]) => Math.abs(field(x, y)) > 0.004)) continue;
+    if (!e.every(([x, y]) => Math.abs(Math.hypot(x, y) - 37) < 0.001)) { others.push(e); continue; }
+    const tooth = (Math.round(Math.atan2(e[4][1], e[4][0]) * 36 / Math.PI) + 72) % 72;
+    if (!tips.has(tooth) || len(e) > len(tips.get(tooth))) tips.set(tooth, e);
+  }
+  data.flexspline = [...others, ...tips.values()].flat();
+  console.log("before", pts.length, "after", data.flexspline.length, "tips", tips.size);
+  writeFileSync(file, JSON.stringify(data) + "\n");
+  EOF
+  ```
   Verify:
   ```bash
   nix develop -c bash -c 'npm run typecheck && npm run deps' && nix develop -c node --input-type=module -e '
@@ -273,7 +296,7 @@ for (const [key, node] of [["flexspline", flexspline()], ["circularSpline", circ
   '
   ```
 - [ ] 8. The two gears
-  <!-- ralph: family=8-the-two-gears free=1 -->
+  <!-- ralph: family=8-the-two-gears free=1 paid=1 -->
   - src/mechanism/gears.ts already exists and matches docs/interfaces.md § Gears: private toothedDisc, flexspline, circularSpline, gearParams, every size a param(...). Do not rewrite it; if Verify fails, look for a mistake in the formulas, not the data.
   - Known from the record: circularSpline worst 0.00449 mm (a tip chord at (12.125, 34.317)); flexspline tooth wire worst 0.00214 mm at (33.140, −10.449).
   - Don't write a test file (task 9) or a demo (task 10). Don't change the outline points or the tolerance.

@@ -121,3 +121,11 @@ Result: blocked; src/mechanism/gears.ts is done and matches docs/interfaces.md �
 
 ### Replan (free-planner): split: Drop the r=37 seam circle from the flexspline outline data | 8. The two gears
 Why: Task 8's code is done and right (gears.ts matches docs/interfaces.md § Gears; SDF matches FreeCAD's tooth profile, worst 0.00214/0.00449 mm). What fails is the committed task-1 artifact: designs/attempt.outlines.json's flexspline set contains the clean 288-edge tooth wire (2592 points) plus a 145-edge seam wire, a full circle at r=37 from the FreeCAD solid's z=0 plane, kept by the extraction. 504 seam points sit in gap regions 1.11288 mm from any solid toothed disc (gap centres 2.5°+5k°), and task 8 forbids changing outline points, so it cannot pass as written. The data needs a separate fix first; it needs no FreeCAD (nix shell is broken here), because the seam circle can be dropped from the committed points.
+
+### Attempt 1: Drop the r=37 seam circle from the flexspline outline data (2026-12-27T23:42)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+Result: no progress; stopped after 180s without using a tool; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--8-the-two-gears--worker-1798414979684.log
+
+### Replan (replan): rewrite: Drop the r=37 seam circle from the flexspline outline data
+Why: Both recent attempts that stalled were stopped after 180s without using a tool, so the worker is given the exact command to run. The old run-length rule also depends on edge order, which is unverified. tools/extract-outlines.py writes 9 points per edge, so an order-independent per-edge filter works. No script file is created. Verify is unchanged.
