@@ -11,3 +11,8 @@ The real app in Chromium shows two overlapping circles with a red overlap that u
 ## Task: 02-see-the-baseline-gears
 
 ### Not planned: Should the gears replace the draggable circles in the app, with the milestone 01 acceptance test rewritten to check overlap, pan and zoom on the gears (dropping the drag check), or should the circles stay available as a second design file so that test keeps its current checks? I recommend replacing them, since `docs/design.md` says to replace rather than add beside.
+
+## Task: 01b-shell-and-demo-registry
+
+### Planned: vibes/01b-shell-and-demo-registry.md
+Move the circles out of the viewport behind a small Shape interface first, then build typed needs and a layout reducer as pure, tested modules, and wire them into a shell checked in real Chromium. The layout stores at most one collapsed column, so both can never be collapsed.

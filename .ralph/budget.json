@@ -28,6 +28,13 @@
       "model": "anthropic/claude-opus-5-6",
       "for": "docs/milestones.md: 02 — See the baseline gears",
       "usd": 0.075414
+    },
+    {
+      "date": "2026-12-27T21:37",
+      "role": "expand",
+      "model": "anthropic/claude-opus-5-6",
+      "for": "docs/milestones.md: 01b — Shell and demo registry",
+      "usd": 0.919197
     }
   ]
 }

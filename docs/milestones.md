@@ -4,6 +4,7 @@ The whole arc, kept minimal on purpose. Run it with `pi-ralph docs/milestones.md
 Each goal is planned only when it is next, against the code as it is by then. Boxes marked `- [!]` are yours.
 
 Every plan follows `docs/design.md`: make room first, name what each task replaces, and consolidate before finishing.
+UI work follows `docs/ui.md`: a milestone that changes workspaces or panels updates its outline first.
 
 ## Validate: reproduce the existing design
 
@@ -18,13 +19,33 @@ Also sets up `tools/check`: types, tests, dependency direction and unused export
 ### Look at the circles
 - [x] Drag one, zoom and pan. Is the red overlap exactly where the circles cross, and does it feel immediate?
 
+### 01b — Shell and demo registry
+The workspace shell from `docs/ui.md`: Design Selection, a demo registry, and the circles as its first demo.
+Panel and workspace needs are typed and gathered at mount, as in `docs/ui.md` § Needs are typed.
+**Done when** all of these hold:
+- on load only Design Selection shows, filling the screen;
+- choosing the circles opens them in a workspace to the right, and Design Selection collapses to a narrow column;
+- expanding it again splits the screen 50-50, and either workspace can be collapsed by hand, but never both;
+- these controls work from the keyboard;
+- a test shows that mounting with a missing need throws an error naming the panel and the key;
+- the type check rejects a component being given a structure without a required field;
+- the milestone 01 test passes, changed only to choose the circles first.
+
+Not yet: property panes, restoring from the URL, hotkey overlays, a second demo.
+
+- [ ] Done → [01b-shell-and-demo-registry.md](../vibes/01b-shell-and-demo-registry.md)
+  <!-- ralph: base=27058bf0bae4c4c7c70347e731c1cc16fc4f9022 -->
+
+### Look at the shell
+- [!] Open the circles, then expand and collapse both columns. Does the space go where you expect?
+
 ### 02 — See the baseline gears
 Involute teeth and polar repeat. Both gears, undeformed, from a design JSON file.
-**Done when** FreeCAD's own outline points lie on our boundary within 0.005 mm.
+The gears are a second demo. The circles stay, with their drag check.
+**Done when** FreeCAD's own outline points lie on our boundary within 0.005 mm, and you can switch between the two demos.
 **Unknown:** how closely FreeCAD's fitted curves follow a true involute.
 
-- [!] Done
-  BLOCKED: Should the gears replace the draggable circles in the app, with the milestone 01 acceptance test rewritten to check overlap, pan and zoom on the gears (dropping the drag check), or should the circles stay available as a second design file so that test keeps its current checks? I recommend replacing them, since `docs/design.md` says to replace rather than add beside.
+- [ ] Done
 
 ### Look at the gears
 - [!] Zoom in on a few teeth of each gear. Do the flanks, tips and roots match the FreeCAD design?
