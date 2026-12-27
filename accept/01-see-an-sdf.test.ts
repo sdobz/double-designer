@@ -19,6 +19,7 @@ let vite: ViteDevServer;
 let browser: Browser;
 let page: Page;
 let url = "";
+let canvasLeft = 0;
 
 beforeAll(async () => {
   vite = await createServer({ server: { port: 4180 } });
@@ -40,8 +41,18 @@ beforeEach(async () => {
   page = await browser.newPage({ viewport: { width: 800, height: 600 } });
   await page.goto(url);
   await page.waitForSelector("main");
+  await page.getByRole("button", { name: "Circles" }).click();
   const canvas = await page.waitForSelector("main canvas", { timeout: 3000 }).catch(() => null);
   if (canvas === null) throw new Error("no canvas in the page");
+  canvasLeft = (await page.locator("main canvas").boundingBox())!.x;
+  await page.setViewportSize({ width: 800 + canvasLeft, height: 600 });
+  await expect.poll(async () => {
+    const size = await page.evaluate(() => {
+      const c = document.querySelector<HTMLCanvasElement>("main canvas")!;
+      return [c.width, c.height] as [number, number];
+    });
+    return size[0] === 800 && size[1] === 600;
+  }).toBe(true);
 });
 
 afterEach(async () => {
@@ -104,9 +115,9 @@ function overlapMismatches(): Promise<number> {
 }
 
 async function drag(x0: number, y0: number, x1: number, y1: number): Promise<void> {
-  await page.mouse.move(x0, y0);
+  await page.mouse.move(x0 + canvasLeft, y0);
   await page.mouse.down();
-  await page.mouse.move(x1, y1, { steps: 10 });
+  await page.mouse.move(x1 + canvasLeft, y1, { steps: 10 });
   await page.mouse.up();
 }
 
@@ -135,7 +146,7 @@ test("dragging the background pans", async () => {
 
 test("the wheel zooms about the pointer", async () => {
   const before = await overlapPixels();
-  await page.mouse.move(440, 300);
+  await page.mouse.move(440 + canvasLeft, 300);
   await page.mouse.wheel(0, -500);
   await expect.poll(async () => {
     const after = await overlapPixels();

@@ -218,7 +218,7 @@ includes making that room. Every position, color and assertion stays as it is.
 nix develop -c bash -c 'npm run typecheck && npx vitest run accept/'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 11. Enforce the boundary, and accept
 

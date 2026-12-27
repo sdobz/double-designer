@@ -127,3 +127,15 @@ Next: task 10 — click the "Circles" button in accept/01-see-an-sdf.test.ts's b
 Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--9-the-shell--worker-1798409012959.log
 
 ### Done: 9. The shell
+
+## Task: 10-milestone-01-test-chooses-the-circles-first
+
+### Attempt 1: 10. Milestone 01 test chooses the circles first (2026-12-27T22:10)
+- `Facts:` `accept/01-see-an-sdf.test.ts` now: clicks `getByRole("button", { name: "Circles" })` in `beforeEach` after the `main` wait; reads `page.locator("main canvas").boundingBox()!.x` into file-level `let canvasLeft = 0`; sets viewport to `800 + canvasLeft` x 600; `expect.poll(async () => …).toBe(true)` on `canvas.width === 800 && canvas.height === 600` (read via `page.evaluate`). `canvasLeft` added to x only in `drag()` (both moves) and the wheel test's `page.mouse.move`. No numbers/colors/assertions in the four tests touched.
+- `Facts:` The "Circles" button is rendered in `src/app/demo-list.tsx` (plain text `{demo.name}`), so `getByRole("button", { name: "Circles" })` matches. Verify passed on first run: typecheck clean, 9/9 acceptance tests green in ~3 s.
+- `Dead ends:` none — task as written worked first try.
+- `Next:` task 10 complete; box ticked.
+
+Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--10-milestone-01-test-chooses-the-circles-first--worker-1798409410373.log
+
+### Done: 10. Milestone 01 test chooses the circles first
