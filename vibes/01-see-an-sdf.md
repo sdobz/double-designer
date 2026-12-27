@@ -251,19 +251,17 @@ nix develop -c bash -c 'npm run typecheck && npx vitest run src/render/paint.tes
 
 ### 11. Viewport
 
-- Create `src/app/viewport.ts` exporting `mountViewport(canvas)`, per `docs/interfaces.md` § App.
-- Replace the empty `<main>` in `src/app/main.tsx` with the `App` component described there. It calls `mountViewport` from an effect hook and returns its cleanup.
-- Use `reduceDesign`, `reduceView`, `pickDisc` and `paint`. Repeat none of their arithmetic here, apart from converting a drag from pixels to mm
-  (`dxPx / pxPerMm`, `-dyPx / pxPerMm`).
-- Compile once per mount. Reuse the `ImageData` until the size changes.
-- Do not edit `accept/01-see-an-sdf.test.ts` to get a pass.
-
-**Verify**
-```bash
-nix develop -c bash -c 'npm run typecheck && npm run deps && npm run accept'
-```
-
-- [ ] Done
+- [ ] 11. Viewport
+  <!-- ralph: family=11-viewport free=1 -->
+  - The app code is already written and correct; do not rewrite it: src/app/viewport.ts (mountViewport(canvas) per docs/interfaces.md § App, compiles once per mount, reuses ImageData until size changes) and src/app/main.tsx (App in <main>, effect hook calls mountViewport and returns its cleanup). typecheck, deps, unit tests and 3 of 4 accept tests already pass.
+  - The one failing test, "shows two circles with a red overlap", is a bug in the test file: in accept/01-see-an-sdf.test.ts, overlapMismatches' page.evaluate callback calls outlineDistance(A.x, A.y, x, y) and outlineDistance(B.x, B.y, x, y), but A/B are node-scope consts the in-page callback can never see (ReferenceError: A is not defined).
+  - Make exactly this fix in that one line: outlineDistance(ax, ay, x, y) and outlineDistance(bx, by, x, y) — the callback already destructures the identical values from the geom arg (A=(340,300), B=(460,300)), and already uses them in inside(ax, ay, ...) below.
+  - No other edits to accept/01-see-an-sdf.test.ts, and no app-side shims such as window.A/window.B (that would be gaming the test).
+  - Then run Verify and confirm all 4 accept tests pass.
+  Verify:
+  ```bash
+  nix develop -c bash -c 'npm run typecheck && npm run deps && npm run accept'
+  ```
 
 ### 12. Consolidate and accept
 

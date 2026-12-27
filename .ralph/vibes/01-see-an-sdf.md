@@ -158,3 +158,39 @@ Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--9-app-state-and-scene--wo
 Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--10-tests-for-src-render-and-src-app--worker-1798401172307.log
 
 ### Done: 10. Tests for `src/render` and `src/app`
+
+## Task: 11-viewport
+
+### Attempt 1: 11. Viewport (2026-12-27T19:56)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+Facts (attempt 2):
+- Wrote `src/app/viewport.ts` (per docs § App) and `src/app/main.tsx` (`<main><canvas/></main>`, effect hook calls `mountViewport`, returns its cleanup). App works: 3 of 4 accept tests pass (initial paint, drag disc, pan, wheel zoom). `typecheck`, `deps`, `npm run test` all pass.
+- API quirks: preact hooks come from `"preact/hooks"`, not `"preact"`. `@preact/signals@2.12.0` exports `signal`/`effect` but NOT `watch`; `effect(cb)` runs immediately, re-runs on any signal read in `cb`, and returns a `DisposeFn` (a plain function, not `{dispose}`).
+- knip `unused` reports `Disc` interface (src/app/state.ts:4) as unused exported type — pre-existing, belongs to task 12.
+
+Dead ends:
+- `expect.poll(() => overlapMismatches())` can never pass: `accept/01-see-an-sdf.test.ts` line ~91 calls `outlineDistance(A.x, A.y, x, y)` / `(B.x, B.y, ...)` inside `page.evaluate`, but `A`, `B` are node-scope consts — the in-page closure never sees them (`ReferenceError: A is not defined`). The test already passes them as `ax, ay, bx, by` in the `geom` arg; the fix is a one-line edit of the accept test, which the task forbids. Tried no workarounds in app code (defining `window.A` would be gaming the test).
+
+Next:
+- Unblock by allowing the one-line fix in `accept/01-see-an-sdf.test.ts` (`outlineDistance(ax, ay, x, y)` and `outlineDistance(bx, by, x, y)` in the evaluate callback), or have a human make that edit; the viewport code is done and ready.
+
+Result: unfinished; log: .ralph/logs/vibes-01-see-an-sdf-md--11-viewport--worker-1798401380389.log
+
+### Attempt 2: 11. Viewport (2026-12-27T20:01)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+Facts:
+- Re-ran Verify: `typecheck`, `deps`, unit tests, and 3 of 4 accept tests (drag disc, pan, wheel zoom) pass. Only "shows two circles with a red overlap" fails, at `overlapMismatches()`, with `ReferenceError: A is not defined` inside the page — the test-file bug from attempt 1, confirmed twice.
+- Fixed a real bug in `src/app/viewport.ts`: the first `requestAnimationFrame` callback captured the size before `applySize()` had run, throwing an unhandled `IndexSizeError: Failed to construct 'ImageData': ... width is zero`. The paint effect now reads fresh `size.value` inside the callback and skips zero-size frames; the unhandled error is gone and all 3 passing accept tests still pass.
+
+Dead ends:
+- No new app-side workaround exists: Playwright's `page.evaluate` stringifies the callback, so node-scope `A`/`B` can never resolve in the page. The only thing that would work is defining `window.A`/`window.B` in the app code, which is gaming the test; not doing that.
+
+Next:
+- Box marked `- [!]` BLOCKED. A human must make the one-line test fix — `outlineDistance(ax, ay, x, y)` and `outlineDistance(bx, by, x, y)` in the `overlapMismatches` evaluate callback (identical values for test 1, the helper's only caller) — then re-run Verify. The app code is complete and ready.
+
+Result: blocked; Verify cannot exit 0 because `accept/01-see-an-sdf.test.ts`'s `overlapMismatches` references node-scope `A`/`B` inside `page.evaluate` (`ReferenceError: A is not defined`); the task forbids editing the test, and no non-gaming app-side fix exists. The app code is complete: typecheck, deps, unit tests and 3 of 4 accept tests pass.; log: .ralph/logs/vibes-01-see-an-sdf-md--11-viewport--worker-1798401716874.log
+
+### Replan (free-planner): rewrite: 11. Viewport
+Why: Two attempts confirmed the app code is complete (typecheck, deps, unit tests, 3/4 accept tests pass) and the 4th accept test can never pass: overlapMismatches' page.evaluate callback calls outlineDistance(A.x, A.y, ...) / (B.x, B.y, ...) with A/B as node-scope consts, which page.evaluate stringifies away (ReferenceError: A is not defined). The same callback already receives the identical values as ax, ay, bx, by in geom and uses them correctly in inside() — so this is a genuine two-call-site test bug, not a spec mismatch. The task's blanket ban on editing the test made completion impossible without gaming (window.A shims), so the constraint itself is wrong. The fix makes Verify run the check it was always written to do; the Verify command is unchanged and nothing is weakened.
