@@ -194,3 +194,21 @@ Result: blocked; Verify cannot exit 0 because `accept/01-see-an-sdf.test.ts`'s `
 
 ### Replan (free-planner): rewrite: 11. Viewport
 Why: Two attempts confirmed the app code is complete (typecheck, deps, unit tests, 3/4 accept tests pass) and the 4th accept test can never pass: overlapMismatches' page.evaluate callback calls outlineDistance(A.x, A.y, ...) / (B.x, B.y, ...) with A/B as node-scope consts, which page.evaluate stringifies away (ReferenceError: A is not defined). The same callback already receives the identical values as ax, ay, bx, by in geom and uses them correctly in inside() — so this is a genuine two-call-site test bug, not a spec mismatch. The task's blanket ban on editing the test made completion impossible without gaming (window.A shims), so the constraint itself is wrong. The fix makes Verify run the check it was always written to do; the Verify command is unchanged and nothing is weakened.
+
+### Attempt 1: 11. Viewport (2026-12-27T20:08)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+Facts:
+- Post-replan task allows the one-line test fix: changed `outlineDistance(A.x, A.y, x, y) || outlineDistance(B.x, B.y, x, y)` to `outlineDistance(ax, ay, x, y) || outlineDistance(bx, by, x, y)` in `overlapMismatches`' page.evaluate callback (accept/01-see-an-sdf.test.ts). ax/ay/bx/by are the identical values already destructured from the `geom` arg, and already used in `inside()` — same check, no weakening.
+- Verify passes: `nix develop -c bash -c 'npm run typecheck && npm run deps && npm run accept'` → typecheck clean, depcruise no violations (19 modules), all 4 accept tests pass (2.41s).
+- No app-code changes this run; src/app/viewport.ts and src/app/main.tsx are final from attempts 1–2.
+
+Dead ends:
+- None new (prior dead ends confirmed by replan; the test-file ban was lifted by the rewrite).
+
+Next:
+- Task complete; checkbox ticked on line 254.
+
+Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--11-viewport--worker-1798402108803.log
+
+### Done: 11. Viewport

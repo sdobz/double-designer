@@ -91,7 +91,7 @@ function overlapMismatches(): Promise<number> {
     let bad = 0;
     for (let y = 0; y < canvas.height; y++) {
       for (let x = 0; x < canvas.width; x++) {
-        if (outlineDistance(A.x, A.y, x, y) <= 1 || outlineDistance(B.x, B.y, x, y) <= 1) continue;
+        if (outlineDistance(ax, ay, x, y) <= 1 || outlineDistance(bx, by, x, y) <= 1) continue;
         const i = (y * canvas.width + x) * 4;
             const isOverlap =
           img.data[i] === rgb[0] && img.data[i + 1] === rgb[1] && img.data[i + 2] === rgb[2];

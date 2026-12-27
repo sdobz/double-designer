@@ -251,7 +251,7 @@ nix develop -c bash -c 'npm run typecheck && npx vitest run src/render/paint.tes
 
 ### 11. Viewport
 
-- [ ] 11. Viewport
+- [x] 11. Viewport
   <!-- ralph: family=11-viewport free=1 -->
   - The app code is already written and correct; do not rewrite it: src/app/viewport.ts (mountViewport(canvas) per docs/interfaces.md § App, compiles once per mount, reuses ImageData until size changes) and src/app/main.tsx (App in <main>, effect hook calls mountViewport and returns its cleanup). typecheck, deps, unit tests and 3 of 4 accept tests already pass.
   - The one failing test, "shows two circles with a red overlap", is a bug in the test file: in accept/01-see-an-sdf.test.ts, overlapMismatches' page.evaluate callback calls outlineDistance(A.x, A.y, x, y) and outlineDistance(B.x, B.y, x, y), but A/B are node-scope consts the in-page callback can never see (ReferenceError: A is not defined).
