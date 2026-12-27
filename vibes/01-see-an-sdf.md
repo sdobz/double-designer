@@ -168,7 +168,7 @@ echo 'export const planted = 1;' > src/sdf/planted.ts
 tools/check | tail -n 1 | grep -qx 'CHECK FAIL unused' || exit 1
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 8. View and paint
 

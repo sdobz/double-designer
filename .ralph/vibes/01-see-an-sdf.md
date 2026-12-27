@@ -105,3 +105,15 @@ Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--5-typescript-backend--wor
 Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--6-tests-for-src-sdf--worker-1798400659956.log
 
 ### Done: 6. Tests for `src/sdf`
+
+## Task: 7-tools-check
+
+### Attempt 1: 7. `tools/check` (2026-12-27T19:47)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- Facts: created tools/check (bash, cds to repo root, re-execs `nix develop --command tools/check` when CHROMIUM_PATH unset, runs typecheck/test/deps/unused logging to build/check/<step>.log, prints ok <step> / CHECK PASS / CHECK FAIL <step>); created .dependency-cruiser.cjs per docs/interfaces.md; created knip.json (entry src/app/main.tsx + test files, project src/accept globs). knip 6.59.0 is clean with no unused exports, no ignore rules needed.
+- Dead ends: none.
+- Next: done. Full Verify passed (VERIFY_OK via bgrun check1, log .ralph/logs/check1.log); line 171 ticked.
+
+Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--7-tools-check--worker-1798400860275.log
+
+### Done: 7. `tools/check`

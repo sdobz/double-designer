@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if [ -z "${CHROMIUM_PATH:-}" ]; then
+  exec nix develop --command tools/check "$@"
+fi
+
+if [ ! -d node_modules ]; then
+  npm ci
+fi
+
+mkdir -p build/check
+for step in typecheck test deps unused; do
+  if npm run "$step" > "build/check/$step.log" 2>&1; then
+    echo "ok $step"
+  else
+    tail -n 30 "build/check/$step.log"
+    echo "CHECK FAIL $step"
+    exit 1
+  fi
+done
+echo "CHECK PASS"
