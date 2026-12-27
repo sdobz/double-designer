@@ -38,3 +38,20 @@ Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--1-dev-shell-and-packages-
 Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--2-acceptance-test--worker-1798400075222.log
 
 ### Done: 2. Acceptance test
+
+## Task: 3-scalar-graph
+
+### Attempt 1: 3. Scalar graph (2026-12-27T19:39)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- `Facts:`
+  - Created `src/sdf/scalar.ts` exactly per `docs/interfaces.md` § Scalar graph; closed over `ops: ScalarOp[]` + `Map<string, Ref>` keyed by `JSON.stringify(op)` for dedup.
+  - `build()` copies ops (`[...ops]`) so the graph is a plain JSON-serializable object; also range-checks the output ref.
+  - Verify command (typecheck + node assertions incl. dedup, op order, output=6, JSON round-trip, `RangeError: constant must be finite: NaN`) exits 0.
+- `Dead ends:`
+  - None — first attempt passed on the first run.
+- `Next:`
+  - Task 5 (evaluation) can consume `ScalarGraph` as-is; `build()` output is frozen-safe plain data.
+
+Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--3-scalar-graph--worker-1798400354642.log
+
+### Done: 3. Scalar graph

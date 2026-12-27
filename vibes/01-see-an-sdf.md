@@ -80,7 +80,7 @@ assert.throws(() => g.constant(NaN), /constant must be finite: NaN/);
 '
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 4. Geometry AST
 
