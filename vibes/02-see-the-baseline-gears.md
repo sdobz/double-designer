@@ -50,7 +50,7 @@ for (const [key, teeth, inner, outer] of [["flexspline", 72, 34.75, 37], ["circu
 '
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 2. Acceptance test
 

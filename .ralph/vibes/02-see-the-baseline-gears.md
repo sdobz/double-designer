@@ -1,0 +1,16 @@
+# Record: vibes/02-see-the-baseline-gears.md
+
+## Task: 1-extract-freecad-s-outline-points
+
+### Attempt 1: 1. Extract FreeCAD's outline points (2026-12-27T22:27)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+- Facts: FCStd found at `/mnt/f/Dropbox/StrainWave/Printums/Attempt.FCStd` (path from docs/baseline.md § Tooth outlines). Wrote `tools/extract-outlines.py` per spec (zipfile + temp `.brp` + `Part.Shape().read` + empty Placement, z0 filter, `discretize(Number=9)`, radius band `inner-0.01..outer+0.01`, compact JSON + newline, `main()` called unconditionally since freecadcmd doesn't set `__name__`). `tools/extract-fcstd.py` is a different pre-existing tool (spreadsheet/gear scalars); left untouched.
+- Facts (attempt 2, done): Verify passes (rc=0). `designs/attempt.outlines.json` written: flexspline 3897 pts (rmin 34.7479, rmax 37.0, 72 sectors, tooth centred on +x), circularSpline 2664 pts (rmin 36.3955, rmax 38.25, 74 sectors). FreeCAD 1.1.4 API: `Base.Vector` attrs are lowercase `.x/.y/.z` (uppercase removed in 1.0); `shape.Vertexes` are `Part.Vertex` — use `v.Point.z`; `round` is a builtin (not in `math`); first `nix shell --inputs-from . nixpkgs#freecad` run downloads ~200 paths (takes ~10 min, then cached).
+- Dead ends: literal spec rule `z0 = min vertex Z` fails for the flexspline: its solid is one piece with an axle foot, so min Z = -35 (axle bottom), where only the r=36.1 axle circle lies in the band → 9 points, Verify fails. The teeth actually sit at z=0 (433 in-band edges) and z=5 (288). circularSpline has no foot (z 0..5, both faces identical), so min Z=0 works there.
+- Deviation (intentional, recorded per task rule): `tools/extract-outlines.py` picks the outline plane as the distinct vertex z-plane holding the most in-band edges (tie → smallest z). Gives z=0 for the flexspline, z=0 for the circularSpline (unchanged). No points moved/rotated/invented; script comments note the axle foot.
+- Next: nothing — task complete; line 53 ticked, Verify exits 0.
+
+Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--1-extract-freecad-s-outline-points--worker-1798410476620.log
+
+### Done: 1. Extract FreeCAD's outline points
