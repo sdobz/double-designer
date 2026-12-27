@@ -52,3 +52,21 @@ Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--3-the-viewp
 Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--4-typed-needs--worker-1798408319664.log
 
 ### Done: 4. Typed needs
+
+## Task: 5-test-the-needs
+
+### Attempt 1: 5. Test the needs (2026-12-27T21:53)
+- Facts:
+  - Wrote `src/app/needs.test.ts`: 5 runtime tests (need passed through; missing need throws `"<name> is missing needs: <keys>"` with all keys; missing want doesn't throw; component gets exactly the declared keys) + 3 `@ts-expect-error` type tests. Verify passes (vitest 8/8, tsc clean). `src/app/needs.ts` unchanged.
+  - Stub `Shape.fields` is `signal({ a: zeroField, b: zeroField })` with `zeroField: Field = () => 0` (`Field = (x,y)=>number` from `src/sdf/backend.ts`) — no cast needed.
+  - Type-test gotcha: TS infers `N` from both `needs` and the `component` param, so `mountable({ needs: ["demo"], component: (given: {shape: Shape}) => null })` infers `N = "demo" | "shape"` and does NOT error. Fix: assign a plain object literal to an annotated `Mountable<"demo">` (contextual check), not through `mountable()`.
+  - `@ts-expect-error` applies only to the immediately following line — put it on the line above the offending `component:` property, not above the `mountable({` line.
+  - A type-only call like `panel.component({})` still executes at runtime and crashes on `given.demo.name`; use `given.demo?.name` in the body so the test body doesn't throw.
+- Dead ends:
+  - `mountable({...})` with return-type annotation `Mountable<"demo">`: TS inferred `W = "shape"` from the component param and reported the mismatch on the `const` line, leaving the directive unused (TS2578).
+- Next:
+  - Task done and verified; nothing left.
+
+Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--5-test-the-needs--worker-1798408420568.log
+
+### Done: 5. Test the needs

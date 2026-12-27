@@ -10,4 +10,5 @@ Facts every task should know. Prefer a check or a doc; keep this under 4 KB.
 - Playwright `page.evaluate` callbacks run in the page and can't see Node-side variables. Pass every value as an argument.
 - An acceptance test written before the app has never run past its first failure, so it may hold bugs. Planners: let the task that first makes it pass fix a real test bug, without weakening any check.
 - `Program.bind(params)` already returns a `Field`; a `computed` over the design re-binds into a fresh fields object on every change, so viewport effects track it.
+- Type tests: `// @ts-expect-error` covers only the next line; and `mountable`-style generic factories infer `N` from the component param too, so pin the annotated type on a plain object literal to force the intended error.
 - `playwright-core` (no test runner) doesn't export `expect`: vitest's `expect` lacks `toBeVisible`/`toBeDisabled`/`toHaveAttribute`. Use `expect(locator.isVisible()).resolves.toBe(...)`, `isDisabled()`, `getAttribute()`; `expect.poll(fn).resolves.toBe/toEqual` works.

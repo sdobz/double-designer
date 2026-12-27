@@ -124,7 +124,7 @@ assert.equal(mount(item, { demo, shape: {}, demos: [] }), "demo,demos,shape");
 nix develop -c bash -c 'npx vitest run src/app/needs.test.ts && npm run typecheck && test "$(grep -c "@ts-expect-error" src/app/needs.test.ts)" -ge 3'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 6. Layout reducer
 
