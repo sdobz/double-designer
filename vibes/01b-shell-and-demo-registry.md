@@ -149,7 +149,7 @@ assert.equal(toggle(split, "demo").collapsed, "demo");
 '
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 7. Test the layout reducer
 

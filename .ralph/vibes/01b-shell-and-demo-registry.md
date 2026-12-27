@@ -70,3 +70,17 @@ Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--4-typed-nee
 Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--5-test-the-needs--worker-1798408420568.log
 
 ### Done: 5. Test the needs
+
+## Task: 6-layout-reducer
+
+### Attempt 1: 6. Layout reducer (2026-12-27T21:57)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+#### Attempt 2: 6. Layout reducer (done)
+- Facts: `src/app/layout.ts` written per docs/interfaces.md § App. `Demo` type lives in `src/app/demo.ts`. Both typecheck and the inline node verify pass.
+- Dead ends: none.
+- Next: task 7 — write `src/app/layout.test.ts` for the reducer.
+
+Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--6-layout-reducer--worker-1798408655536.log
+
+### Done: 6. Layout reducer
