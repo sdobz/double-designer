@@ -11,7 +11,7 @@ if [ ! -d node_modules ]; then
 fi
 
 mkdir -p build/check
-for step in typecheck test deps unused; do
+for step in typecheck test deps unused accept; do
   if npm run "$step" > "build/check/$step.log" 2>&1; then
     echo "ok $step"
   else

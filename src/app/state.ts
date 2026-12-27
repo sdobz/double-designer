@@ -1,7 +1,7 @@
 import { toWorld, type Size, type View } from "../render/view.ts";
 
 export type DiscId = "a" | "b";
-export interface Disc {
+interface Disc {
   readonly xMm: number;
   readonly yMm: number;
   readonly radiusMm: number;

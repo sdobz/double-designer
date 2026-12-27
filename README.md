@@ -10,3 +10,12 @@ A browser tool for looking at, and then designing, strain wave gear teeth. Shape
 - [docs/interfaces.md](docs/interfaces.md): names, signatures and data shapes, and the tooling
 - [docs/baseline.md](docs/baseline.md): the existing design we validate against
 - [docs/milestones.md](docs/milestones.md): the development arc
+
+## Run it
+
+```bash
+nix develop -c npm ci
+nix develop -c npm run dev
+```
+
+`tools/check` typechecks and runs the unit, acceptance and lint steps. In the browser: drag a circle to move it, drag the background to pan, and scroll to zoom.

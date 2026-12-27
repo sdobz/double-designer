@@ -212,3 +212,15 @@ Next:
 Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--11-viewport--worker-1798402108803.log
 
 ### Done: 11. Viewport
+
+## Task: 12-consolidate-and-accept
+
+### Attempt 1: 12. Consolidate and accept (2026-12-27T20:09)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- Facts: tools/check step loop is `for step in ...` in tools/check — added `accept` after `unused`. `npm run accept` = `vitest run accept/` already existed in package.json; all 4 accept tests pass. knip reported only one unused export: `Disc` interface in src/app/state.ts:4 (used only in-file by `Design`), so dropped `export` rather than deleting. docs/interfaces.md signatures audited against src (scalar, geometry, backend, typescript, view, paint, state, scene, viewport, main) — all matched; only edit needed was the `tools/check` step list in § Tooling (now "typecheck, test, deps, unused and accept"). README.md gained a "## Run it" section with the three commands + drag/pan/zoom note. Full Verify passes: ok typecheck/test/deps/unused/accept, CHECK PASS (warm nix cache, ~30 s).
+- Dead ends: none.
+- Next: task complete; box ticked at vibes/01-see-an-sdf.md line 280.
+
+Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--12-consolidate-and-accept--worker-1798402165247.log
+
+### Done: 12. Consolidate and accept

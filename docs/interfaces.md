@@ -192,7 +192,7 @@ Everything runs in the nix dev shell, which sets `CHROMIUM_PATH`: `nix develop -
 Unit tests sit beside the code as `src/**/*.test.ts`. Acceptance tests are `accept/<milestone>.test.ts`, and drive the real app in
 Chromium.
 
-`tools/check` enters the dev shell by itself. It runs `typecheck`, `test`, `deps` and `unused` in that order, logging each to
+`tools/check` enters the dev shell by itself. It runs `typecheck`, `test`, `deps`, `unused` and `accept` in that order, logging each to
 `build/check/<step>.log`. It prints `ok <step>` for each, then `CHECK PASS`. At the first failure it prints the last 30 lines of the log,
 then `CHECK FAIL <step>`, and exits 1.
 

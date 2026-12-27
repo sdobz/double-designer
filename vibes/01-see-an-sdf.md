@@ -277,4 +277,4 @@ nix develop -c bash -c 'npm run typecheck && npx vitest run src/render/paint.tes
 mkdir -p build && tools/check > build/check.out; tail -n 1 build/check.out | grep -qx 'CHECK PASS' && grep -qx 'ok accept' build/check.out
 ```
 
-- [ ] Done
+- [x] Done
