@@ -38,7 +38,7 @@ Written before the shell exists, so it must fail now, and only because there is 
 nix develop -c bash -c 'npm run typecheck || exit 1; mkdir -p build; if npx vitest run accept/01b > build/accept-01b.log 2>&1; then echo "passed too early"; exit 1; fi; grep -q "no Design Selection workspace" build/accept-01b.log && grep -Eq "5 failed" build/accept-01b.log'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 2. Move the circles out of the app
 
