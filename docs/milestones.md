@@ -12,7 +12,7 @@ The thinnest path through the whole system: AST, scalar graph, TypeScript evalua
 Also sets up `tools/check`: types, tests, dependency direction and unused exports.
 **Done when** two overlapping circles are in the browser, the overlap is red, and dragging one updates it.
 
-- [ ] Done → [01-see-an-sdf.md](../vibes/01-see-an-sdf.md)
+- [x] Done → [01-see-an-sdf.md](../vibes/01-see-an-sdf.md)
   <!-- ralph: base=2b843ac3c54b5b6304b8d17d0b636ad7787b1eb3 -->
 
 ### Look at the circles

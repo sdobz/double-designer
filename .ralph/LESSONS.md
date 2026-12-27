@@ -2,8 +2,10 @@
 
 Facts every task should know. Prefer a check or a doc; keep this under 4 KB.
 
-- Nix 2.34.6 flakes: write `outputs = { nixpkgs, ... }:` — the local Nix injects `self` into the outputs lambda, and a bare `{ nixpkgs }:` fails to evaluate.
-- preact: hooks are `import ... from "preact/hooks"`; `@preact/signals@2` has `signal`/`effect` (no `watch`); `effect(cb)` returns a `DisposeFn` that is a function.
-- tsc: dispatching a per-kind table with a union-typed value fails (`never` parameter). Make the helper generic (`<K extends Kind>(op: OpOf<K>)`), as `lowerNode` and `jsOf` in `src/sdf` do.
-
-- tools/check: re-exec pattern (`exec nix develop --command tools/check` when CHROMIUM_PATH unset) works; flake dev shell is cached, a full typecheck+test+deps+unused check takes ~10 s.
+- `tools/check` runs everything (types, unit tests, dependency direction, unused exports, acceptance) and enters the nix shell itself.
+- Nix flakes: write `outputs = { nixpkgs, ... }:`. The local Nix passes `self`, so a bare `{ nixpkgs }:` fails to evaluate.
+- preact: hooks come from `"preact/hooks"`. `@preact/signals` has `signal` and `effect` (no `watch`); `effect` returns a plain dispose function.
+- tsc: dispatching a per-kind table with a union-typed value fails (`never` parameter). Make the helper generic (`<K extends Kind>(op: OpOf<K>)`), as `lowerNode` and `jsOf` in `src/sdf` do. No cast is needed.
+- In a `requestAnimationFrame` callback, read signal values inside the callback, and allow for a canvas size of 0.
+- Playwright `page.evaluate` callbacks run in the page and can't see Node-side variables. Pass every value as an argument.
+- An acceptance test written before the app has never run past its first failure, so it may hold bugs. Planners: let the task that first makes it pass fix a real test bug, without weakening any check.

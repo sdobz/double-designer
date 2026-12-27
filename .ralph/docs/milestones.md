@@ -4,3 +4,6 @@
 
 ### Planned: vibes/01-see-an-sdf.md
 The acceptance test is written first and drives the real app in Chromium. The SDF core, renderer and app are then built in small tasks against docs/interfaces.md, with each disc's position and radius as parameters, so dragging never recompiles. tools/check comes in once the SDF core has tests, and the last task adds the acceptance test to it so later milestones keep running it.
+
+### Review: accept
+The real app in Chromium shows two overlapping circles with a red overlap that updates on drag, and the acceptance test checks this on actual canvas pixels. The one edit to that test fixed a genuine bug without weakening it; only a stale comment about a cast in src/sdf/geometry.ts remains, which doesn't justify a fix round.
