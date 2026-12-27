@@ -71,3 +71,21 @@ Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--3-scalar-graph--worker-17
 Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--4-geometry-ast--worker-1798400417049.log
 
 ### Done: 4. Geometry AST
+
+## Task: 5-typescript-backend
+
+### Attempt 1: 5. TypeScript backend (2026-12-27T19:41)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+- Facts:
+  - `src/sdf/backend.ts` (types only) and `src/sdf/typescript.ts` created; Verify exits 0 (typecheck + node assert script).
+  - Generated JS: `new Function` body emits `return function (p) { ...bind lines... return function (x, y) { ...point lines... return v<output>; }; };`. Op `i` → `const v<i> = <expr>;`; constant/param in outer (bind) scope, all else inner (point) scope.
+  - Missing-parameter check: `compile` collects param names from the graph; `bind` throws `Error("missing parameter: <name>")` for any absent name.
+- Dead ends:
+  - Calling a per-kind table with a union-typed op (`ops[op.kind].js(op)` in a non-generic function) fails tsc with `Argument of type 'ScalarOp' is not assignable to parameter of type 'never'`. Fix: make the dispatch helper generic, `function jsOf<K extends OpKind>(op: OpOf<K>): string` — same pattern as `lowerNode` in geometry.ts.
+- Next:
+  - Task 6: create `src/sdf/scalar.test.ts` and `src/sdf/backend.test.ts` per the task list.
+
+Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--5-typescript-backend--worker-1798400508639.log
+
+### Done: 5. TypeScript backend

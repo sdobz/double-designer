@@ -129,7 +129,7 @@ assert.throws(() => program.bind({}), /missing parameter: a\.xMm/);
 '
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 6. Tests for `src/sdf`
 
