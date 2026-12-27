@@ -146,3 +146,15 @@ Facts:
 Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--9-app-state-and-scene--worker-1798401058530.log
 
 ### Done: 9. App state and scene
+
+## Task: 10-tests-for-src-render-and-src-app
+
+### Attempt 1: 10. Tests for `src/render` and `src/app` (2026-12-27T19:52)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- Facts: created `src/render/paint.test.ts` (4 colors via two half-planes x<0 / y<0 on a 4×4 px grid at 1 px/mm; y-up checked via bottom rows; centre-sampling via a 1×1 px grid with boundary at x=-0.25; alpha 255 loop). `src/app/state.test.ts` (moveDisc immutability, pan centre shift, zoom anchor via `toWorld` round-trip, clamps 1e5 / 0.1). `src/app/scene.test.ts` (`typescriptBackend` comes from `src/sdf/typescript.ts`, not `backend.ts`; `compileDiscs` + `designParams` + rebind only; initial discs overlap where x ∈ [-4,4], so (0,0) picks `b`).
+- Dead ends: first draft of the "new bind" test moved disc a onto b's centre — `pickDisc` prefers `b` in overlap, so it failed; moved a to (-6,20) instead.
+- Next: none; Verify passes (exit 0), box ticked.
+
+Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--10-tests-for-src-render-and-src-app--worker-1798401172307.log
+
+### Done: 10. Tests for `src/render` and `src/app`

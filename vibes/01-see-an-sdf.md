@@ -247,7 +247,7 @@ assert.equal(initialDesign.b.xMm, 6);
 nix develop -c bash -c 'npm run typecheck && npx vitest run src/render/paint.test.ts && npx vitest run src/app/state.test.ts && npx vitest run src/app/scene.test.ts'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 11. Viewport
 
