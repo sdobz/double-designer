@@ -14,3 +14,14 @@
 Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--1-extract-freecad-s-outline-points--worker-1798410476620.log
 
 ### Done: 1. Extract FreeCAD's outline points
+
+## Task: 2-acceptance-test
+
+### Attempt 1: 2. Acceptance test (2026-12-27T22:37)
+- Facts: `accept/02-baseline-gears.test.ts` created on port 4182; shape loaded via `vite.ssrLoadModule("/src/demos/gears.ts")` cast to `{ createGears(): { fields: { value: { a, b } } } }` (ssrLoadModule returns `Record<string, unknown>`). `Field` type comes from `src/sdf/backend.ts`. `beforeEach` only opens the page and waits for `main`; `openDemo` throws `no <name> demo`. Verify exits 0: typecheck ok, log has "no Gears demo" (x2, tests 3–4), "src/demos/gears.ts" (x2, tests 1–2), "4 failed (4)".
+- Dead ends: none.
+- Next: nothing; box ticked on line 84 of vibes/02.
+
+Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--2-acceptance-test--worker-1798411042404.log
+
+### Done: 2. Acceptance test

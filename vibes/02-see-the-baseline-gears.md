@@ -81,7 +81,7 @@ Written before the gears exist, so it must fail now, and only because they are m
 nix develop -c bash -c 'npm run typecheck || exit 1; mkdir -p build; if npx vitest run accept/02 > build/accept-02.log 2>&1; then echo "passed too early"; exit 1; fi; grep -q "no Gears demo" build/accept-02.log && grep -q "src/demos/gears.ts" build/accept-02.log && grep -Eq "4 failed" build/accept-02.log'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 3. New scalar operations
 
