@@ -139,3 +139,15 @@ Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--9-the-shell
 Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--10-milestone-01-test-chooses-the-circles-first--worker-1798409410373.log
 
 ### Done: 10. Milestone 01 test chooses the circles first
+
+## Task: 11-enforce-the-boundary-and-accept
+
+### Attempt 1: 11. Enforce the boundary, and accept (2026-12-27T22:11)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- `Facts:` added `demos-only-from-main` rule after `no-circular` in `.dependency-cruiser.cjs` and the Tooling copy in `docs/interfaces.md`; identical text in both. `tools/check` passed with the rule in place (nothing outside `src/` except `src/app/main.tsx` imports `src/demos/`, so no code fix was needed). Probe verify passed: probe import in `src/app/` makes `npm run deps` fail with `error demos-only-from-main: src/app/boundary-probe.ts → src/demos/registry.ts`.
+- `Dead ends:` none. One self-inflicted docs edit corrupted a bullet; caught via `git diff` and restored.
+- `Next:` task 11 complete; box ticked. Doc corrections: `key={layout.demo.name}` sits on the `Provide` (not the `Mount`); the mountable is `demoWorkspaceMount` whose component is `demoWorkspace`; the viewport `ImageData` is kept until the size changes.
+
+Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--11-enforce-the-boundary-and-accept--worker-1798409511470.log
+
+### Done: 11. Enforce the boundary, and accept

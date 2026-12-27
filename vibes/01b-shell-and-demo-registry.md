@@ -238,4 +238,4 @@ if npm run deps > build/boundary.log 2>&1; then echo "the boundary is not enforc
 grep -q demos-only-from-main build/boundary.log'
 ```
 
-- [ ] Done
+- [x] Done

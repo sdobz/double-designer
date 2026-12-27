@@ -241,7 +241,7 @@ export function Shell(props: { demos: readonly Demo[] }): JSX.Element;
 - `mountViewport` holds three separate signals: view, size, and drag (`null`, or a `Move | null` from `shape.grab` with the last
   pointer position). It knows nothing about discs.
 - An `effect` reads `shape.fields`, view and size, and requests one animation frame if none is pending. The frame paints into an
-  `ImageData` and calls `putImageData`.
+  `ImageData` (kept until the size changes) and calls `putImageData`.
 - The primary button drags what `shape.grab` returns for the point under the pointer, or pans if that is `null`. Capture the pointer. `pointerup` and `pointercancel`
   end the drag. The wheel zooms by `Math.exp(-deltaY * 0.001)`; its listener is `{ passive: false }` and calls `preventDefault`.
 - The canvas fills its panel, with one canvas pixel per CSS pixel. A `ResizeObserver` keeps the size current. It is 0 while collapsed.
@@ -266,8 +266,8 @@ export function Shell(props: { demos: readonly Demo[] }): JSX.Element;
 - When a column collapses while the focus is inside its content, a `useLayoutEffect` on `expanded` focuses its rail.
 - `Shell` renders `<main>` with `<Provide values={{ demos, openDemo }}>` around both columns. The first is titled `Design Selection`
   and mounts `demoListPanel`. The second exists only while `layout.demo` is not null. It is titled with the demo's name, provides
-  `demo`, and mounts `demoWorkspace` with `key={layout.demo.name}`.
-- `demoWorkspace`, private to `shell.tsx`, is a mountable: name `Demo`, needs `["demo"]`. It makes the shape once with
+  `demo` (that `Provide` carries `key={layout.demo.name}`), and mounts `demoWorkspace`.
+- `demoWorkspaceMount`, private to `shell.tsx`, is a mountable: name `Demo`, needs `["demo"]`; its component makes the shape once with
   `useMemo(() => demo.createShape(), [demo])`, provides `shape`, and mounts `viewportPanel`.
 
 The styles are in `index.html`: `main` is a flex row. `.workspace` is a flex row with `flex: 1 1 0; min-width: 0`, and `.collapsed` has
@@ -316,6 +316,7 @@ module.exports = {
       to: { pathNot: `^(src/(${allowed.join("|")})/|node_modules/vitest/)` },
     })),
     { name: "no-circular", severity: "error", from: {}, to: { circular: true } },
+    { name: "demos-only-from-main", severity: "error", from: { path: "^src/", pathNot: "^src/(demos/|app/main\\.tsx$)" }, to: { path: "^src/demos/" } },
   ],
   options: {
     doNotFollow: { path: "node_modules" },
