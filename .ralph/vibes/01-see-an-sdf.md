@@ -117,3 +117,16 @@ Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--6-tests-for-src-sdf--work
 Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--7-tools-check--worker-1798400860275.log
 
 ### Done: 7. `tools/check`
+
+## Task: 8-view-and-paint
+
+### Attempt 1: 8. View and paint (2026-12-27T19:49)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+- `Facts:` created `src/render/view.ts` (`View`, `Size`, `toWorld`) and `src/render/paint.ts` (`Pixels`, `colors`, `paint`) per `docs/interfaces.md` § Rendering (lines 113-138). `Field` type imported from `src/sdf/backend.ts` (`.ts` extension required, `verbatimModuleSyntax` + `allowImportingTsExtensions`). `paint` samples pixel centres, world-y-up → pixel-y-down, no per-pixel `toWorld` call, writes opaque RGBA row-major. Verify command (typecheck + deps + node assertion script) exits 0; no dead ends.
+- `Dead ends:` none.
+- `Next:` task 9 — `src/app/state.ts` with pan/zoom (`reduceView`, pxPerMm clamped 0.1..100000 per interfaces.md line 155).
+
+Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--8-view-and-paint--worker-1798400966139.log
+
+### Done: 8. View and paint

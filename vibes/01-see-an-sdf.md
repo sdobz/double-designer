@@ -194,7 +194,7 @@ assert.deepEqual(at(3, 1), [...colors.background, 255]);
 '
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 9. App state and scene
 

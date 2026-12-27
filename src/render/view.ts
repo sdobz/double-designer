@@ -1,0 +1,22 @@
+export interface View {
+  readonly centerXMm: number;
+  readonly centerYMm: number;
+  readonly pxPerMm: number;
+}
+
+export interface Size {
+  readonly widthPx: number;
+  readonly heightPx: number;
+}
+
+export function toWorld(
+  view: View,
+  size: Size,
+  xPx: number,
+  yPx: number,
+): { xMm: number; yMm: number } {
+  return {
+    xMm: view.centerXMm + (xPx - size.widthPx / 2) / view.pxPerMm,
+    yMm: view.centerYMm - (yPx - size.heightPx / 2) / view.pxPerMm,
+  };
+}
