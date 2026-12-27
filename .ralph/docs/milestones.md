@@ -7,3 +7,7 @@ The acceptance test is written first and drives the real app in Chromium. The SD
 
 ### Review: accept
 The real app in Chromium shows two overlapping circles with a red overlap that updates on drag, and the acceptance test checks this on actual canvas pixels. The one edit to that test fixed a genuine bug without weakening it; only a stale comment about a cast in src/sdf/geometry.ts remains, which doesn't justify a fix round.
+
+## Task: 02-see-the-baseline-gears
+
+### Not planned: Should the gears replace the draggable circles in the app, with the milestone 01 acceptance test rewritten to check overlap, pan and zoom on the gears (dropping the drag check), or should the circles stay available as a second design file so that test keeps its current checks? I recommend replacing them, since `docs/design.md` says to replace rather than add beside.

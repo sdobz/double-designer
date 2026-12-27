@@ -16,14 +16,15 @@ Also sets up `tools/check`: types, tests, dependency direction and unused export
   <!-- ralph: base=2b843ac3c54b5b6304b8d17d0b636ad7787b1eb3 -->
 
 ### Look at the circles
-- [!] Drag one, zoom and pan. Is the red overlap exactly where the circles cross, and does it feel immediate?
+- [x] Drag one, zoom and pan. Is the red overlap exactly where the circles cross, and does it feel immediate?
 
 ### 02 — See the baseline gears
 Involute teeth and polar repeat. Both gears, undeformed, from a design JSON file.
 **Done when** FreeCAD's own outline points lie on our boundary within 0.005 mm.
 **Unknown:** how closely FreeCAD's fitted curves follow a true involute.
 
-- [ ] Done
+- [!] Done
+  BLOCKED: Should the gears replace the draggable circles in the app, with the milestone 01 acceptance test rewritten to check overlap, pan and zoom on the gears (dropping the drag check), or should the circles stay available as a second design file so that test keeps its current checks? I recommend replacing them, since `docs/design.md` says to replace rather than add beside.
 
 ### Look at the gears
 - [!] Zoom in on a few teeth of each gear. Do the flanks, tips and roots match the FreeCAD design?
