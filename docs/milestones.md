@@ -33,7 +33,7 @@ Panel and workspace needs are typed and gathered at mount, as in `docs/ui.md` §
 
 Not yet: property panes, restoring from the URL, hotkey overlays, a second demo.
 
-- [ ] Done → [01b-shell-and-demo-registry.md](../vibes/01b-shell-and-demo-registry.md)
+- [x] Done → [01b-shell-and-demo-registry.md](../vibes/01b-shell-and-demo-registry.md)
   <!-- ralph: base=27058bf0bae4c4c7c70347e731c1cc16fc4f9022 -->
 
 ### Look at the shell

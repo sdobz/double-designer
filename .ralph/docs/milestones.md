@@ -16,3 +16,6 @@ The real app in Chromium shows two overlapping circles with a red overlap that u
 
 ### Planned: vibes/01b-shell-and-demo-registry.md
 Move the circles out of the viewport behind a small Shape interface first, then build typed needs and a layout reducer as pure, tested modules, and wire them into a shell checked in real Chromium. The layout stores at most one collapsed column, so both can never be collapsed.
+
+### Review: accept
+Every 'Done when' condition is covered by a real browser, unit or type test that passes. The extra window-size and coordinate offsets in the milestone 01 test follow from the new layout and leave its assertions unchanged.

@@ -35,6 +35,13 @@
       "model": "anthropic/claude-opus-5-6",
       "for": "docs/milestones.md: 01b — Shell and demo registry",
       "usd": 0.919197
+    },
+    {
+      "date": "2026-12-27T22:15",
+      "role": "review",
+      "model": "anthropic/claude-sonnet-5-6",
+      "for": "docs/milestones.md: 01b — Shell and demo registry",
+      "usd": 0.172191
     }
   ]
 }
