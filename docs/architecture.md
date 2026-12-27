@@ -1,183 +1,61 @@
-# Architectural Principles
+# Architecture
 
-## Purpose
+How the system fits together. For how to write and change the code, see [design.md](design.md).
 
-Build a local-first, browser-based computational geometry and
-mechanical analysis environment.
+    design (JSON) -> geometry AST -> scalar graph -> backend -> pixels, numbers, DXF
 
-The initial application is strain wave gear design and analysis,
-but the underlying system should be useful for exploring other
-parametric mechanical systems.
+## Geometry is an SDF AST
 
-The goal is not simply to generate geometry. It is to understand
-how geometry is constructed, how components interact, and how
-design decisions influence mechanical behavior.
+The AST is the only source of truth for shape. It is plain serializable data, built by TypeScript functions.
+A text parser can be added later without changing anything downstream.
+Negative is inside, zero is the boundary, positive is outside. Units are mm and radians.
 
-The application should make engineering investigations visible,
-interactive, reproducible, and inspectable.
+Two levels:
 
-## Core Principles
+- **Geometry AST**: what a designer says. Circle, involute flank, union, offset, rotate, place along curve.
+- **Scalar graph**: what a machine runs. A DAG of about 20 operations: `add`, `mul`, `sqrt`, `min`, `atan2`, `floor`...
+  with inputs `x`, `y` and named parameters.
 
-### 1. State Produces Representation
+Each geometry node is lowered to the scalar graph once. Backends only see scalar operations, so:
 
-The application follows a unidirectional state model.
+- a new shape needs no backend work, and a new backend needs no shape work;
+- backends cannot disagree about what a shape is, only about rounding;
+- derivatives can be generated from the graph, giving normals (d/dx, d/dy) and boundary motion (d/dangle).
 
-State is the authoritative description of the application.
-Geometry, analysis results, and visualizations are derived from it.
+Mechanism angle and design values are parameters, not baked constants. Scrubbing never rebuilds or recompiles.
 
-User interaction produces new state, which produces new
-representations.
+## Backends
 
-Avoid imperative mutation of scenes, geometry, or rendering
-surfaces as a means of maintaining application state.
+1. **TypeScript**: first, and the reference. Used for the first renderer, tests, measurement and export.
+2. **GLSL**: generated, never handwritten shape code. Used for display only.
+3. **Later**: a direct graphics IR. Browsers accept only GLSL (WebGL) or WGSL (WebGPU), so SPIR-V needs a native host.
+   In the browser, the ways around shader source are WebAssembly on the CPU, or one fixed shader that interprets
+   the scalar graph as bytecode.
 
-Prefer deterministic functions and explicit data dependencies.
+## Distance quality
 
-The architecture should make it easy to answer:
+Every node keeps the zero boundary correct. Not every node keeps distances correct: `min`/`max` and bent space do not.
+Nodes state whether they are exact, and measurements must not trust a distance from an inexact one.
 
-- What state produced this representation?
-- Which parameters influence this result?
-- What changes when a parameter changes?
-- Can this result be reproduced?
+## Mechanism model
 
-### 2. Analytical Before Numerical
+First model: teeth are rigid, and sit on an inextensible pitch curve by arc length, normal to the curve. 2D only.
+It ignores tooth bending, cup coning and load. The model is a function from (design, angle) to AST, so it can be replaced.
 
-Prefer analytical solutions wherever practical.
+## App
 
-Analytical solutions are generally cheaper to evaluate, easier
-to reason about, and easier to validate than numerical
-approximations.
+Preact, signals, Vite and strict TypeScript. The angle signal feeds the renderer directly, without re-rendering the UI.
 
-Use numerical methods when analytical solutions are impractical.
+- `src/sdf` and `src/mechanism` never import UI code. The same code runs headless for tests and agents.
 
-Prefer deterministic mathematical computation over agent-based
-reasoning for engineering calculations.
+## Principles
 
-### 3. Geometry Is Data
+A design principle is data: a relation, the shapes involved, the range of angles it covers, and a tolerance.
 
-Geometry should have an explicit, inspectable representation
-independent of its visualization or CAD implementation.
+| Principle | Meaning |
+|---|---|
+| tangent | both SDFs are 0 at a point, normals opposed |
+| gap `g` | smallest distance between the boundaries is `g` |
+| sliding | at contact, relative velocity along the normal is 0 and along the tangent is not |
 
-The geometry representation should describe mathematical
-objects and their relationships rather than application-specific
-rendering instructions.
-
-A single geometry definition should support multiple uses:
-
-- Visualization.
-- Transformation.
-- Geometric queries.
-- Analysis.
-- CAD export.
-- Manufacturing geometry generation.
-
-The representation should remain serializable and reproducible.
-
-### 4. Approximation Must Be Explicit
-
-Distinguish exact mathematical definitions from numerical
-approximations.
-
-Every discretized calculation should have an identifiable
-resolution, precision, and applicable error bound.
-
-Approximation should not silently become authoritative truth.
-
-Where possible, calculations should expose uncertainty and
-allow refinement.
-
-### 5. Reusable Engineering Investigations
-
-A design describes what is being investigated.
-
-An analysis describes how an engineering question is answered.
-
-These should be independent.
-
-The same design should be usable by multiple analyses.
-The same analysis should be usable with multiple designs.
-
-Analysis pages should explain their methodology, assumptions,
-inputs, intermediate computations, and results.
-
-Intermediate results should be inspectable.
-
-### 6. Visualization Is an Engineering Tool
-
-Visualization is not merely presentation.
-
-It should expose intermediate geometric and mathematical
-operations so that users can understand why a result exists.
-
-The user should be able to explore parameter spaces and observe
-the consequences of changes immediately.
-
-Favor representations that explain construction and behavior
-rather than merely showing final geometry.
-
-### 7. CAD Is an Interoperability Boundary
-
-The application should own its design definitions and
-mathematical representations.
-
-External CAD systems consume generated geometry.
-
-Integration should preserve geometric precision and make
-manufacturing geometry easy to transfer.
-
-Avoid unnecessarily recreating an external CAD system's
-functionality.
-
-### 8. Small, Durable Technology
-
-Prefer a small dependency surface, understandable code,
-standard formats, and browser-native capabilities.
-
-Dependencies should solve concrete problems rather than
-introduce architectural requirements.
-
-The system should remain understandable and maintainable
-without depending on a particular AI model or development tool.
-
-### 9. Incremental Capability
-
-Build the smallest useful version of each capability.
-
-Establish a trustworthy geometric and analytical foundation
-before introducing sophisticated physical simulation.
-
-Avoid building general-purpose infrastructure without a
-demonstrated application.
-
-## Initial Engineering Application
-
-The first application is a strain wave gear comprising:
-
-- Circular spline.
-- Deformed flexspline.
-- Elliptical wave generator.
-
-The initial investigation concerns the geometric behavior of
-an existing design using involute tooth profiles.
-
-The first objective is to reconstruct the design and characterize
-interference and clearance throughout a complete revolution.
-
-Subsequent investigations will explore alternative wave generator
-profiles, tooth profiles, and contact behavior.
-
-## Long-Term Vision
-
-A programmable mechanical laboratory in which:
-
-- Designs are parameterized and reproducible.
-- Geometry is mathematically described.
-- Transformations are inspectable.
-- Analyses are reusable.
-- Visualizations are interactive.
-- CAD geometry is exportable.
-- Engineering assumptions and approximations are explicit.
-
-The system should make it possible to move from a design idea
-to a geometrically characterized mechanical component without
-losing visibility into the underlying mathematics.
+Evaluating one returns a residual in mm, or mm per radian for velocity, and where it is worst. People see it drawn. Agents read the numbers.

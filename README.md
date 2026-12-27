@@ -1,0 +1,11 @@
+# strain-wave
+
+A browser tool for looking at, and then designing, strain wave gear teeth. Shapes are signed distance fields (SDFs).
+
+1. Reproduce an existing design (involute teeth, elliptical wave generator), scrub it, and see overlap in red.
+2. Describe what a good tooth does as geometric principles, and use them to design a new spline.
+
+- [docs/architecture.md](docs/architecture.md): how it fits together, and why
+- [docs/design.md](docs/design.md): code patterns, and rules for changing code
+- [docs/baseline.md](docs/baseline.md): the existing design we validate against
+- [docs/milestones.md](docs/milestones.md): the development arc

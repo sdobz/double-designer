@@ -1,0 +1,683 @@
+{
+  "spreadsheets": {
+    "Spreadsheet": {
+      "label": "Spreadsheet",
+      "cells": {
+        "A1": {
+          "content": "'Intent"
+        },
+        "C1": {
+          "content": "'Constants"
+        },
+        "D1": {
+          "content": "'Derived"
+        },
+        "E1": {
+          "content": "'Notes"
+        },
+        "B2": {
+          "content": "'Stock Diameter"
+        },
+        "C2": {
+          "alias": "StockDiameter",
+          "content": "=3 \""
+        },
+        "B3": {
+          "content": "'Stock Thickness"
+        },
+        "C3": {
+          "alias": "StockThickness",
+          "content": "=0.188 \""
+        },
+        "B5": {
+          "content": "'Gear Height"
+        },
+        "C5": {
+          "alias": "GearHeight",
+          "content": "=5 mm"
+        },
+        "B7": {
+          "content": "'Gear Module"
+        },
+        "C7": {
+          "alias": "GearModule",
+          "content": "1"
+        },
+        "B8": {
+          "content": "'Gear Pitch "
+        },
+        "D8": {
+          "alias": "GearPitch",
+          "content": "=GearModule * 3.14159 mm"
+        },
+        "B9": {
+          "content": "'Gear Addendum"
+        },
+        "D9": {
+          "alias": "GearAddendum",
+          "content": "=GearModule * 1 mm"
+        },
+        "B10": {
+          "content": "'Gear Dedendum"
+        },
+        "D10": {
+          "alias": "GearDedendum",
+          "content": "=GearModule * 1.25 mm"
+        },
+        "B12": {
+          "content": "'Minimum Root Thickness"
+        },
+        "C12": {
+          "alias": "MinimumRootThickness",
+          "content": "=0.8 mm"
+        },
+        "E12": {
+          "content": "'2x nozzle width"
+        },
+        "B13": {
+          "content": "'Minimum Pitch Diameter"
+        },
+        "D13": {
+          "alias": "MinimumPitchDiameter",
+          "content": "=StockDiameter - StockThickness * 2 + MinimumRootThickness * 2 + GearDedendum * 2"
+        },
+        "B16": {
+          "content": "'Inner Gear Teeth"
+        },
+        "D16": {
+          "alias": "InnerGearTeeth",
+          "content": "=ceil(MinimumPitchDiameter / GearModule / 2 mm) * 2"
+        },
+        "E16": {
+          "content": "'Smallest even number"
+        },
+        "B17": {
+          "content": "'Outer Gear Teeth"
+        },
+        "D17": {
+          "alias": "OuterGearTeeth",
+          "content": "=InnerGearTeeth + 2"
+        },
+        "E17": {
+          "content": "'+2"
+        },
+        "B19": {
+          "content": "'Inner Pitch Diameter"
+        },
+        "D19": {
+          "alias": "InnerPitchDiameter",
+          "content": "=InnerGearTeeth * GearModule * 1 mm"
+        },
+        "B20": {
+          "content": "'Inner Root Diameter"
+        },
+        "D20": {
+          "content": "=InnerPitchDiameter - GearDedendum * 2"
+        },
+        "B21": {
+          "content": "'Inner Tip Diameter"
+        },
+        "D21": {
+          "content": "=InnerPitchDiameter + GearAddendum * 2"
+        },
+        "E21": {
+          "content": "'Must be less than stock diameter"
+        },
+        "B24": {
+          "content": "'Inner Pitch Circumference"
+        },
+        "D24": {
+          "alias": "InnerPitchCircumference",
+          "content": "=InnerPitchDiameter * 3.14159"
+        },
+        "B25": {
+          "content": "'Outer Pitch Circumference"
+        },
+        "D25": {
+          "alias": "OuterPitchCircumference",
+          "content": "=OuterGearTeeth * GearPitch"
+        },
+        "B26": {
+          "content": "'Outer Pitch Diameter"
+        },
+        "D26": {
+          "alias": "OuterPitchDiameter",
+          "content": "=OuterPitchCircumference / 3.14159"
+        },
+        "B27": {
+          "content": "'Inner Pitch Thickness"
+        },
+        "D27": {
+          "alias": "InnerPitchThickness",
+          "content": "=(InnerPitchDiameter - (StockDiameter - StockThickness * 2)) / 2"
+        },
+        "B29": {
+          "content": "'Inner Pitch Minor"
+        },
+        "D29": {
+          "alias": "InnerPitchMinor",
+          "content": "=1 / (3 * 3.14159) * (3 * InnerPitchCircumference - 2 * OuterPitchCircumference + sqrt(3 * InnerPitchCircumference ^ 2 + 6 * OuterPitchCircumference * InnerPitchCircumference - 5 * OuterPitchCircumference ^ 2))"
+        },
+        "E29": {
+          "content": "'Oval pressed against outer"
+        },
+        "B30": {
+          "content": "'Max Tooth Distance"
+        },
+        "D30": {
+          "content": "=OuterPitchDiameter - InnerPitchMinor - GearAddendum * 2"
+        },
+        "B32": {
+          "content": "'Bearing Diameter"
+        },
+        "C32": {
+          "alias": "BearingDiameter",
+          "content": "=6 mm"
+        },
+        "B33": {
+          "content": "'Bearing Thickness"
+        },
+        "C33": {
+          "alias": "BearingThickness",
+          "content": "=8 mm"
+        },
+        "B35": {
+          "content": "'Bearing Top"
+        },
+        "C35": {
+          "alias": "BearingTop",
+          "content": "=40 mm"
+        },
+        "B36": {
+          "content": "'BearingTopClearance"
+        },
+        "D36": {
+          "alias": "BearingTopClearance",
+          "content": "=BearingTop + 1 mm"
+        },
+        "B38": {
+          "content": "'CaseDiameter"
+        },
+        "C38": {
+          "alias": "CaseDiameter",
+          "content": "=4 \""
+        },
+        "B39": {
+          "content": "'OutputDiameter"
+        },
+        "C39": {
+          "alias": "OutputDiameter",
+          "content": "=3.5 \""
+        },
+        "B41": {
+          "content": "'CupTaper"
+        },
+        "C41": {
+          "alias": "CupTaper",
+          "content": "=20 deg"
+        },
+        "B42": {
+          "content": "'TaperHeight"
+        },
+        "C42": {
+          "alias": "TaperHeight",
+          "content": "=2 mm"
+        }
+      }
+    },
+    "Spreadsheet001": {
+      "label": "Vendor",
+      "cells": {
+        "B2": {
+          "content": "'Shaft Diameter"
+        },
+        "C2": {
+          "alias": "ShaftDiameter",
+          "content": "=8 mm"
+        },
+        "B4": {
+          "content": "'Shaft Bearing OD"
+        },
+        "C4": {
+          "alias": "ShaftBearingOD",
+          "content": "=22 mm"
+        },
+        "B5": {
+          "content": "'Shaft Bearing ID"
+        },
+        "D5": {
+          "content": "=ShaftDiameter"
+        },
+        "B6": {
+          "content": "'Shaft Bearing Height"
+        },
+        "C6": {
+          "alias": "ShaftBearingHeight",
+          "content": "=7 mm"
+        },
+        "B7": {
+          "content": "'ShaftBearingSafeOD"
+        },
+        "C7": {
+          "alias": "ShaftBearingSafeOD",
+          "content": "=18 mm"
+        },
+        "C8": {
+          "content": "'KV50"
+        },
+        "B9": {
+          "content": "'RotorHeight"
+        },
+        "C9": {
+          "alias": "RotorHeight",
+          "content": "=19 mm"
+        },
+        "B10": {
+          "content": "'RotorOD"
+        },
+        "C10": {
+          "alias": "RotorOD",
+          "content": "=28.6 mm"
+        },
+        "B11": {
+          "content": "'RotorID"
+        },
+        "C11": {
+          "alias": "RotorID",
+          "content": "=22 mm"
+        },
+        "B13": {
+          "content": "'StatorHeight"
+        },
+        "C13": {
+          "alias": "StatorHeight",
+          "content": "=16 mm"
+        },
+        "B14": {
+          "content": "'StatorOD"
+        },
+        "C14": {
+          "alias": "StatorOD",
+          "content": "=54 mm"
+        },
+        "B15": {
+          "content": "'StatorID"
+        },
+        "C15": {
+          "alias": "StatorID",
+          "content": "=29.6 mm"
+        },
+        "B16": {
+          "content": "'StatorBottomClearance"
+        },
+        "C16": {
+          "alias": "StatorBottomClearance",
+          "content": "=3 mm"
+        },
+        "B17": {
+          "content": "'StatorTopClearance"
+        },
+        "C17": {
+          "alias": "StatorTopClearance",
+          "content": "=8 mm"
+        },
+        "B18": {
+          "content": "'StatorClearanceID"
+        },
+        "C18": {
+          "alias": "StatorClearanceID",
+          "content": "=30.6 mm"
+        },
+        "B19": {
+          "content": "'StatorClearanceOD"
+        },
+        "C19": {
+          "alias": "StatorClearanceOD",
+          "content": "=1.95 \""
+        },
+        "D20": {
+          "content": "'KA035XP0"
+        },
+        "E20": {
+          "content": "'KA030XP0"
+        },
+        "B21": {
+          "content": "'MainBearingOD"
+        },
+        "C21": {
+          "alias": "MainBearingOD",
+          "content": "=4 \""
+        },
+        "D21": {
+          "content": "=4 \""
+        },
+        "E21": {
+          "content": "=3.5 \""
+        },
+        "B22": {
+          "content": "'MainBearingID"
+        },
+        "C22": {
+          "alias": "MainBearingID",
+          "content": "=3.5 \""
+        },
+        "D22": {
+          "content": "=3.5 \""
+        },
+        "E22": {
+          "content": "=3 \""
+        },
+        "B23": {
+          "content": "'MainBearingHeight"
+        },
+        "C23": {
+          "alias": "MainBearingHeight",
+          "content": "=0.25 \""
+        },
+        "D23": {
+          "content": "=0.25 \""
+        },
+        "E23": {
+          "content": "=0.25 \""
+        },
+        "B24": {
+          "content": "'MainBearingSafeOD"
+        },
+        "C24": {
+          "alias": "MainBearingSafeOD",
+          "content": "=3.814 \""
+        },
+        "D24": {
+          "content": "=3.814 \""
+        },
+        "E24": {
+          "content": "=3.314 \""
+        },
+        "B25": {
+          "content": "'MainBearingSafeID"
+        },
+        "C25": {
+          "alias": "MainBearingSafeID",
+          "content": "=3.686 \""
+        },
+        "D25": {
+          "content": "=3.686 \""
+        },
+        "B28": {
+          "content": "'BoltSize"
+        },
+        "C28": {
+          "alias": "BoltSize",
+          "content": "=3 mm"
+        },
+        "B29": {
+          "content": "'BoltWall"
+        },
+        "D29": {
+          "alias": "BoltWall",
+          "content": "=BoltSize * 2"
+        },
+        "B30": {
+          "content": "'FlangeDiameter"
+        },
+        "C30": {
+          "alias": "FlangeDiameter",
+          "content": "=110 mm"
+        },
+        "B32": {
+          "content": "'BearingPress"
+        },
+        "C32": {
+          "alias": "BearingPress",
+          "content": "=0.2 mm"
+        },
+        "B34": {
+          "content": "'HeatSetDiameter"
+        },
+        "C34": {
+          "alias": "HeatSetDiameter",
+          "content": "=0.145 \""
+        },
+        "B35": {
+          "content": "'HeatSetDepth"
+        },
+        "C35": {
+          "alias": "HeatSetDepth",
+          "content": "=0.35 \""
+        },
+        "B37": {
+          "content": "'MountHeatSetDiameter"
+        },
+        "C37": {
+          "alias": "MountHeatSetDiameter",
+          "content": "=0.21 \""
+        },
+        "B38": {
+          "content": "'MountHeatSetDepth"
+        },
+        "C38": {
+          "alias": "MountHeatSetDepth",
+          "content": "=0.35 \""
+        },
+        "B40": {
+          "content": "'SensorHeight"
+        },
+        "C40": {
+          "alias": "SensorHeight",
+          "content": "=0.5 \""
+        },
+        "D40": {
+          "content": "0.461"
+        },
+        "B41": {
+          "content": "'ODriveHeight"
+        },
+        "C41": {
+          "alias": "ODriveHeight",
+          "content": "=0.4 \""
+        },
+        "D41": {
+          "content": "0.35"
+        },
+        "B42": {
+          "content": "'MinRadius"
+        },
+        "C42": {
+          "alias": "MinRadius",
+          "content": "=0.135 \""
+        }
+      }
+    },
+    "Spreadsheet002": {
+      "label": "RaceCam",
+      "cells": {
+        "B2": {
+          "content": "'%"
+        },
+        "B3": {
+          "content": "'O00801 (Inner Race Profile)"
+        },
+        "B4": {
+          "content": "'G90 G17 G95 G40"
+        },
+        "B5": {
+          "content": "'(machine units: in/min)"
+        },
+        "B7": {
+          "content": "'(Load stock major dia parallel to y)"
+        },
+        "B8": {
+          "content": "'(Zero on bore x bearing centerline)"
+        },
+        "B10": {
+          "content": "'G54 "
+        },
+        "B12": {
+          "content": "'M6 T7 (Change Tool 7)"
+        },
+        "B13": {
+          "content": "'G43 H7 (Tool height 7)"
+        },
+        "B14": {
+          "content": "'G41 D7 (Tool comp right 7)"
+        },
+        "B17": {
+          "content": "=<<G0 X-.1 Y%.3f (Tangent Start)>> % (<<RaceCamSketch>>.Constraints.Arc1StartY / 25.4)"
+        }
+      }
+    },
+    "Spreadsheet003": {
+      "label": "EllipseBearingCalc",
+      "cells": {
+        "B2": {
+          "content": "'EBearingMinor"
+        },
+        "C2": {
+          "content": "=D2 / 2"
+        },
+        "D2": {
+          "content": "=Spreadsheet.OuterPitchDiameter - (Spreadsheet.InnerPitchThickness + Spreadsheet.BearingThickness / 2) * 2"
+        },
+        "B3": {
+          "content": "'EBearingMajor"
+        },
+        "C3": {
+          "content": "=D3 / 2"
+        },
+        "D3": {
+          "content": "=Spreadsheet.InnerPitchMinor - (Spreadsheet.InnerPitchThickness + Spreadsheet.BearingThickness / 2) * 2"
+        },
+        "B5": {
+          "content": "'Perimeter"
+        },
+        "C5": {
+          "content": "=pi * (C2 + C3) * (1 + 3 * (C2 - C3) ^ 2 / (C2 + C3) ^ 2 / (10 + sqrt(4 - 3 * (C2 - C3) ^ 2 / (C2 + C3) ^ 2)))"
+        },
+        "B7": {
+          "content": "'Ball Count"
+        },
+        "C7": {
+          "content": "28"
+        },
+        "B8": {
+          "content": "'Ball Size"
+        },
+        "C8": {
+          "content": "=6 mm"
+        },
+        "B9": {
+          "content": "'Ball Clearance"
+        },
+        "C9": {
+          "content": "=0.002 \""
+        },
+        "B11": {
+          "content": "'Non Ball Space"
+        },
+        "C11": {
+          "content": "=C5 - C7 * (C8 + C9 * 2)"
+        },
+        "B13": {
+          "content": "'EBearingCageGap"
+        },
+        "C13": {
+          "alias": "EBearingCageGap",
+          "content": "=$C$11 / $C$7"
+        },
+        "D13": {
+          "content": "=0.4 mm"
+        },
+        "B14": {
+          "content": "'EBearingRadius"
+        },
+        "C14": {
+          "alias": "EBearingRadius",
+          "content": "=($C$2 + $C$3) / 2"
+        },
+        "B15": {
+          "content": "'EBearingWidth"
+        },
+        "C15": {
+          "alias": "EBearingWidth",
+          "content": "=2 mm"
+        },
+        "B16": {
+          "content": "'EBearingThickness"
+        },
+        "C16": {
+          "alias": "EBearingThickness",
+          "content": "=1 mm"
+        }
+      }
+    }
+  },
+  "gears": {
+    "InvoluteGear": {
+      "AttacherEngine": 0.0,
+      "MapMode": 0.0,
+      "MapPathParameter": 0.0,
+      "MapReversed": false,
+      "Suppressed": false,
+      "Visibility": true,
+      "addendum_diameter": 74.0,
+      "angular_backlash": 0.0,
+      "axle_hole": true,
+      "axle_holesize": 67.9,
+      "backlash": 0.0,
+      "clearance": 0.25,
+      "double_helix": false,
+      "head": 0.0,
+      "head_fillet": 0.0,
+      "height": 5.0,
+      "helix_angle": 0.0,
+      "module": 1.0,
+      "num_teeth": 72.0,
+      "numpoints": 20.0,
+      "offset_hole": false,
+      "offset_holeoffset": 10.0,
+      "offset_holesize": 10.0,
+      "pitch_diameter": 72.0,
+      "pressure_angle": 20.0,
+      "properties_from_tool": false,
+      "reversed_backlash": false,
+      "root_diameter": 69.5,
+      "root_fillet": 0.0,
+      "shift": 0.0,
+      "simple": false,
+      "transverse_pitch": 3.141592653589793,
+      "traverse_module": 1.0,
+      "undercut": false
+    },
+    "InternalInvoluteGear": {
+      "AttacherEngine": 0.0,
+      "MapMode": 0.0,
+      "MapPathParameter": 0.0,
+      "MapReversed": false,
+      "Suppressed": false,
+      "Visibility": false,
+      "addendum_diameter": 72.8,
+      "angular_backlash": 0.0,
+      "backlash": 0.0,
+      "clearance": 0.25,
+      "double_helix": false,
+      "head": -0.4,
+      "head_fillet": 0.0,
+      "height": 5.0,
+      "helix_angle": 0.0,
+      "module": 1.0,
+      "num_teeth": 74.0,
+      "numpoints": 20.0,
+      "outside_diameter": 80.0,
+      "pitch_diameter": 74.0,
+      "pressure_angle": 20.0,
+      "properties_from_tool": false,
+      "reversed_backlash": false,
+      "root_diameter": 76.5,
+      "root_fillet": 0.0,
+      "shift": 0.0,
+      "simple": false,
+      "thickness": 3.0,
+      "transverse_pitch": 3.141592653589793
+    }
+  }
+}
