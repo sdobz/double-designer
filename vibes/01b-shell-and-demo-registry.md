@@ -106,7 +106,7 @@ assert.equal(mount(item, { demo, shape: {}, demos: [] }), "demo,demos,shape");
 '
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 5. Test the needs
 

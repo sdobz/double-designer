@@ -40,3 +40,15 @@ Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--2-move-the-
 Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--3-the-viewport-takes-a-shape--worker-1798408115703.log
 
 ### Done: 3. The viewport takes a shape
+
+## Task: 4-typed-needs
+
+### Attempt 1: 4. Typed needs (2026-12-27T21:51)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- Facts: `Docs/interfaces.md` § Needs (line 175) is the full spec; `Shape`/`Demo` live in `src/app/demo.ts`. Wrote `src/app/needs.ts` (Values/Key/Available non-export `Given`, `Mountable`, `mountable`, `mount`) with all `import type`; `mount` throws on missing needs in declared order, builds given from needs + present wants, one commented cast to `Given<N,W>`.
+- Dead ends: typing `given` as `Record<Key, unknown>` fails tsc (TS2739: `{}` missing all four keys); `Partial<Record<Key, unknown>>` works and still casts to `Given<N,W>`.
+- Next: DONE. Verify exits 0 (bgrun `verify4b`), line 109 ticked.
+
+Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--4-typed-needs--worker-1798408319664.log
+
+### Done: 4. Typed needs
