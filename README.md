@@ -7,5 +7,6 @@ A browser tool for looking at, and then designing, strain wave gear teeth. Shape
 
 - [docs/architecture.md](docs/architecture.md): how it fits together, and why
 - [docs/design.md](docs/design.md): code patterns, and rules for changing code
+- [docs/interfaces.md](docs/interfaces.md): names, signatures and data shapes, and the tooling
 - [docs/baseline.md](docs/baseline.md): the existing design we validate against
 - [docs/milestones.md](docs/milestones.md): the development arc

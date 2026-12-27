@@ -1,0 +1,12 @@
+{
+  "limit": 2,
+  "calls": [
+    {
+      "date": "2026-12-27T19:26",
+      "role": "expand",
+      "model": "anthropic/claude-opus-5-6",
+      "for": "docs/milestones.md: 01 — See an SDF",
+      "usd": 0.88445
+    }
+  ]
+}
