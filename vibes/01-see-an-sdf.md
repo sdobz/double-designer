@@ -29,7 +29,7 @@ be wrong, fix the doc in the same task. Run project commands inside the dev shel
 nix develop -c bash -c 'npm ci && npm run typecheck && npx vite build && "$CHROMIUM_PATH" --version && npx vitest --version && npx knip --version && npx depcruise --version'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 2. Acceptance test
 
