@@ -54,3 +54,16 @@ Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--3-new-scalar-
 Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--4-new-geometry-nodes--worker-1798411415392.log
 
 ### Done: 4. New geometry nodes
+
+## Task: 5-test-the-geometry-nodes
+
+### Attempt 1: 5. Test the geometry nodes (2026-12-27T22:45)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- Facts: geometry.ts was correct as-is; no changes needed. The involuteTooth formula `rb*(|ang|-h) - rb*atan2(t,rb) + t` gives exactly `d` (to ~2e-15) at the test points `(rb*cos(phi)-s*sin(phi), rb*sin(phi)+s*cos(phi)`, phi=h-u, s=rb*u+d; verified numerically before writing. Overlapping-circle test circles: `circle(5)` at origin + `translate(circle(5), 6, 0)`; points (3,0) inside both, (0,0)/(12,0) inside one, (20,0) outside.
+- Dead ends: my first expected-value set for the circle booleans was wrong (confused raw distance with SDF, i.e. |p|-r). Correct values for `circle(5)` + `translate(circle(5), 6, 0)`: (3,0) both −2/−2; (0,0) −5/1; (12,0) 7/1; (20,0) 15/9 → union −2,−5,1,9; intersection −2,1,7,15; subtract 2,−1,7,15.
+- Facts (more): tests added to the existing per-backend `describe` in `src/sdf/backend.test.ts` (12 tests pass); all use `toBeCloseTo(v, 9)`; involute used rb=10, h=0.7; polarRepeat param test binds n=3 and n=4 from one program and checks 120°/90° symmetries plus a 50° point where the two counts differ.
+- Next: done; Verify passed (VERIFY5-OK, rc=0); line 168 ticked.
+
+Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--5-test-the-geometry-nodes--worker-1798411533545.log
+
+### Done: 5. Test the geometry nodes

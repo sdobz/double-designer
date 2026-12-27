@@ -165,7 +165,7 @@ for (const d of [-0.2, 0, 0.2]) {
 nix develop -c bash -c 'npm run typecheck && npx vitest run src/sdf/backend.test.ts && for n in union intersection subtract polarRepeat involuteTooth; do grep -q "$n(" src/sdf/backend.test.ts || { echo "$n is not tested"; exit 1; }; done'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 6. The design file and its parser
 
