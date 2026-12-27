@@ -145,7 +145,7 @@ assert.throws(() => program.bind({}), /missing parameter: a\.xMm/);
 nix develop -c bash -c 'npm run typecheck && npx vitest run src/sdf/scalar.test.ts && npx vitest run src/sdf/backend.test.ts'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 7. `tools/check`
 

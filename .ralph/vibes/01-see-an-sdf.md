@@ -89,3 +89,19 @@ Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--4-geometry-ast--worker-17
 Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--5-typescript-backend--worker-1798400508639.log
 
 ### Done: 5. TypeScript backend
+
+## Task: 6-tests-for-src-sdf
+
+### Attempt 1: 6. Tests for `src/sdf` (2026-12-27T19:44)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- `Facts:`
+  - Created `src/sdf/scalar.test.ts` (4 tests: identical ops share a Ref; ops only refer to earlier ops; graph survives JSON; non-finite constant throws `RangeError`) and `src/sdf/backend.test.ts` (one suite looped over `const backends: [string, Backend][] = [["typescript", typescriptBackend]]` with 6 tests: inside/on/outside a circle, translated circle, nested translates add up, one program bound to two parameter sets, param name with a quote and a dot, missing parameter throws).
+  - Full Verify exits 0: typecheck + 4 scalar tests + 6 backend tests, all green. No `src/sdf/*.ts` source changes needed — every failure found was test-side arithmetic, not a source bug.
+- `Dead ends:`
+  - First draft expected wrong distances: forgot the field is `distance − radius` (got 15, expected 20); assumed 7²+12²=13² (it's 193); assumed 10²+8²=144 (it's 164, √164≈12.8). Fix: pick 3-4-5-scaled points so every distance is an integer.
+- `Next:`
+  - Nothing. Task 7 is `tools/check`.
+
+Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--6-tests-for-src-sdf--worker-1798400659956.log
+
+### Done: 6. Tests for `src/sdf`
