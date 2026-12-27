@@ -130,3 +130,19 @@ Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--7-tools-check--worker-179
 Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--8-view-and-paint--worker-1798400966139.log
 
 ### Done: 8. View and paint
+
+## Task: 9-app-state-and-scene
+
+### Attempt 1: 9. App state and scene (2026-12-27T19:50)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+Facts:
+- `src/app/state.ts` + `src/app/scene.ts` written; `View`/`Size`/`toWorld` come from `src/render/view.ts` (app may import render per depcruise).
+- Zoom: new centre = `anchor - (px - size/2)/clampedScale` per axis (y sign flipped); anchor from `toWorld` before clamping. Clamps 0.1..100000.
+- scene: disc graph = `translate(circle(param(id+".radiusMm")), param(id+".xMm"), param(id+".yMm"))`; `pickDisc` returns "b" if `b<0`, else "a" if `a<0`, else null (b wins in overlap).
+
+### Done: 9. App state and scene
+
+Result: done; log: .ralph/logs/vibes-01-see-an-sdf-md--9-app-state-and-scene--worker-1798401058530.log
+
+### Done: 9. App state and scene

@@ -232,7 +232,7 @@ assert.equal(initialDesign.b.xMm, 6);
 '
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 10. Tests for `src/render` and `src/app`
 
