@@ -3,15 +3,16 @@ import { paint } from "../render/paint.ts";
 import { toWorld, type Size, type View } from "../render/view.ts";
 import type { Field } from "../sdf/backend.ts";
 import { typescriptBackend } from "../sdf/typescript.ts";
-import { compileDiscs, designParams, pickDisc } from "./scene.ts";
 import {
+  compileDiscs,
+  designParams,
   initialDesign,
-  initialView,
+  pickDisc,
   reduceDesign,
-  reduceView,
   type Design,
   type DiscId,
-} from "./state.ts";
+} from "../demos/circles.ts";
+import { initialView, reduceView } from "./state.ts";
 
 // A drag: the primary button holds either a disc or the whole view,
 // with the pointer position the drag started from (the "last" position).

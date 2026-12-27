@@ -56,7 +56,7 @@ A move only. Behaviour doesn't change.
 test ! -e src/app/scene.ts && test ! -e src/app/scene.test.ts && nix develop -c bash -c 'npm run typecheck && npx vitest run src/demos/circles.test.ts && npm test && npm run deps && npx vitest run accept/01-'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 3. The viewport takes a shape
 

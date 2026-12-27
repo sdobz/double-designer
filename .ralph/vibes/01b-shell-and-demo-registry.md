@@ -12,3 +12,15 @@
 Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--1-acceptance-test--worker-1798407697233.log
 
 ### Done: 1. Acceptance test
+
+## Task: 2-move-the-circles-out-of-the-app
+
+### Attempt 1: 2. Move the circles out of the app (2026-12-27T21:46)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- Facts: task done and verified (rc=0). `src/demos/circles.ts` now holds the whole disc half (DiscId, Disc, Design, DesignAction, initialDesign, reduceDesign, compileDiscs, designParams, pickDisc); `src/demos/circles.test.ts` holds the reduceDesign tests plus all old scene tests. `src/app/state.ts`/`state.test.ts` keep only the view half (ViewAction, initialView, reduceView). No assertion changed. `Disc` stayed non-exported (it was non-exported in state.ts; knip checks unused exports). Verify ran in ~2s once the nix shell was built (bgrun/bgwait). depcruise: `src/demos` is not a layer in `.dependency-cruiser.cjs`, so it may import `sdf` freely; only the no-circular rule applies.
+- Dead ends: none.
+- Next: task 3 — write `createCircles` in `src/demos/circles.ts` (the circles demo module API).
+
+Result: done; log: .ralph/logs/vibes-01b-shell-and-demo-registry-md--2-move-the-circles-out-of-the-app--worker-1798407975384.log
+
+### Done: 2. Move the circles out of the app

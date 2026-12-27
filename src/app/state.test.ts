@@ -1,27 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { initialDesign, initialView, reduceDesign, reduceView } from "./state.ts";
+import { initialView, reduceView } from "./state.ts";
 import { toWorld, type Size } from "../render/view.ts";
-
-describe("reduceDesign", () => {
-  it("moves one disc, leaves the other and the original design unchanged", () => {
-    const moved = reduceDesign(initialDesign, { kind: "moveDisc", id: "a", dxMm: 1, dyMm: -2 });
-
-    expect(moved.a.xMm).toBeCloseTo(-5);
-    expect(moved.a.yMm).toBeCloseTo(-2);
-    expect(moved.a.radiusMm).toBeCloseTo(10);
-    expect(moved.b).toEqual(initialDesign.b);
-    // the original design is untouched
-    expect(initialDesign.a.xMm).toBe(-6);
-    expect(initialDesign.a.yMm).toBe(0);
-  });
-
-  it("moves the other disc too", () => {
-    const moved = reduceDesign(initialDesign, { kind: "moveDisc", id: "b", dxMm: -3, dyMm: 4 });
-    expect(moved.b.xMm).toBeCloseTo(3);
-    expect(moved.b.yMm).toBeCloseTo(4);
-    expect(moved.a).toEqual(initialDesign.a);
-  });
-});
 
 describe("reduceView", () => {
   it("pan follows the pointer", () => {
