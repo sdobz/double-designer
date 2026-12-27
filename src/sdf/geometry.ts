@@ -5,6 +5,11 @@ export type Value = number | { readonly param: string }; // a literal, or a name
 interface NodeFields {
   circle: { readonly radiusMm: Value };                                     // centred on the origin
   translate: { readonly child: Node; readonly xMm: Value; readonly yMm: Value };
+  union: { readonly a: Node; readonly b: Node };
+  intersection: { readonly a: Node; readonly b: Node };
+  subtract: { readonly a: Node; readonly b: Node };                         // a without b
+  polarRepeat: { readonly child: Node; readonly count: Value };             // copies about the origin; the child sits on +x
+  involuteTooth: { readonly baseRadiusMm: Value; readonly baseHalfAngleRad: Value }; // centred on +x, no tip or root
 }
 type NodeKind = keyof NodeFields;
 type NodeOf<K extends NodeKind> = { [P in K]: { readonly kind: P } & NodeFields[P] }[K];
@@ -20,6 +25,26 @@ export function circle(radiusMm: Value): Node {
 
 export function translate(child: Node, xMm: Value, yMm: Value): Node {
   return { kind: "translate", child, xMm, yMm };
+}
+
+export function union(a: Node, b: Node): Node {
+  return { kind: "union", a, b };
+}
+
+export function intersection(a: Node, b: Node): Node {
+  return { kind: "intersection", a, b };
+}
+
+export function subtract(a: Node, b: Node): Node {
+  return { kind: "subtract", a, b };
+}
+
+export function polarRepeat(child: Node, count: Value): Node {
+  return { kind: "polarRepeat", child, count };
+}
+
+export function involuteTooth(baseRadiusMm: Value, baseHalfAngleRad: Value): Node {
+  return { kind: "involuteTooth", baseRadiusMm, baseHalfAngleRad };
 }
 
 function valueRef(value: Value, g: GraphBuilder): Ref {
@@ -41,6 +66,43 @@ const nodes: { [K in NodeKind]: NodeDef<K> } = {
         x: g.sub(p.x, valueRef(node.xMm, g)),
         y: g.sub(p.y, valueRef(node.yMm, g)),
       }, g);
+    },
+  },
+  union: {
+    lower(node, p, g) {
+      return g.min(lowerNode(node.a, p, g), lowerNode(node.b, p, g));
+    },
+  },
+  intersection: {
+    lower(node, p, g) {
+      return g.max(lowerNode(node.a, p, g), lowerNode(node.b, p, g));
+    },
+  },
+  subtract: {
+    lower(node, p, g) {
+      return g.max(lowerNode(node.a, p, g), g.sub(g.constant(0), lowerNode(node.b, p, g)));
+    },
+  },
+  polarRepeat: {
+    lower(node, p, g) {
+      const r = g.sqrt(g.add(g.mul(p.x, p.x), g.mul(p.y, p.y)));
+      const angle = g.atan2(p.y, p.x);
+      const sector = g.div(g.constant(2 * Math.PI), valueRef(node.count, g));
+      const folded = g.sub(angle, g.mul(sector, g.floor(g.add(g.div(angle, sector), g.constant(0.5)))));
+      return lowerNode(node.child, {
+        x: g.mul(r, g.cos(folded)),
+        y: g.mul(r, g.sin(folded)),
+      }, g);
+    },
+  },
+  involuteTooth: {
+    lower(node, p, g) {
+      const rb = valueRef(node.baseRadiusMm, g);
+      const half = valueRef(node.baseHalfAngleRad, g);
+      const t = g.sqrt(g.max(g.sub(g.add(g.mul(p.x, p.x), g.mul(p.y, p.y)), g.mul(rb, rb)), g.constant(0)));
+      const angle = g.atan2(p.y, p.x);
+      const absAngle = g.max(angle, g.sub(g.constant(0), angle));
+      return g.add(g.sub(g.mul(rb, g.sub(absAngle, half)), g.mul(rb, g.atan2(t, rb))), t);
     },
   },
 };

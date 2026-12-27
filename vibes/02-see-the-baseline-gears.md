@@ -145,7 +145,7 @@ for (const d of [-0.2, 0, 0.2]) {
 '
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 5. Test the geometry nodes
 

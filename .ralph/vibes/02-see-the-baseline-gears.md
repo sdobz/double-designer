@@ -42,3 +42,15 @@ Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--2-acceptance-
 Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--3-new-scalar-operations--worker-1798411336992.log
 
 ### Done: 3. New scalar operations
+
+## Task: 4-new-geometry-nodes
+
+### Attempt 1: 4. New geometry nodes (2026-12-27T22:43)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- Facts: formulas from docs/interfaces.md § Geometry AST (lines ~100-114) match `GraphBuilder` ops already in `src/sdf/scalar.ts` (min/max/floor/atan2/sqrt suffice; no new scalar ops needed). `2π` is `g.constant(2 * Math.PI)`. Added 5 entries to `NodeFields`, 5 constructors, 5 `nodes` table entries in `src/sdf/geometry.ts`; did not touch `circle`/`translate`/`lowerNode`.
+- Dead ends: none. First try passed.
+- Next: task 5 (tests) — run `nix develop -c bash -c 'npm run typecheck && npm test'` plus the Verify node script above; both exit 0.
+
+Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--4-new-geometry-nodes--worker-1798411415392.log
+
+### Done: 4. New geometry nodes
