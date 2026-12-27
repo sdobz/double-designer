@@ -15,7 +15,14 @@ const ops: { [K in OpKind]: OpDef<K> } = {
   add: { scope: "point", js: (op) => `(v${op.a} + v${op.b})` },
   sub: { scope: "point", js: (op) => `(v${op.a} - v${op.b})` },
   mul: { scope: "point", js: (op) => `(v${op.a} * v${op.b})` },
+  div: { scope: "point", js: (op) => `(v${op.a} / v${op.b})` },
+  min: { scope: "point", js: (op) => `Math.min(v${op.a}, v${op.b})` },
+  max: { scope: "point", js: (op) => `Math.max(v${op.a}, v${op.b})` },
+  atan2: { scope: "point", js: (op) => `Math.atan2(v${op.a}, v${op.b})` },
   sqrt: { scope: "point", js: (op) => `Math.sqrt(v${op.a})` },
+  floor: { scope: "point", js: (op) => `Math.floor(v${op.a})` },
+  sin: { scope: "point", js: (op) => `Math.sin(v${op.a})` },
+  cos: { scope: "point", js: (op) => `Math.cos(v${op.a})` },
 };
 
 function scopeOf(op: ScalarOp): "bind" | "point" {

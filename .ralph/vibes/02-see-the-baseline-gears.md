@@ -25,3 +25,20 @@ Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--1-extract-fre
 Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--2-acceptance-test--worker-1798411042404.log
 
 ### Done: 2. Acceptance test
+
+## Task: 3-new-scalar-operations
+
+### Attempt 1: 3. New scalar operations (2026-12-27T22:42)
+
+- Facts:
+  - Added `div`, `min`, `max`, `atan2`, `floor`, `sin`, `cos` to `OpFields`, `GraphBuilder`, `createGraphBuilder` in `src/sdf/scalar.ts` (doc order: div/min/max/atan2 after mul; floor/sin/cos after sqrt) and one `"point"`-scope entry each in the `ops` table in `src/sdf/typescript.ts` (`atan2` → `Math.atan2(v<a>, v<b>)`, `a` is y).
+  - Builder `atan2(y, x)` maps to `a: y, b: x` per docs; all ops go through the existing `addOp` dedup map, so no extra logic needed.
+  - Full Verify passes: `tsc -p .` clean, `vitest run src/` 43/43, node one-liner all asserts OK.
+- Dead ends:
+  - none (no prior partial work; only the record file itself was dirty).
+- Next:
+  - Task 4: add `union`, `intersection`, `subtract`, `polarRepeat`, `involuteTooth` to `src/sdf/geometry.ts` per docs § Geometry AST.
+
+Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--3-new-scalar-operations--worker-1798411336992.log
+
+### Done: 3. New scalar operations

@@ -110,7 +110,7 @@ assert.equal(run((g, x) => g.cos(x), 1, 0), Math.cos(1));
 '
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 4. New geometry nodes
 

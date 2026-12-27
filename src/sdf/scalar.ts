@@ -8,7 +8,14 @@ interface OpFields {
   add: { a: Ref; b: Ref };
   sub: { a: Ref; b: Ref };
   mul: { a: Ref; b: Ref };
+  div: { a: Ref; b: Ref };
+  min: { a: Ref; b: Ref };
+  max: { a: Ref; b: Ref };
+  atan2: { a: Ref; b: Ref }; // a is y, b is x; result in -π ... π
   sqrt: { a: Ref };
+  floor: { a: Ref };
+  sin: { a: Ref };
+  cos: { a: Ref };
 }
 export type OpKind = keyof OpFields;
 export type OpOf<K extends OpKind> = { [P in K]: { kind: P } & OpFields[P] }[K];
@@ -24,7 +31,14 @@ export interface GraphBuilder {
   add(a: Ref, b: Ref): Ref;
   sub(a: Ref, b: Ref): Ref;
   mul(a: Ref, b: Ref): Ref;
+  div(a: Ref, b: Ref): Ref;
+  min(a: Ref, b: Ref): Ref;
+  max(a: Ref, b: Ref): Ref;
+  atan2(y: Ref, x: Ref): Ref;
   sqrt(a: Ref): Ref;
+  floor(a: Ref): Ref;
+  sin(a: Ref): Ref;
+  cos(a: Ref): Ref;
   build(output: Ref): ScalarGraph;
 }
 
@@ -54,7 +68,14 @@ export function createGraphBuilder(): GraphBuilder {
     add: (a, b) => addOp({ kind: "add", a, b }),
     sub: (a, b) => addOp({ kind: "sub", a, b }),
     mul: (a, b) => addOp({ kind: "mul", a, b }),
+    div: (a, b) => addOp({ kind: "div", a, b }),
+    min: (a, b) => addOp({ kind: "min", a, b }),
+    max: (a, b) => addOp({ kind: "max", a, b }),
+    atan2: (y, x) => addOp({ kind: "atan2", a: y, b: x }),
     sqrt: (a) => addOp({ kind: "sqrt", a }),
+    floor: (a) => addOp({ kind: "floor", a }),
+    sin: (a) => addOp({ kind: "sin", a }),
+    cos: (a) => addOp({ kind: "cos", a }),
     build(output: Ref): ScalarGraph {
       if (output < 0 || output >= ops.length) {
         throw new RangeError(`output ${output} is not a ref into this graph`);
