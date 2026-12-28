@@ -23,6 +23,8 @@ export type ScalarOp = OpOf<OpKind>;
 
 export interface ScalarGraph { readonly ops: readonly ScalarOp[]; readonly output: Ref }
 
+export type Params = Readonly<Record<string, number>>; // a value for every `param` op, by name
+
 export interface GraphBuilder {
   x(): Ref;
   y(): Ref;

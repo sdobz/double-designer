@@ -1,5 +1,5 @@
 // How far one shape goes into another, measured along its outline.
-import type { Field } from "./backend.ts";
+import type { Field } from "./to-js.ts";
 
 export interface Box {
   readonly x0: number;

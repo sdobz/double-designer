@@ -1,5 +1,5 @@
-import type { Field } from "../sdf/backend.ts";
-import type { View } from "./view.ts";
+import type { Field } from "../sdf/to-js.ts";
+import type { Camera } from "./camera.ts";
 
 // Matches ImageData: width * height * 4 bytes, row-major, top row first.
 export interface Pixels {
@@ -28,7 +28,7 @@ export const colors: {
   backdrop: [217, 217, 217],
 };
 
-export function paint(target: Pixels, view: View, fields: Fields): void {
+export function paint(target: Pixels, view: Camera, fields: Fields): void {
   const { a, b, backdrop } = fields;
   const { data, width, height } = target;
   const x0 = view.centerXMm - width / (2 * view.pxPerMm);

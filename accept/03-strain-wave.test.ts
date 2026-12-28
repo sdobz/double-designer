@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { createServer } from "vite";
 import type { ViteDevServer } from "vite";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from "vitest";
-import type { Field } from "../src/sdf/backend.ts";
+import { openStudy as openStudyContent, solidFields } from "./studies.ts";
 
 // Colors from docs/interfaces.md § Rendering.
 const background: readonly [number, number, number] = [255, 255, 255];
@@ -108,26 +108,6 @@ function redPixels(label: string): Promise<number> {
   }, [label, overlap] as [string, readonly [number, number, number]]);
 }
 
-type Motion = {
-  readonly angleRad: { value: number }; // this signals version has no set(); write value
-  readonly tooth: { readonly value: { readonly xMm: number; readonly yMm: number } };
-};
-
-// A static import would break the type check until the file exists, so load the
-// app's own shape through Vite.
-async function strainWave(): Promise<{
-  readonly motion: Motion;
-  readonly fields: { readonly value: { readonly a: Field } };
-}> {
-  const mod = (await vite.ssrLoadModule("/src/strain-wave/studies.ts")) as unknown as {
-    createStrainWave(): {
-      readonly motion: Motion;
-      readonly fields: { readonly value: { readonly a: Field } };
-    };
-  };
-  return mod.createStrainWave();
-}
-
 test("the overlap table in baseline.md is what the tool measures", { timeout: 30_000 }, () => {
   const out = execFileSync("node", ["tools/overlap.ts"], { encoding: "utf8" });
   const doc = readFileSync("docs/baseline.md", "utf8");
@@ -141,36 +121,39 @@ test("the overlap table in baseline.md is what the tool measures", { timeout: 30
 });
 
 test("a full turn moves a tooth back by two teeth", { timeout: 30_000 }, async () => {
-  const { motion, fields } = await strainWave();
+  const content = await openStudyContent(vite, "Strain wave");
+  const angleDeg = content.sliders[0].value;
+  const tooth = content.views.find((view) => view.name === "Tooth")!.follow!;
 
-  motion.angleRad.value = 0;
-  const { xMm: x0, yMm: y0 } = motion.tooth.value;
+  angleDeg.value = 0;
+  const { xMm: x0, yMm: y0 } = tooth.value;
   expect(Math.abs(x0 - 37)).toBeLessThan(0.001);
   expect(Math.abs(y0 - 0)).toBeLessThan(0.001);
 
-  motion.angleRad.value = 1.0019;
-  const { xMm: x1, yMm: y1 } = motion.tooth.value;
+  angleDeg.value = (1.0019 * 180) / Math.PI;
+  const { xMm: x1, yMm: y1 } = tooth.value;
   expect(Math.abs(x1 - 35.5055)).toBeLessThan(0.001);
   expect(Math.abs(y1 + 0.5419)).toBeLessThan(0.001);
 
-  motion.angleRad.value = 2 * Math.PI;
-  const { xMm: x2, yMm: y2 } = motion.tooth.value;
+  angleDeg.value = 360;
+  const { xMm: x2, yMm: y2 } = tooth.value;
   const deg = (Math.atan2(y2, x2) * 180) / Math.PI;
   expect(Math.abs(deg + 9.74)).toBeLessThan(0.05);
 
   // Field a is unchanged by a full turn, at 100 points on the circle of radius 36.
-  const sample = (): number[] => {
+  const sample = async (): Promise<number[]> => {
+    const [flexspline] = await solidFields(vite, content);
     const values: number[] = [];
     for (let i = 0; i < 100; i++) {
       const t = (i / 100) * 2 * Math.PI;
-      values.push(fields.value.a(36 * Math.cos(t), 36 * Math.sin(t)));
+      values.push(flexspline(36 * Math.cos(t), 36 * Math.sin(t)));
     }
     return values;
   };
-  motion.angleRad.value = 0;
-  const before = sample();
-  motion.angleRad.value = 2 * Math.PI;
-  const after = sample();
+  angleDeg.value = 0;
+  const before = await sample();
+  angleDeg.value = 360;
+  const after = await sample();
   for (let i = 0; i < 100; i++) {
     expect(Math.abs(before[i] - after[i])).toBeLessThanOrEqual(1e-6);
   }

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Field } from "../sdf/backend.ts";
-import { lower, type Node } from "../sdf/shapes.ts";
-import { typescriptBackend } from "../sdf/to-js.ts";
+import { lower, type Shape } from "../sdf/shape.ts";
+import { toJs, type Field } from "../sdf/to-js.ts";
 import { parseDesign, type Design } from "./design.ts";
 import { circularSpline, flexspline, gearParams } from "./gears.ts";
 
@@ -40,8 +39,8 @@ const BASELINE: RawDesign = {
 
 const baseline: Design = parseDesign(BASELINE);
 
-function bind(node: Node, design: unknown): Field {
-  return typescriptBackend.compile(lower(node)).bind(gearParams(parseDesign(design)));
+function bind(shape: Shape, design: unknown): Field {
+  return toJs(lower(shape)).bind(gearParams(parseDesign(design)));
 }
 
 const point = (radius: number, angle: number): [number, number] => [radius * Math.cos(angle), radius * Math.sin(angle)];
@@ -132,8 +131,8 @@ describe("circularSpline", () => {
 
 describe("rebinding the same program to another tooth count", () => {
   it("changes the count of sign changes", () => {
-    const flexProgram = typescriptBackend.compile(lower(flexspline()));
-    const circProgram = typescriptBackend.compile(lower(circularSpline()));
+    const flexProgram = toJs(lower(flexspline()));
+    const circProgram = toJs(lower(circularSpline()));
 
     // Same diameters would not be coherent; scale the diameters with the new
     // tooth counts at the same module, keeping the 20 degree pressure angle.

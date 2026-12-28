@@ -1,19 +1,16 @@
-// flexed.ts: pure
-import type { Params } from "../sdf/backend.ts";
+import type { Params } from "../sdf/graph.ts";
+import { param, type Shape } from "../sdf/shape.ts";
 import {
-  alongEllipse,
   circle,
   ellipse,
   intersection,
-  involuteTooth,
-  param,
   rotate,
   subtract,
   translate,
   union,
-  type Node,
 } from "../sdf/shapes.ts";
-import { arcSeries, solveSemiMinorMm } from "./flex-path.ts";
+import { alongEllipse, arcSeries, solveSemiMinorMm } from "./flex-path.ts";
+import { involuteTooth } from "./tooth.ts";
 import type { Design } from "./design.ts";
 
 const p = (name: string) => param(`flex.${name}`);
@@ -37,11 +34,11 @@ const teeth = alongEllipse(tooth, path, f("teeth"), p("phase"));
 const body = ellipse(p("rootMajorMm"), p("rootMinorMm"));
 const inside = ellipse(p("wallMajorMm"), p("wallMinorMm"));
 
-export function flexedFlexspline(): Node {
+export function flexedFlexspline(): Shape {
   return rotate(subtract(union(teeth, body), inside), p("waveAngleRad"));
 }
 
-export function waveGenerator(): Node {
+export function waveGenerator(): Shape {
   return rotate(inside, p("waveAngleRad"));
 }
 

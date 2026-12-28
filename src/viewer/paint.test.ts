@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { colors, paint, type Pixels } from "./paint.ts";
-import type { View } from "./view.ts";
-import type { Field } from "../sdf/backend.ts";
+import type { Camera } from "./camera.ts";
+import type { Field } from "../sdf/to-js.ts";
 
 function makePixels(width: number, height: number): Pixels {
   return { data: new Uint8ClampedArray(width * height * 4), width, height };
@@ -16,7 +16,7 @@ describe("paint", () => {
   it("puts the four colors in the right quadrants for two half-planes", () => {
     const a: Field = (x, _y) => x; // inside where x < 0 (left)
     const b: Field = (_x, y) => y; // inside where y < 0 (below the centre)
-    const view: View = { centerXMm: 0, centerYMm: 0, pxPerMm: 1 };
+    const view: Camera = { centerXMm: 0, centerYMm: 0, pxPerMm: 1 };
     const p = makePixels(4, 4);
     paint(p, view, { a, b });
 
@@ -38,7 +38,7 @@ describe("paint", () => {
     const a: Field = (x, _y) => x; // inside where x < 0 (left)
     const b: Field = (_x, y) => y; // inside where y < 0 (below the centre)
     const backdrop: Field = (_x: number, _y: number) => -1; // inside everywhere
-    const view: View = { centerXMm: 0, centerYMm: 0, pxPerMm: 1 };
+    const view: Camera = { centerXMm: 0, centerYMm: 0, pxPerMm: 1 };
     const p = makePixels(2, 2);
     paint(p, view, { a, b, backdrop });
 
@@ -57,7 +57,7 @@ describe("paint", () => {
   it("world y points up: a half-plane below the centre paints the bottom rows", () => {
     const a: Field = (_x, y) => y + 100; // nowhere
     const b: Field = (_x, y) => y; // inside where y < 0
-    const view: View = { centerXMm: 0, centerYMm: 0, pxPerMm: 1 };
+    const view: Camera = { centerXMm: 0, centerYMm: 0, pxPerMm: 1 };
     const p = makePixels(2, 2);
     paint(p, view, { a, b });
 
@@ -74,7 +74,7 @@ describe("paint", () => {
     // point is not the centre (a corner sample at x = -0.5 would be inside).
     const a: Field = (x, _y) => x + 0.25;
     const b: Field = () => 1; // never inside
-    const view: View = { centerXMm: 0, centerYMm: 0, pxPerMm: 1 };
+    const view: Camera = { centerXMm: 0, centerYMm: 0, pxPerMm: 1 };
     const p = makePixels(1, 1);
     paint(p, view, { a, b });
     expect(rgba(p, 0, 0)).toEqual([...colors.background, 255]);
@@ -83,7 +83,7 @@ describe("paint", () => {
   it("respects the view centre and scale", () => {
     const a: Field = (x, _y) => x - 10; // inside where x < 10
     const b: Field = () => 1;
-    const view: View = { centerXMm: 10, centerYMm: 0, pxPerMm: 2 };
+    const view: Camera = { centerXMm: 10, centerYMm: 0, pxPerMm: 2 };
     const p = makePixels(4, 1);
     paint(p, view, { a, b });
 

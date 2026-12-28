@@ -3,10 +3,9 @@
 import { readFileSync } from "node:fs";
 import { parseDesign } from "../src/strain-wave/design.ts";
 import { toothOverlap } from "../src/strain-wave/tooth-overlap.ts";
-import { typescriptBackend } from "../src/sdf/to-js.ts";
 
 const design = parseDesign(JSON.parse(readFileSync("designs/baseline.json", "utf8")));
-const overlap = toothOverlap(design, typescriptBackend);
+const overlap = toothOverlap(design);
 const rad = (deg: number) => (deg * Math.PI) / 180;
 
 const rows = ["| Arc angle from major axis | Overlap in mm |", "|---|---|"];

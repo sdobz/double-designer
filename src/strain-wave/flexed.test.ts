@@ -1,8 +1,7 @@
 // The baseline's values as a design literal; the tests never read designs/.
 import { describe, expect, it } from "vitest";
-import type { Field } from "../sdf/backend.ts";
-import { lower } from "../sdf/shapes.ts";
-import { typescriptBackend } from "../sdf/to-js.ts";
+import { lower } from "../sdf/shape.ts";
+import { toJs, type Field } from "../sdf/to-js.ts";
 import { parseDesign, type Design } from "./design.ts";
 import { angleParams, flexParams, flexedFlexspline, toothPose } from "./flexed.ts";
 import { gearParams } from "./gears.ts";
@@ -44,7 +43,7 @@ const params = (angleRad: number) => ({
   ...flexParams(baseline),
   ...angleParams(baseline, angleRad),
 });
-const program = typescriptBackend.compile(lower(flexedFlexspline()));
+const program = toJs(lower(flexedFlexspline()));
 const fieldAt = (angleRad: number): Field => program.bind(params(angleRad));
 
 describe("the flexed flexspline", () => {

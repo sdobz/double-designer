@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { createServer } from "vite";
 import type { ViteDevServer } from "vite";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test } from "vitest";
-import type { Field } from "../src/sdf/backend.ts";
+import type { Field } from "../src/sdf/to-js.ts";
+import { openStudy as openStudyContent, solidFields } from "./studies.ts";
 
 // Colors from docs/interfaces.md § Rendering.
 const background: readonly [number, number, number] = [255, 255, 255];
@@ -98,13 +99,9 @@ function centrePixel(): Promise<readonly [number, number, number]> {
 
 type GearFields = { readonly a: Field; readonly b: Field };
 
-// A static import would break the type check until the file exists, so load the
-// app's own shape through Vite.
 async function gearFields(): Promise<GearFields> {
-  const mod = (await vite.ssrLoadModule("/src/strain-wave/studies.ts")) as unknown as {
-    createGears(): { readonly fields: { readonly value: GearFields } };
-  };
-  return mod.createGears().fields.value;
+  const [a, b] = await solidFields(vite, await openStudyContent(vite, "Gears"));
+  return { a, b };
 }
 
 // Points our boundary does not pass within 0.005 mm of. The boundary passes that

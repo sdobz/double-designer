@@ -1,88 +1,40 @@
+// Two discs to drag over each other: the simplest thing that can overlap.
 import { computed, signal } from "@preact/signals";
-import type { Shape } from "../workspace/study.ts";
-import type { Backend, Field, Params, Program } from "../sdf/backend.ts";
-import { circle, lower, param, translate } from "../sdf/shapes.ts";
-import { typescriptBackend } from "../sdf/to-js.ts";
+import { param } from "../sdf/shape.ts";
+import { circle, translate } from "../sdf/shapes.ts";
+import { defaultCamera, type Point } from "../viewer/camera.ts";
+import { colors } from "../viewer/scene.ts";
+import type { Study } from "../workspace/study.ts";
 
-export type DiscId = "a" | "b";
-interface Disc {
-  readonly xMm: number;
-  readonly yMm: number;
-  readonly radiusMm: number;
-}
-export type Design = Readonly<Record<DiscId, Disc>>;
-export type DesignAction = { kind: "moveDisc"; id: DiscId; dxMm: number; dyMm: number };
+const radiusMm = 10;
 
-export const initialDesign: Design = {
-  a: { xMm: -6, yMm: 0, radiusMm: 10 },
-  b: { xMm: 6, yMm: 0, radiusMm: 10 },
-};
-
-export function reduceDesign(design: Design, action: DesignAction): Design {
-  const disc = design[action.id];
+function disc(name: string, start: Point) {
+  const centre = signal(start);
   return {
-    ...design,
-    [action.id]: {
-      ...disc,
-      xMm: disc.xMm + action.dxMm,
-      yMm: disc.yMm + action.dyMm,
+    shape: translate(circle(radiusMm), param(`${name}.xMm`), param(`${name}.yMm`)),
+    params: computed(() => ({ [`${name}.xMm`]: centre.value.xMm, [`${name}.yMm`]: centre.value.yMm })),
+    drag(dxMm: number, dyMm: number): void {
+      centre.value = { xMm: centre.value.xMm + dxMm, yMm: centre.value.yMm + dyMm };
     },
   };
 }
 
-const DISC_IDS: readonly DiscId[] = ["a", "b"];
-
-function discGraph(id: DiscId) {
-  return translate(circle(param(`${id}.radiusMm`)), param(`${id}.xMm`), param(`${id}.yMm`));
-}
-
-export function compileDiscs(backend: Backend): Readonly<Record<DiscId, Program>> {
-  return {
-    a: backend.compile(lower(discGraph("a"))),
-    b: backend.compile(lower(discGraph("b"))),
-  };
-}
-
-export function designParams(design: Design): Params {
-  const params: Record<string, number> = {};
-  for (const id of DISC_IDS) {
-    const disc = design[id];
-    params[`${id}.xMm`] = disc.xMm;
-    params[`${id}.yMm`] = disc.yMm;
-    params[`${id}.radiusMm`] = disc.radiusMm;
-  }
-  return params;
-}
-
-export function pickDisc(a: Field, b: Field, xMm: number, yMm: number): DiscId | null {
-  if (b(xMm, yMm) < 0) return "b";
-  return a(xMm, yMm) < 0 ? "a" : null;
-}
-
-export function createCircles(): Shape {
-  const programs = compileDiscs(typescriptBackend); // compiled once
-  const design = signal<Design>(initialDesign);
-  // A new fields object whenever the design changes; it only re-binds.
-  const fields = computed(() => {
-    const params = designParams(design.value);
+export const circles: Study = {
+  name: "Circles",
+  open() {
+    const a = disc("a", { xMm: -6, yMm: 0 });
+    const b = disc("b", { xMm: 6, yMm: 0 });
     return {
-      a: programs.a.bind(params),
-      b: programs.b.bind(params),
+      scene: {
+        solids: [
+          { shape: a.shape, color: colors.first, drag: a.drag },
+          { shape: b.shape, color: colors.second, drag: b.drag },
+        ],
+        backdrops: [],
+        params: computed(() => ({ ...a.params.value, ...b.params.value })),
+      },
+      views: [{ name: "Viewport", start: defaultCamera }],
+      sliders: [],
     };
-  });
-  return {
-    fields,
-    grab(xMm, yMm) {
-      const id = pickDisc(fields.value.a, fields.value.b, xMm, yMm);
-      if (id === null) return null;
-      return (dxMm, dyMm) => {
-        design.value = reduceDesign(design.value, {
-          kind: "moveDisc",
-          id,
-          dxMm,
-          dyMm,
-        });
-      };
-    },
-  };
-}
+  },
+};

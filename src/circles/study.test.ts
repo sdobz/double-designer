@@ -1,71 +1,41 @@
 import { describe, expect, it } from "vitest";
-import { compileDiscs, designParams, initialDesign, pickDisc, reduceDesign } from "./study.ts";
-import { typescriptBackend } from "../sdf/to-js.ts";
-import type { Field } from "../sdf/backend.ts";
+import { createPicker } from "../viewer/pick.ts";
+import { circles } from "./study.ts";
 
-describe("reduceDesign", () => {
-  it("moves one disc, leaves the other and the original design unchanged", () => {
-    const moved = reduceDesign(initialDesign, { kind: "moveDisc", id: "a", dxMm: 1, dyMm: -2 });
+// The discs start at (-6, 0) and (6, 0) with radius 10, so they overlap where x is between -4 and 4.
+function open() {
+  const { scene } = circles.open();
+  const picker = createPicker(scene);
+  const [a, b] = scene.solids;
+  return { a, b, pick: (xMm: number, yMm: number) => picker(scene.params.value, xMm, yMm) };
+}
 
-    expect(moved.a.xMm).toBeCloseTo(-5);
-    expect(moved.a.yMm).toBeCloseTo(-2);
-    expect(moved.a.radiusMm).toBeCloseTo(10);
-    expect(moved.b).toEqual(initialDesign.b);
-    // the original design is untouched
-    expect(initialDesign.a.xMm).toBe(-6);
-    expect(initialDesign.a.yMm).toBe(0);
+describe("dragging the circles", () => {
+  it("picks the disc under the pointer, and the front one in the overlap", () => {
+    const { a, b, pick } = open();
+    expect(pick(-6, 0)).toBe(a.drag);
+    expect(pick(6, 0)).toBe(b.drag);
+    expect(pick(0, 0)).toBe(b.drag);
   });
 
-  it("moves the other disc too", () => {
-    const moved = reduceDesign(initialDesign, { kind: "moveDisc", id: "b", dxMm: -3, dyMm: 4 });
-    expect(moved.b.xMm).toBeCloseTo(3);
-    expect(moved.b.yMm).toBeCloseTo(4);
-    expect(moved.a).toEqual(initialDesign.a);
-  });
-});
-
-// initialDesign: a at (-6, 0), b at (6, 0), both radius 10 — they overlap
-// where x is between -4 and 4.
-describe("pickDisc", () => {
-  const programs = compileDiscs(typescriptBackend);
-  const fields = {
-    a: programs.a.bind(designParams(initialDesign)),
-    b: programs.b.bind(designParams(initialDesign)),
-  };
-
-  it("finds a", () => {
-    expect(pickDisc(fields.a, fields.b, -6, 0)).toBe("a");
+  it("picks nothing outside both", () => {
+    const { pick } = open();
+    expect(pick(0, 20)).toBeNull();
+    expect(pick(-30, 0)).toBeNull();
   });
 
-  it("finds b", () => {
-    expect(pickDisc(fields.a, fields.b, 6, 0)).toBe("b");
+  it("moves the picked disc and leaves the other", () => {
+    const { a, b, pick } = open();
+    pick(-6, 0)!(0, 20);
+    pick(-6, 20)!(1, 0);
+    expect(pick(4, 20)).toBe(a.drag);
+    expect(pick(-6, 0)).toBeNull();
+    expect(pick(6, 0)).toBe(b.drag);
   });
 
-  it("prefers b in the overlap", () => {
-    expect(pickDisc(fields.a, fields.b, 0, 0)).toBe("b");
-    expect(pickDisc(fields.a, fields.b, -2, 0)).toBe("b");
-  });
-
-  it("returns null outside both discs", () => {
-    expect(pickDisc(fields.a, fields.b, 0, 20)).toBeNull();
-    expect(pickDisc(fields.a, fields.b, -30, 0)).toBeNull();
-  });
-});
-
-describe("moving a disc", () => {
-  it("needs only a new bind, not a new compileDiscs", () => {
-    const programs = compileDiscs(typescriptBackend);
-    let a: Field = programs.a.bind(designParams(initialDesign));
-    let b: Field = programs.b.bind(designParams(initialDesign));
-    expect(pickDisc(a, b, -6, 0)).toBe("a");
-
-    // move disc a up, then rebind from the same program
-    const moved = reduceDesign(initialDesign, { kind: "moveDisc", id: "a", dxMm: 0, dyMm: 20 });
-    a = programs.a.bind(designParams(moved));
-    b = programs.b.bind(designParams(moved));
-
-    // the new position is picked; the old position is now in neither disc
-    expect(pickDisc(a, b, -6, 20)).toBe("a");
-    expect(pickDisc(a, b, -6, 0)).toBeNull();
+  it("starts afresh each time it is opened", () => {
+    open().pick(-6, 0)!(0, 20);
+    const again = open();
+    expect(again.pick(-6, 0)).toBe(again.a.drag);
   });
 });

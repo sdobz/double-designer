@@ -3,7 +3,7 @@ import { canToggle, initialLayout, reduceLayout, type Layout, type LayoutAction 
 import type { Study } from "./study.ts";
 
 function stubStudy(name: string): Study {
-  return { name, createShape: () => { throw new Error("not needed by the reducer"); } };
+  return { name, open: () => { throw new Error("not needed by the reducer"); } };
 }
 
 const studyA = stubStudy("A");

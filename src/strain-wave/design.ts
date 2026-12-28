@@ -1,4 +1,3 @@
-// design.ts: pure
 interface Gear {
   readonly teeth: number;
   readonly moduleMm: number;

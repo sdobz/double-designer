@@ -2,14 +2,14 @@
 import type { Design } from "./design.ts";
 import { angleParams, flexParams, flexedFlexspline, toothPose } from "./flexed.ts";
 import { circularSpline, gearParams } from "./gears.ts";
-import type { Backend, Field } from "../sdf/backend.ts";
-import { lower } from "../sdf/shapes.ts";
+import { toJs, type Field } from "../sdf/to-js.ts";
+import { lower } from "../sdf/shape.ts";
 import { penetrationMm, type Box } from "../sdf/penetration.ts";
 
-// For a design and a backend, an arc angle from the major axis gives the overlap at tooth 0, in mm.
-export function toothOverlap(design: Design, backend: Backend): (arcAngleRad: number) => number {
-  const flexProgram = backend.compile(lower(flexedFlexspline()));
-  const circularField = backend.compile(lower(circularSpline())).bind(gearParams(design));
+// For a design, an arc angle from the major axis gives the overlap at tooth 0, in mm.
+export function toothOverlap(design: Design): (arcAngleRad: number) => number {
+  const flexProgram = toJs(lower(flexedFlexspline()));
+  const circularField = toJs(lower(circularSpline())).bind(gearParams(design));
   const base = { ...gearParams(design), ...flexParams(design) };
   const m = design.flexspline.moduleMm;
   const box: Box = { x0: -1.25 * m, x1: 1.6 * m, y0: -1.5 * m, y1: 1.5 * m };

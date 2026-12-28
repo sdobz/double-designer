@@ -1,20 +1,18 @@
-// gears.ts: pure
-import type { Params } from "../sdf/backend.ts";
+import type { Params } from "../sdf/graph.ts";
+import { param, type Shape } from "../sdf/shape.ts";
 import {
   circle,
   intersection,
-  involuteTooth,
-  param,
   polarRepeat,
   subtract,
   union,
-  type Node,
 } from "../sdf/shapes.ts";
+import { involuteTooth } from "./tooth.ts";
 import type { Design } from "./design.ts";
 
 type Gear = "flexspline" | "circularSpline";
 
-function toothedDisc(gear: Gear): Node {
+function toothedDisc(gear: Gear): Shape {
   const p = (name: string) => param(`${gear}.${name}`);
   return intersection(
     circle(p("outerRadiusMm")),
@@ -25,11 +23,11 @@ function toothedDisc(gear: Gear): Node {
   );
 }
 
-export function flexspline(): Node {
+export function flexspline(): Shape {
   return toothedDisc("flexspline");
 }
 
-export function circularSpline(): Node {
+export function circularSpline(): Shape {
   return subtract(circle(param("circularSpline.outsideRadiusMm")), toothedDisc("circularSpline"));
 }
 

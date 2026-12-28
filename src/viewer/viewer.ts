@@ -1,10 +1,12 @@
-import { computed, effect, signal, type ReadonlySignal } from "@preact/signals";
+import { computed, effect, signal } from "@preact/signals";
+import { lower } from "../sdf/shape.ts";
+import { toJs } from "../sdf/to-js.ts";
+import { reduceCamera, toWorld, type Camera, type Size } from "./camera.ts";
 import { paint } from "./paint.ts";
-import { toWorld, type Point, type Size, type View } from "./view.ts";
-import { reduceView } from "./camera.ts";
-import type { Move, Shape } from "../workspace/study.ts";
+import { createPicker } from "./pick.ts";
+import type { Move, Scene, View } from "./scene.ts";
 
-// A drag: what `shape.grab` picked under the pointer (null pans),
+// A drag: what was picked under the pointer (null pans),
 // with the pointer position the drag started from (the "last" position).
 type Drag = {
   readonly target: Move | null;
@@ -12,32 +14,29 @@ type Drag = {
   readonly yPx: number;
 };
 
-export function mountViewport(
-  canvas: HTMLCanvasElement,
-  shape: Shape,
-  start: View,
-  anchor: ReadonlySignal<Point>,
-): () => void {
+export function mountViewer(canvas: HTMLCanvasElement, scene: Scene, view: View): () => void {
   const ctx = canvas.getContext("2d")!;
+  const pick = createPicker(scene);
+  const [first, second, backdrop] = [...scene.solids, ...scene.backdrops].map(({ shape }) => toJs(lower(shape)));
 
-  // Three separate signals; view's centre is relative to the anchor, and shown adds it.
-  const view = signal<View>(start);
-  const shown = computed<View>(() => ({
-    ...view.value,
-    centerXMm: view.value.centerXMm + anchor.value.xMm,
-    centerYMm: view.value.centerYMm + anchor.value.yMm,
+  // The camera's centre is relative to the followed point, and shown adds it.
+  const camera = signal<Camera>(view.start);
+  const shown = computed<Camera>(() => ({
+    ...camera.value,
+    centerXMm: camera.value.centerXMm + (view.follow?.value.xMm ?? 0),
+    centerYMm: camera.value.centerYMm + (view.follow?.value.yMm ?? 0),
   }));
   const size = signal<Size>({ widthPx: 0, heightPx: 0 });
   const drag = signal<Drag | null>(null);
 
-  // Reads the shape's fields, view and size; requests one animation frame
+  // Reads the scene's parameters, the camera and the size; requests one animation frame
   // if none is pending. The frame paints into an ImageData and calls
   // putImageData; the ImageData is kept until the size changes.
   let image: ImageData | null = null;
   let frame = 0;
   const paintEffect = effect(() => {
-    void shape.fields.value; // tracked, so a design change repaints
-    void shown.value; // tracked, so a pan, zoom or anchor move repaints
+    void scene.params.value; // tracked, so a design change repaints
+    void shown.value; // tracked, so a pan, zoom or followed move repaints
     void size.value; // tracked, so a resize repaints
     if (frame !== 0) return;
     frame = requestAnimationFrame(() => {
@@ -47,7 +46,8 @@ export function mountViewport(
       if (image === null || image.width !== s.widthPx || image.height !== s.heightPx) {
         image = new ImageData(s.widthPx, s.heightPx);
       }
-      paint(image, shown.value, shape.fields.value); // fresh: it may have changed since the effect ran
+      const params = scene.params.value; // fresh: it may have changed since the effect ran
+      paint(image, shown.value, { a: first.bind(params), b: second.bind(params), backdrop: backdrop?.bind(params) });
       ctx.putImageData(image, 0, 0);
     });
   });
@@ -56,7 +56,7 @@ export function mountViewport(
     if (event.button !== 0) return;
     const { xMm, yMm } = toWorld(shown.value, size.value, event.offsetX, event.offsetY);
     drag.value = {
-      target: shape.grab(xMm, yMm),
+      target: pick(scene.params.value, xMm, yMm),
       xPx: event.offsetX,
       yPx: event.offsetY,
     };
@@ -70,9 +70,9 @@ export function mountViewport(
     const dyPx = event.offsetY - d.yPx;
     drag.value = { ...d, xPx: event.offsetX, yPx: event.offsetY };
     if (d.target === null) {
-      view.value = reduceView(view.value, { kind: "pan", dxPx, dyPx });
+      camera.value = reduceCamera(camera.value, { kind: "pan", dxPx, dyPx });
     } else {
-      d.target(dxPx / view.value.pxPerMm, -dyPx / view.value.pxPerMm);
+      d.target(dxPx / camera.value.pxPerMm, -dyPx / camera.value.pxPerMm);
     }
   }
 
@@ -85,7 +85,7 @@ export function mountViewport(
 
   function onWheel(event: WheelEvent): void {
     event.preventDefault();
-    view.value = reduceView(view.value, {
+    camera.value = reduceCamera(camera.value, {
       kind: "zoom",
       size: size.value,
       xPx: event.offsetX,

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { arcSeries, solveSemiMinorMm } from "./flex-path.ts";
+import { lower } from "../sdf/shape.ts";
+import { circle, translate } from "../sdf/shapes.ts";
+import { toJs } from "../sdf/to-js.ts";
+import { alongEllipse, arcSeries, solveSemiMinorMm } from "./flex-path.ts";
 
 // Baseline figures from docs/mechanism.md: semi-major axis 37, perimeter 72π.
 const A = 37;
@@ -45,5 +48,30 @@ describe("ellipse helpers", () => {
       const length = sum * h;
       expect(length).toBeCloseTo(arc * meanSpeed, 4);
     }
+  });
+});
+
+describe("alongEllipse", () => {
+  it("places alongEllipse copies at equal angles, shifted by half a pitch", () => {
+    const path = { semiMajorMm: 10, semiMinorMm: 10, toArc: 0, toAngle: [0, 0, 0] as const };
+    const f = toJs(lower(alongEllipse(circle(2), path, 8, 0))).bind({});
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      expect(f(10 * Math.cos(a), 10 * Math.sin(a))).toBeCloseTo(-2, 9);
+    }
+    expect(f(10 * Math.cos(Math.PI / 8), 10 * Math.sin(Math.PI / 8))).toBeGreaterThan(0);
+    const half = toJs(lower(alongEllipse(circle(2), path, 8, 0.5))).bind({});
+    expect(half(10 * Math.cos(Math.PI / 8), 10 * Math.sin(Math.PI / 8))).toBeCloseTo(-2, 9);
+    expect(half(10, 0)).toBeGreaterThan(0);
+  });
+
+  it("points the alongEllipse child's +x outward and +y counterclockwise", () => {
+    const path = { semiMajorMm: 10, semiMinorMm: 10, toArc: 0, toAngle: [0, 0, 0] as const };
+    const outward = toJs(lower(alongEllipse(translate(circle(2), 4, 0), path, 1, 0))).bind({});
+    expect(outward(14, 0)).toBeCloseTo(-2, 9);
+    expect(outward(6, 0)).toBeGreaterThan(0);
+    const sideways = toJs(lower(alongEllipse(translate(circle(2), 0, 4), path, 1, 0))).bind({});
+    expect(sideways(10, 4)).toBeCloseTo(-2, 9);
+    expect(sideways(10, -4)).toBeGreaterThan(0);
   });
 });

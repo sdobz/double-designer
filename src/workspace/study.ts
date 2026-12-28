@@ -1,18 +1,20 @@
-import type { ReadonlySignal, Signal } from "@preact/signals";
-import type { Fields } from "../viewer/paint.ts";
-import type { Point } from "../viewer/view.ts";
+import type { Signal } from "@preact/signals";
+import type { Scene, View } from "../viewer/scene.ts";
 
-export type Move = (dxMm: number, dyMm: number) => void;
-export interface Motion {
-  readonly angleRad: Signal<number>; // the wave generator's angle, 0 ... 2π; the scrubber writes it
-  readonly tooth: ReadonlySignal<Point>; // where the followed tooth is at that angle
+export interface Slider {
+  readonly label: string;
+  readonly value: Signal<number>; // the slider reads and writes it
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+  readonly unit: string; // shown after the value
 }
-export interface Shape {
-  readonly fields: ReadonlySignal<Fields>; // a new value whenever the design or the angle changes
-  readonly motion?: Motion; // only for shapes that move
-  grab(xMm: number, yMm: number): Move | null; // what a drag from this point moves; null means the drag pans
+export interface StudyContent {
+  readonly scene: Scene;
+  readonly views: readonly View[]; // side by side
+  readonly sliders: readonly Slider[]; // under the views
 }
 export interface Study {
   readonly name: string;
-  createShape(): Shape;
+  open(): StudyContent; // fresh state each time
 }

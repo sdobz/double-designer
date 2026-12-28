@@ -2,12 +2,11 @@ import { useLayoutEffect, useMemo, useReducer, useRef } from "preact/hooks";
 import type { ComponentChildren, JSX } from "preact";
 import { Mount, Provide } from "./context.tsx";
 import type { Study } from "./study.ts";
+import { sliderPanel } from "./slider-panel.tsx";
 import { studyListPanel } from "./study-list.tsx";
+import { viewPanel } from "./view-panel.tsx";
 import { canToggle, initialLayout, reduceLayout } from "./layout.ts";
 import { mountable } from "./needs.ts";
-import { scrubPanel } from "./slider.tsx";
-import { toothPanel } from "./tooth-panel.tsx";
-import { viewportPanel } from "./viewport-panel.tsx";
 
 function Column(props: {
   title: string;
@@ -45,16 +44,14 @@ function Column(props: {
 }
 
 function studyWorkspace(props: { study: Study }): JSX.Element {
-  const shape = useMemo(() => props.study.createShape(), [props.study]);
-  const motion = shape.motion;
+  const { scene, views, sliders } = useMemo(() => props.study.open(), [props.study]);
   return (
-    <Provide values={{ shape, motion }}>
+    <Provide values={{ scene }}>
       <div class="study">
         <div class="views">
-          <Mount item={viewportPanel} />
-          {motion !== undefined && <Mount item={toothPanel} />}
+          {views.map((view) => <Provide key={view.name} values={{ view }}><Mount item={viewPanel} /></Provide>)}
         </div>
-        {motion !== undefined && <Mount item={scrubPanel} />}
+        {sliders.map((slider) => <Provide key={slider.label} values={{ slider }}><Mount item={sliderPanel} /></Provide>)}
       </div>
     </Provide>
   );

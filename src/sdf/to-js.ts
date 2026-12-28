@@ -1,5 +1,8 @@
-import type { Backend, Field, Params, Program } from "./backend.ts";
-import type { OpKind, OpOf, ScalarGraph, ScalarOp } from "./graph.ts";
+// Runs a scalar graph as JavaScript, in 64-bit. This is the reference: tests, measurement and picking use it.
+import type { OpKind, OpOf, Params, ScalarGraph, ScalarOp } from "./graph.ts";
+
+export type Field = (xMm: number, yMm: number) => number; // negative inside
+export interface Program { bind(params: Params): Field } // cheap; call it whenever a parameter changes
 
 // One table holds the scope and JavaScript expression for each op kind;
 // jsOf dispatches into it without a cast, as geometry.ts does in lowerNode.
@@ -32,34 +35,33 @@ function jsOf<K extends OpKind>(op: OpOf<K>): string {
   return ops[op.kind].js(op);
 }
 
-export const typescriptBackend: Backend = {
-  compile(graph: ScalarGraph): Program {
-    const paramNames: string[] = [];
-    const bindLines: string[] = [];
-    const pointLines: string[] = [];
-    graph.ops.forEach((op, i) => {
-      if (op.kind === "param") paramNames.push(op.name);
-      const line = `const v${i} = ${jsOf(op)};`;
-      if (scopeOf(op) === "bind") bindLines.push(line);
-      else pointLines.push(line);
-    });
-    const source = [
-      "return function (p) {",
-      ...bindLines,
-      "return function (x, y) {",
-      pointLines.join(" "),
-      `return v${graph.output};`,
-      "};",
-      "};",
-    ].join("\n");
-    const factory = new Function(source);
-    return {
-      bind(params: Params): Field {
-        for (const name of paramNames) {
-          if (!(name in params)) throw new Error(`missing parameter: ${name}`);
-        }
-        return factory()(params);
-      },
-    };
-  },
-};
+// Slow; call it once per shape.
+export function toJs(graph: ScalarGraph): Program {
+  const paramNames: string[] = [];
+  const bindLines: string[] = [];
+  const pointLines: string[] = [];
+  graph.ops.forEach((op, i) => {
+    if (op.kind === "param") paramNames.push(op.name);
+    const line = `const v${i} = ${jsOf(op)};`;
+    if (scopeOf(op) === "bind") bindLines.push(line);
+    else pointLines.push(line);
+  });
+  const source = [
+    "return function (p) {",
+    ...bindLines,
+    "return function (x, y) {",
+    pointLines.join(" "),
+    `return v${graph.output};`,
+    "};",
+    "};",
+  ].join("\n");
+  const factory = new Function(source);
+  return {
+    bind(params: Params): Field {
+      for (const name of paramNames) {
+        if (!(name in params)) throw new Error(`missing parameter: ${name}`);
+      }
+      return factory()(params);
+    },
+  };
+}
