@@ -60,14 +60,15 @@ Elliptical wave generator, flexed tooth placement, angle scrubber, and a zoomed 
   <!-- ralph: base=8e3892e1892bbb502db464ba44a11e5742146020 -->
 
 ### Look at the mechanism
-- [!] Scrub a full revolution, then follow one tooth at high zoom. Does the motion look right, and is the overlap where `baseline.md` says?
+- [x] Scrub a full revolution, then follow one tooth at high zoom. Does the motion look right, and is the overlap where `baseline.md` says?
 
 ### 04 — GLSL backend
 Generate GLSL from the scalar graph.
 **Done when** it matches TypeScript within a stated tolerance on the same points, and full-screen scrubbing is smooth.
 **Unknown:** 32-bit precision at high zoom.
 
-- [ ] Done
+- [!] Done
+  BLOCKED: May the maximum zoom drop from 100,000 to 10,000 px/mm (1 µm = 10 px), with a stated GLSL tolerance of 0.0001 mm? The alternative is to keep 100,000 px/mm and fall back to the slow TypeScript painter above 10,000, which means keeping two paint paths. I recommend the cap. Once you answer, planning needs to be run again, because no checklist exists yet.
 
 ## Design: make a new spline
 

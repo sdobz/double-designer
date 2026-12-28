@@ -33,3 +33,7 @@ The docs already settle the maths (a three-term sine series for arc-length place
 
 ### Review: accept
 A full revolution can be scrubbed in the real app with the overlap visible in the Tooth view, and baseline.md's estimate is replaced by a measured, test-compared table that confirms or corrects each row. The visual judgement is already left to the human item that follows.
+
+## Task: 04-glsl-backend
+
+### Not planned: May the maximum zoom drop from 100,000 to 10,000 px/mm (1 µm = 10 px), with a stated GLSL tolerance of 0.0001 mm? The alternative is to keep 100,000 px/mm and fall back to the slow TypeScript painter above 10,000, which means keeping two paint paths. I recommend the cap. Once you answer, planning needs to be run again, because no checklist exists yet.
