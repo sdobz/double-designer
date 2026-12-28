@@ -90,7 +90,7 @@ nix develop -c node tools/half-path.ts | grep -q "no overlap" && nix develop -c 
 
 ### 6. Test the tooth
 
-- [ ] 6. Test the tooth
+- [x] 6. Test the tooth
   <!-- ralph: family=6-test-the-tooth free=1 -->
   The 'prototype' is the git branch `prototype/half-path`, not a folder. Run exactly: `git show prototype/half-path:src/strain-wave/half-path.test.ts > src/strain-wave/half-path.test.ts`. Never search the filesystem for it, and never run `find /`.
   Read the taken file. It has 9 tests covering `half-path.ts` (task 4) and `tooth-overlap.ts` (task 5).

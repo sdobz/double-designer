@@ -68,3 +68,13 @@ Result: no progress; stopped after 1200s; log: .ralph/logs/vibes-04b-half-path-t
 
 ### Replan (free-planner): rewrite: 6. Test the tooth
 Why: Attempt 1 never got the file. The section says 'from the prototype' but the branch name only appears in the milestone intro; the worker's reads of the checklist came back truncated by context mode, it re-read the file repeatedly, then searched the filesystem (a whole-disk find) for the 'prototype' and was killed at 1200s. Working tree is clean, no partial work, branch verified present.
+
+### Attempt 1: 6. Test the tooth (2026-12-28T07:54)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- Facts: `git show prototype/half-path:src/strain-wave/half-path.test.ts > src/strain-wave/half-path.test.ts` works (96 lines, 9 tests over half-path.ts + tooth-overlap.ts). Verify passed first try: 9/9, no src changes needed.
+- Dead ends: none this attempt.
+- Next: ticked line 93; task done. (Later task owns studies.ts / accept/04b-half-path.test.ts.)
+
+Result: done; log: .ralph/logs/vibes-04b-half-path-tooth-md--6-test-the-tooth--worker-1798444466282.log
+
+### Done: 6. Test the tooth
