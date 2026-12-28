@@ -25,7 +25,7 @@ Written before the study exists, so it must fail now, and only because the study
 mkdir -p build && npx --no-install tsc -p . && ! nix develop -c npx vitest run accept/04b > build/04b.log 2>&1 && grep -q "no Half-path tooth study" build/04b.log
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 2. Make room in the flexed shapes
 

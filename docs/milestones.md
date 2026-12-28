@@ -70,7 +70,7 @@ The zoom stops at 10,000 px/mm. The machine shop's finest measurement is 0.001 i
 - [x] Done, without a checklist, together with organizing the code by feature. See `docs/interfaces.md` § GLSL.
 
 ### Look at the GLSL
-- [!] On your own graphics card, scrub the strain wave full screen, then zoom all the way in on a tooth's edge. Is it smooth, and is the edge clean?
+- [x] On your own graphics card, scrub the strain wave full screen, then zoom all the way in on a tooth's edge. Is it smooth, and is the edge clean?
 
 ## Design: make a new spline
 
