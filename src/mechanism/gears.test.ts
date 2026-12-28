@@ -13,7 +13,11 @@ type RawGear = {
   tipDiameterMm: number;
   rootDiameterMm: number;
 };
-type RawDesign = { version: number; flexspline: RawGear; circularSpline: RawGear & { outsideDiameterMm: number } };
+type RawDesign = {
+  version: number;
+  flexspline: RawGear & { pitchToInnerWallMm: number };
+  circularSpline: RawGear & { outsideDiameterMm: number };
+};
 const BASELINE: RawDesign = {
   version: 1,
   flexspline: {
@@ -22,6 +26,7 @@ const BASELINE: RawDesign = {
     pressureAngleDeg: 20,
     tipDiameterMm: 74,
     rootDiameterMm: 69.5,
+    pitchToInnerWallMm: 2.675,
   },
   circularSpline: {
     teeth: 74,

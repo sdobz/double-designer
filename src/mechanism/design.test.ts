@@ -9,6 +9,7 @@ const VALID = {
     pressureAngleDeg: 20,
     tipDiameterMm: 74,
     rootDiameterMm: 69.5,
+    pitchToInnerWallMm: 2.675,
   },
   circularSpline: {
     teeth: 74,
@@ -33,6 +34,7 @@ describe("parseDesign", () => {
         pressureAngleDeg: 20,
         tipDiameterMm: 74,
         rootDiameterMm: 69.5,
+        pitchToInnerWallMm: 2.675,
       },
       circularSpline: {
         teeth: 74,
@@ -113,5 +115,34 @@ describe("parseDesign", () => {
     expect(() =>
       parseDesign({ ...VALID, circularSpline: { ...VALID.circularSpline, tipDiameterMm: 69.4 } }),
     ).toThrowError("circularSpline: teeth must start outside the base circle");
+  });
+
+  it("rejects a pitch-to-inner-wall that is not larger than the depth of the teeth", () => {
+    // depth of the teeth: (72 * 1 - 69.5) / 2 = 1.25
+    expect(() => parseDesign(withFlexspline({ ...VALID.flexspline, pitchToInnerWallMm: 1.25 }))).toThrowError(
+      "flexspline.pitchToInnerWallMm must be larger than the depth of the teeth",
+    );
+    const missing = { ...VALID.flexspline } as Record<string, unknown>;
+    delete missing.pitchToInnerWallMm;
+    expect(() => parseDesign(withFlexspline(missing))).toThrowError(
+      "flexspline.pitchToInnerWallMm must be a positive number",
+    );
+  });
+
+  it("rejects a circular spline pitch diameter outside 1 to 1.5 times the flexspline's", () => {
+    // flexspline pitch diameter: 72 * 1 = 72
+    expect(() =>
+      parseDesign({ ...VALID, circularSpline: { ...VALID.circularSpline, teeth: 72 } }),
+    ).toThrowError("circularSpline pitch diameter must be between 1 and 1.5 times the flexspline's");
+    expect(() =>
+      parseDesign({ ...VALID, circularSpline: { ...VALID.circularSpline, teeth: 71 } }),
+    ).toThrowError("circularSpline pitch diameter must be between 1 and 1.5 times the flexspline's");
+    // 108 * 1 = 108 = 1.5 * 72
+    expect(() =>
+      parseDesign({
+        ...VALID,
+        circularSpline: { ...VALID.circularSpline, teeth: 108, tipDiameterMm: 107, rootDiameterMm: 110, outsideDiameterMm: 114 },
+      }),
+    ).toThrowError("circularSpline pitch diameter must be between 1 and 1.5 times the flexspline's");
   });
 });

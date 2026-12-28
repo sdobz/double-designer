@@ -5,7 +5,8 @@
     "moduleMm": 1,
     "pressureAngleDeg": 20,
     "tipDiameterMm": 74,
-    "rootDiameterMm": 69.5
+    "rootDiameterMm": 69.5,
+    "pitchToInnerWallMm": 2.675
   },
   "circularSpline": {
     "teeth": 74,

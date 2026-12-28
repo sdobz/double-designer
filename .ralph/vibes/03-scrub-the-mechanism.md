@@ -46,3 +46,14 @@ Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--2-paint-a-backdr
 Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--3-a-viewport-that-can-follow-a-point--worker-1798432674785.log
 
 ### Done: 3. A viewport that can follow a point
+
+## Task: 4-the-inner-wall-in-the-design-file
+
+### Attempt 1: 4. The inner wall in the design file (2026-12-28T04:40)
+- Facts: `designs/baseline.json` now carries `flexspline.pitchToInnerWallMm: 2.675`; `parseDesign` parses it via `parseGear`'s `extra` list, so the missing/invalid message is the generic `<gear>.<field> must be a positive number`. The two new checks run after both `checkBaseCircle` calls, in table order: depth `(pitch - root) / 2`, then circ pitch in `(flexPitch, 1.5 * flexPitch)`. The `other` design in `gears.test.ts` (flex 60 teeth, root 57 → depth 1.5) stays valid with the inherited 2.675.
+- Dead ends: none; done in one pass.
+- Next: none; verify-03-4, typecheck, 73 unit tests, depcruise and accept/02 all pass.
+
+Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--4-the-inner-wall-in-the-design-file--worker-1798432814065.log
+
+### Done: 4. The inner wall in the design file

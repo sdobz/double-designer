@@ -124,7 +124,7 @@ EOF
 nix develop -c node build/verify-03-4.mjs && nix develop -c bash -c 'npm run typecheck && npm test && npm run deps && npx vitest run accept/02'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 5. Ellipse helpers
 

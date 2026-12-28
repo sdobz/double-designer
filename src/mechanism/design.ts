@@ -8,7 +8,7 @@ interface Gear {
 }
 
 export interface Design {
-  readonly flexspline: Gear;
+  readonly flexspline: Gear & { readonly pitchToInnerWallMm: number };
   readonly circularSpline: Gear & { readonly outsideDiameterMm: number };
 }
 
@@ -47,7 +47,7 @@ export function parseDesign(json: unknown): Design {
   if (!isRecord(json)) throw new Error("design must be an object");
   if (json.version !== 1) throw new Error(`unsupported design version: ${String(json.version)}`);
 
-  const flexspline = parseGear("flexspline", json.flexspline, []);
+  const flexspline = parseGear("flexspline", json.flexspline, ["pitchToInnerWallMm"]);
   const circ = parseGear("circularSpline", json.circularSpline, ["outsideDiameterMm"]);
 
   if (flexspline.tipDiameterMm <= flexspline.rootDiameterMm) {
@@ -63,6 +63,16 @@ export function parseDesign(json: unknown): Design {
   checkBaseCircle("flexspline", flexspline);
   checkBaseCircle("circularSpline", circ);
 
+  const depthOfTeeth = (flexspline.teeth * flexspline.moduleMm - flexspline.rootDiameterMm) / 2;
+  if (flexspline.pitchToInnerWallMm <= depthOfTeeth) {
+    throw new Error("flexspline.pitchToInnerWallMm must be larger than the depth of the teeth");
+  }
+  const flexPitch = flexspline.teeth * flexspline.moduleMm;
+  const circPitch = circ.teeth * circ.moduleMm;
+  if (circPitch <= flexPitch || circPitch >= 1.5 * flexPitch) {
+    throw new Error("circularSpline pitch diameter must be between 1 and 1.5 times the flexspline's");
+  }
+
   return {
     flexspline: {
       teeth: flexspline.teeth,
@@ -70,6 +80,7 @@ export function parseDesign(json: unknown): Design {
       pressureAngleDeg: flexspline.pressureAngleDeg,
       tipDiameterMm: flexspline.tipDiameterMm,
       rootDiameterMm: flexspline.rootDiameterMm,
+      pitchToInnerWallMm: flexspline.pitchToInnerWallMm,
     },
     circularSpline: {
       teeth: circ.teeth,
