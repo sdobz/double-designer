@@ -300,7 +300,7 @@ nix develop -c bash -c 'npx vitest run src/sdf/backend.test.ts src/mechanism/ell
   ```bash
   nix develop -c bash -c 'npx vitest run src/mechanism/ellipse.test.ts'
   ```
-- [ ] Test the flexed flexspline in src/mechanism/flexed.test.ts
+- [x] Test the flexed flexspline in src/mechanism/flexed.test.ts
   <!-- ralph: family=8-test-the-flexed-geometry free=1 -->
   - Create src/mechanism/flexed.test.ts; copy the BASELINE literal and parseDesign pattern from src/mechanism/gears.test.ts (no designs/ or node:fs imports). Params = { ...gearParams(baseline), ...flexParams(baseline), ...angleParams(baseline, angle) }. Compile flexedFlexspline() once with typescriptBackend, rebind per angle.
   - it 1, the worked check from docs/mechanism.md § Flexed shapes: at angle 1.0019, toothPose(params, 0) is at (35.5055, -0.5419) pointing -0.0640, each within 0.001.

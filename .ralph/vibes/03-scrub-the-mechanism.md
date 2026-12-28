@@ -134,3 +134,14 @@ Result: done. Created src/mechanism/ellipse.test.ts (3 `it`s, pure, no SDF/desig
 Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--8-test-the-flexed-geometry--worker-1798434775272.log
 
 ### Done: Test the ellipse helpers in src/mechanism/ellipse.test.ts
+
+### Attempt 1: Test the flexed flexspline in src/mechanism/flexed.test.ts (2026-12-28T05:15)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+Result: done. Created src/mechanism/flexed.test.ts (5 `it`s; copied the BASELINE literal from gears.test.ts; compiled flexedFlexspline() once with typescriptBackend, bound per angle): worked check at 1.0019 within 0.001, neighbouring-tooth chord π toBeCloseTo(2) (= 0.005), tooth 0 at (37, 0) pointing 0 to 9 decimals, full-turn identity over 200 samples with tooth 2 ≡ tooth 0 (normalRad compared mod 2π, since it is not wrapped), tip 1 mm beyond the pitch curve at angles 0/0.5/1.2/2/2.9. Full Verify passes: 24/24 tests, tsc clean, depcruise clean. No code changes needed.
+- Facts: `toothPose`'s `normalRad` ends in `+ waveAngleRad` and is not wrapped — after a full turn it differs by 2π, so compare mod 2π. `toBeCloseTo(x, 2)` is the 0.005 tolerance. Tip = outerRadiusMm (37) − toothShiftMm (36) = 1 mm beyond the pitch-curve pose, so f at 0.999·n < 0 and at 1.001·n > 0.
+- Next: section 8 is complete; nothing further for this family.
+
+Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--8-test-the-flexed-geometry--worker-1798434925075.log
+
+### Done: Test the flexed flexspline in src/mechanism/flexed.test.ts
