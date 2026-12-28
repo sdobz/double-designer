@@ -86,7 +86,7 @@ if (!Object.values(t.params).every(Number.isFinite)) throw new Error('a paramete
 nix develop -c node tools/half-path.ts | grep -q "no overlap" && nix develop -c node tools/overlap.ts > build/overlap.md && python3 -c "import sys; sys.exit(open('build/overlap.md').read().strip() not in open('docs/baseline.md').read())" && npx --no-install tsc -p .
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 6. Test the tooth
 

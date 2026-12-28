@@ -47,3 +47,14 @@ Result: done; log: .ralph/logs/vibes-04b-half-path-tooth-md--3-readouts-and-slid
 Result: done; log: .ralph/logs/vibes-04b-half-path-tooth-md--4-the-tooth--worker-1798442662517.log
 
 ### Done: 4. The tooth
+
+## Task: 5-measure-its-overlap
+
+### Attempt 1: 5. Measure its overlap (2026-12-28T07:29)
+- Facts: took both files verbatim via `git show prototype/half-path:PATH > PATH` (src/strain-wave/tooth-overlap.ts 50 lines, tools/half-path.ts 24 lines). `overlapAroundTooth` now backs `toothOverlap` (baseline) and the new `halfPathOverlap` (uses `halfPathFlexspline`, `halfPathRing`, `halfPathTooth`, `waveAngleParams` from task 4's half-path.ts; box is `x0: toothMm − 1.6m, x1: toothMm + 1.6m`). Full Verify exits 0: `tools/half-path.ts` prints `no overlap; closest: 0.0297 mm at 17°`; `build/overlap.md` unchanged and matches `docs/baseline.md` byte-for-byte (docs/ untouched); `tsc -p .` clean; 5 files / 34 tests in src/strain-wave pass.
+- Dead ends: none.
+- Next: task 6 (take src/strain-wave/half-path.test.ts from the prototype).
+
+Result: done; log: .ralph/logs/vibes-04b-half-path-tooth-md--5-measure-its-overlap--worker-1798442972278.log
+
+### Done: 5. Measure its overlap
