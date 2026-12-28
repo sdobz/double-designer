@@ -277,7 +277,7 @@ write the baseline as a literal there, as `gears.test.ts` does.
 nix develop -c bash -c 'npx vitest run src/sdf/backend.test.ts src/mechanism/ellipse.test.ts src/mechanism/flexed.test.ts && for n in rotate ellipse alongEllipse; do grep -q "$n(" src/sdf/backend.test.ts || { echo "$n is not tested"; exit 1; }; done && test -f src/mechanism/ellipse.test.ts && test -f src/mechanism/flexed.test.ts && npm run typecheck && npm run deps'
 ```
 
-- [ ] Test rotate, ellipse and alongEllipse in src/sdf/backend.test.ts
+- [x] Test rotate, ellipse and alongEllipse in src/sdf/backend.test.ts
   <!-- ralph: family=8-test-the-flexed-geometry free=1 -->
   - Add four `it`s inside the existing per-backend `describe` in src/sdf/backend.test.ts, in the file's style: `backend.compile(lower(...)).bind(...)`, compute expected values in code, `toBeCloseTo(x, 9)` where exact. Add rotate, ellipse, alongEllipse to the ./geometry.ts import.
   - rotate: `rotate(translate(circle(5), 10, 0), param("a"))`, bind a = 0.8: f(10*cos 0.8, 10*sin 0.8) is -5 to 9 decimals (proves counterclockwise) and f(10, 0) > 0.

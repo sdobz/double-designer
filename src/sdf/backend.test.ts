@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Backend } from "./backend.ts";
-import { circle, intersection, involuteTooth, lower, param, polarRepeat, subtract, translate, union } from "./geometry.ts";
+import { alongEllipse, circle, ellipse, intersection, involuteTooth, lower, param, polarRepeat, rotate, subtract, translate, union } from "./geometry.ts";
 import { typescriptBackend } from "./typescript.ts";
 
 // Every backend joins this list; the suite below runs once per entry.
@@ -78,6 +78,44 @@ for (const [name, backend] of backends) {
       expect(f(0, 0)).toBeCloseTo(-1, 9); // inside a only (1mm from b's edge)
       expect(f(12, 0)).toBeCloseTo(7, 9); // inside b only
       expect(f(20, 0)).toBeCloseTo(15, 9); // outside both
+    });
+
+    it("rotates a translated circle counterclockwise", () => {
+      const f = backend.compile(lower(rotate(translate(circle(5), 10, 0), param("a")))).bind({ a: 0.8 });
+      // the circle centre moved to angle 0.8 counterclockwise from (10, 0)
+      expect(f(10 * Math.cos(0.8), 10 * Math.sin(0.8))).toBeCloseTo(-5, 9);
+      expect(f(10, 0)).toBeGreaterThan(0);
+    });
+
+    it("gives the signed distance to an ellipse", () => {
+      const f = backend.compile(lower(ellipse(5, 3))).bind({});
+      expect(f(5, 0)).toBeCloseTo(0, 9);
+      expect(f(0, 3)).toBeCloseTo(0, 9);
+      expect(f(0, 0)).toBeLessThan(0);
+      expect(f(10, 0)).toBeGreaterThan(0);
+    });
+
+    it("places alongEllipse copies at equal angles, shifted by half a pitch", () => {
+      const path = { semiMajorMm: 10, semiMinorMm: 10, toArc: 0, toAngle: [0, 0, 0] as const };
+      const f = backend.compile(lower(alongEllipse(circle(2), path, 8, 0))).bind({});
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4;
+        expect(f(10 * Math.cos(a), 10 * Math.sin(a))).toBeCloseTo(-2, 9);
+      }
+      expect(f(10 * Math.cos(Math.PI / 8), 10 * Math.sin(Math.PI / 8))).toBeGreaterThan(0);
+      const half = backend.compile(lower(alongEllipse(circle(2), path, 8, 0.5))).bind({});
+      expect(half(10 * Math.cos(Math.PI / 8), 10 * Math.sin(Math.PI / 8))).toBeCloseTo(-2, 9);
+      expect(half(10, 0)).toBeGreaterThan(0);
+    });
+
+    it("points the alongEllipse child's +x outward and +y counterclockwise", () => {
+      const path = { semiMajorMm: 10, semiMinorMm: 10, toArc: 0, toAngle: [0, 0, 0] as const };
+      const outward = backend.compile(lower(alongEllipse(translate(circle(2), 4, 0), path, 1, 0))).bind({});
+      expect(outward(14, 0)).toBeCloseTo(-2, 9);
+      expect(outward(6, 0)).toBeGreaterThan(0);
+      const sideways = backend.compile(lower(alongEllipse(translate(circle(2), 0, 4), path, 1, 0))).bind({});
+      expect(sideways(10, 4)).toBeCloseTo(-2, 9);
+      expect(sideways(10, -4)).toBeGreaterThan(0);
     });
 
     it("repeats a translated circle sixfold about the origin", () => {

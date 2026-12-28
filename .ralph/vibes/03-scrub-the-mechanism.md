@@ -112,3 +112,14 @@ Result: no progress; stopped after 180s without using a tool; log: .ralph/logs/v
 
 ### Replan (free-planner): split: Test rotate, ellipse and alongEllipse in src/sdf/backend.test.ts | Test the ellipse helpers in src/mechanism/ellipse.test.ts | Test the flexed flexspline in src/mechanism/flexed.test.ts
 Why: Attempt 1 stalled 180s without using a tool. The task spans three test files with ~10 tests, each needing settled numbers, an integration scheme, the docs' worked check and the gearParams/flexParams/angleParams merge — about 3x the recommended one-artifact size for the 27B worker, with real open decisions (angles, tolerances, integration steps). Splitting one-file-per-task with every expected value settled removes the design load; the task text and Verify are otherwise sound.
+
+### Attempt 1: Test rotate, ellipse and alongEllipse in src/sdf/backend.test.ts (2026-12-28T05:10)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+Result: done. Added the four `it`s (rotate counterclockwise, ellipse signed distance, alongEllipse copies at equal angles with phase 0 and 0.5, alongEllipse child frame) inside the per-backend `describe` in src/sdf/backend.test.ts; imports rotate, ellipse, alongEllipse. 16/16 tests pass under `nix develop -c 'npx vitest run src/sdf/backend.test.ts'`; `npm run typecheck` clean. No code changes needed.
+- Facts: `EllipsePath.toAngle` is `readonly [Value, Value, Value]`, so the test literal needs `as const` (or an explicit tuple type) or tsc rejects the plain array.
+- Next: remaining checkboxes in section 8 (src/mechanism/ellipse.test.ts, src/mechanism/flexed.test.ts) are separate tasks.
+
+Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--8-test-the-flexed-geometry--worker-1798434640719.log
+
+### Done: Test rotate, ellipse and alongEllipse in src/sdf/backend.test.ts
