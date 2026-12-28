@@ -21,3 +21,15 @@ Why: The task was unambiguous but the worker stalled: it ran a whole-filesystem 
 Result: done; log: .ralph/logs/vibes-05-the-lab-md--1-acceptance-test--worker-1798492640348.log
 
 ### Done: 1. Acceptance test
+
+## Task: 2-the-lab-s-files
+
+### Attempt 1: 2. The lab's files (2026-12-28T21:18)
+- Facts: `prototype/friction` exists only in git (no `prototype/` on disk). Copied README.md + machines/assumptions/simulations/prototypes/fixtures/experiments/procedures via `git show prototype/friction:lab/...`; skipped trials/, conclusions/, configurations/ (already here). Verify exits 0.
+- Facts: `tools/check` typecheck fails on `accept/05-lab-files.test.ts` importing `src/lab/markdown.ts`, `src/lab/procedure.ts`, `tools/lab-files.ts` — pre-existing, those modules come in a later task; markdown copies can't cause TS2307.
+- Dead ends: none.
+- Next: task 3 (yaml dependency, read the files).
+
+Result: done; log: .ralph/logs/vibes-05-the-lab-md--2-the-lab-s-files--worker-1798492694289.log
+
+### Done: 2. The lab's files

@@ -9,8 +9,13 @@ Rules:
 - Files refer to each other by relative path.
 - Configurations are Markdown. The frontmatter holds the parameters, with units in their names, and the text says why.
 
-| Folder | Holds | |
-|---|---|---|
-| `configurations/` | one file per configuration | started; not read by the app yet |
-| `machines/`, `prototypes/`, `experiments/`, `procedures/`, `conclusions/` | one Markdown file each | to come |
-| `trials/` | one folder per trial: `metadata.json`, `signals.jsonl`, and copies of the procedure and the drive's settings | to come |
+| Folder | Holds |
+|---|---|
+| `machines/` | what goes in and comes out, and the parts every build shares |
+| `configurations/` | one set of a design's parameters, with reasons |
+| `prototypes/`, `simulations/` | one build of a configuration, physical or digital |
+| `assumptions/` | what a simulation has to guess |
+| `fixtures/` | what a machine is tested with |
+| `experiments/`, `procedures/` | a method, and the method filled in for one subject |
+| `trials/` | one folder per trial: `procedure.md` as it was, `metadata.json`, and `signals.jsonl` |
+| `conclusions/` | what a study found, printed by its tool |

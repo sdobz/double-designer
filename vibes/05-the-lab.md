@@ -38,7 +38,7 @@ Text only.
 for d in machines assumptions simulations prototypes fixtures experiments procedures; do for f in $(git ls-tree -r --name-only prototype/friction lab/$d); do test -s "$f" || { echo "missing $f"; exit 1; }; done; done; test ! -e lab/trials && test ! -e lab/conclusions && grep -q assumptions lab/README.md
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 3. Read the files
 
