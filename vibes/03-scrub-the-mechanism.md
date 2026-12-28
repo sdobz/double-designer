@@ -366,7 +366,7 @@ nix develop -c node build/verify-03-9.mjs && nix develop -c bash -c 'npx vitest 
 nix develop -c bash -c 'npm run typecheck && npx vitest run accept/03 -t "overlap table"' && ! grep -Eq "Unverified|First estimate" docs/baseline.md && grep -Eiq "confirmed|corrected" docs/baseline.md
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 11. The strain wave demo
 

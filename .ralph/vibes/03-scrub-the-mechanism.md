@@ -157,3 +157,21 @@ Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--8-test-the-flexe
 Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--9-measure-the-overlap--worker-1798435117621.log
 
 ### Done: 9. Measure the overlap
+
+## Task: 10-the-overlap-table
+
+### Attempt 1: 10. The overlap table (2026-12-28T05:22)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+Facts:
+- Backend export is `typescriptBackend` from `src/sdf/typescript.ts` (files import it that way; the `n` name seen in other projects' records is a different codebase).
+- `node tools/overlap.ts` runs directly under nix develop (nodejs_24, native type stripping); full 0-90° table takes ~5 s.
+- Measured table: overlap at 1-7° (max 0.003) and 54-62° (max 0.058 at 60°); 90° clear by 0.41. Old estimate's 55-63° range was off by one degree.
+Dead ends:
+- None.
+Next:
+- None for this task; verify command passes (typecheck, overlap-table test, grep checks).
+
+Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--10-the-overlap-table--worker-1798435333324.log
+
+### Done: 10. The overlap table

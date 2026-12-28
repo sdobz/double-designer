@@ -48,14 +48,32 @@ every sampled flank point lies within 0.0007 mm of our boundary, at the limit of
 - Measured: circularSpline flanks, 0.0000006 mm.
 - Measured: circularSpline tips and roots, 0.00449 mm, at (12.125, 34.317), a tip chord.
 
-## First estimate of overlap
+## Overlap
 
-From a throwaway script using the rigid-tooth model in `architecture.md`. **Unverified**; milestone 03 should confirm or refute it.
+The deepest that a point of one gear lies inside the other, in mm, at each whole degree of arc angle from the major axis
+(see [mechanism.md](mechanism.md) § Overlap), printed by `nix develop -c node tools/overlap.ts`:
 
-| Angle from major axis | Overlap |
+| Arc angle from major axis | Overlap in mm |
 |---|---|
-| 0-8° | up to about 0.003 mm |
-| about 55-63° | up to about 0.06 mm, at the tooth tips |
-| 90° | none, 0.41 mm clear |
+| 1° | 0.001 |
+| 2° | 0.002 |
+| 3° | 0.003 |
+| 4° | 0.003 |
+| 5° | 0.003 |
+| 6° | 0.002 |
+| 7° | 0.001 |
+| 54° | 0.002 |
+| 55° | 0.011 |
+| 56° | 0.022 |
+| 57° | 0.032 |
+| 58° | 0.044 |
+| 59° | 0.056 |
+| 60° | 0.058 |
+| 61° | 0.033 |
+| 62° | 0.006 |
+| 90° | none, 0.41 clear |
+
+Against the old estimate: the 0-8° row is confirmed (1° to 7°, up to 0.003 mm); the 55-63° row is corrected (54° to 62°,
+up to 0.058 mm at the tooth tips); the 90° row is confirmed (0.41 mm clear).
 
 With the whole gear in view a pixel is roughly 0.1 mm, so this overlap is invisible without zooming in.
