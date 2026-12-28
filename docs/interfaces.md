@@ -311,7 +311,8 @@ A study is something the user opens to look at, move and measure. The app knows 
 
 ```ts
 export interface Slider { label: string; value: Signal<number>; min: number; max: number; step: number; unit: string }  // all readonly
-export interface StudyContent { scene: Scene; views: readonly View[]; sliders: readonly Slider[] }                       // all readonly
+export interface Readout { label: string; value: ReadonlySignal<string> }                                                // all readonly; value has its unit
+export interface StudyContent { scene: Scene; views: readonly View[]; sliders: readonly Slider[]; readouts: readonly Readout[] }  // all readonly
 export interface Study { readonly name: string; open(): StudyContent }  // fresh state each time
 ```
 
@@ -323,6 +324,7 @@ or draws anything itself.
   the reference that is checked against FreeCAD.
 - `strainWave` (same file): the flexed flexspline, the circular spline, and the wave generator as backdrop. The slider holds the angle in
   degrees, and a second view named "Tooth" follows tooth 0.
+- `halfPath` (same file): the tooth of [flex-spline-geometry.md](flex-spline-geometry.md) § Construction, with a slider per parameter.
 
 ## Workspace: `src/workspace/`
 
@@ -337,6 +339,7 @@ interface Values { // every context key, and the type of its value
   readonly scene: Scene;
   readonly view: View;
   readonly slider: Slider;
+  readonly readouts: readonly Readout[];
 }
 export type Key = keyof Values;
 export type Available = Partial<Values>;
@@ -362,10 +365,11 @@ export const initialLayout: Layout;  // { study: null, collapsed: null }
 export function canToggle(layout: Layout, column: ColumnId): boolean;
 export function reduceLayout(layout: Layout, action: LayoutAction): Layout;
 
-// study-list.tsx, view-panel.tsx, slider-panel.tsx, shell.tsx
+// study-list.tsx, view-panel.tsx, slider-panel.tsx, readouts-panel.tsx, shell.tsx
 export const studyListPanel;  // mountable: name "StudyList", needs ["studies", "openStudy"]
 export const viewPanel;       // mountable: name "View", needs ["scene", "view"]
 export const sliderPanel;     // mountable: name "Slider", needs ["slider"]
+export const readoutsPanel;   // mountable: name "Readouts", needs ["readouts"]
 export function Shell(props: { studies: readonly Study[] }): JSX.Element;
 ```
 
@@ -399,7 +403,7 @@ export function Shell(props: { studies: readonly Study[] }): JSX.Element;
 - `Shell` renders `<main>` with `studies` and `openStudy` provided around both columns. The first is titled `Design Selection` and mounts
   `studyListPanel`. The second exists only while a study is open. It is titled with the study's name and provides `study`, keyed by the name.
 - The study's workspace calls `study.open()` once, provides `scene`, and mounts one `viewPanel` per view, side by side, with one
-  `sliderPanel` per slider under them. The shell never asks which study it is.
+  `sliderPanel` per slider under them, and a `readoutsPanel` if there are readouts. The shell never asks which study it is.
 
 The styles are in `index.html`. `.content` must not set `display`, which would defeat `hidden`. Focused buttons keep a visible outline.
 

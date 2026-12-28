@@ -91,15 +91,14 @@ Sliders, with their starting values:
 The study also shows, as numbers: reduction, module, displacement in mm, smallest flank angle, and bending strain.
 **Done when** all of these hold:
 - every slider changes the picture or a number live, without recompiling;
-- the numbers match the formulas in `flex-spline-geometry.md`;
+- the numbers match `flex-spline-geometry.md`. The flank angle comes from the true motion, so it may be 2.5° off the simple formula;
 - a command-line tool prints the largest overlap from 0 to 90° for given parameters. The starting values, or better ones that replace
   them, give none with at most 0.05 mm of clearance per side;
 - GLSL and JavaScript agree on the new shapes, as for every study;
 - Gears and Strain wave are unchanged.
-**Unknown:** how to write the half path as a distance, because it has no simple inverse. A few arcs fitted to it are the likely answer.
-Also how much clearance the tilt needs. If 0.05 mm isn't enough, say what is, and leave the rest to 07.
+The unknowns are settled by a prototype on the branch `prototype/half-path`: see `flex-spline-geometry.md` § Construction.
 
-- [ ] Done
+- [ ] Done → [04b-half-path-tooth.md](../vibes/04b-half-path-tooth.md)
 
 ### Look at the half-path tooth
 - [!] Scrub it next to the baseline, then change the displacement and where contact ends. Do the flanks stay close without red?

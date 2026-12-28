@@ -103,19 +103,22 @@ workspace Study
   child of  Studies
   opens on  open study
   needs     study                     its name is the title
-  provides  scene
+  provides  scene, readouts
   panel View: see and manipulate the scene      one per view of the study
     needs    scene, view
     does     pan, zoom, drag where the scene allows
   panel Slider: choose one value                one per slider of the study
     needs    slider
     does     set value
+  panel Readouts: see what the sliders add up to    only if the study has readouts
+    needs    readouts
 ```
 
-Views sit side by side, with the sliders under them. A view may follow a moving point.
+Views sit side by side, with the sliders under them, in columns if they fit, and the readouts at the bottom. Each slider shows its label. A view may follow a moving point.
 
-Studies: `Circles`, `Gears`, `Strain wave`. Strain wave has a second view, "Tooth", that follows one tooth, and a slider for the wave
-generator's angle. In it and in Gears there is nothing to drag, so every drag pans. If a view can't draw, it says why in its place.
+Studies: `Circles`, `Gears`, `Strain wave`, `Half-path tooth`. Strain wave has a second view, "Tooth", that follows one tooth, and a slider for the wave
+generator's angle. Half-path tooth is the same, with a slider for
+each parameter of the tooth, and readouts. Only in Circles is there something to drag; elsewhere every drag pans. If a view can't draw, it says why in its place.
 
 ## Open
 

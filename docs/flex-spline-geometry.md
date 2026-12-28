@@ -104,12 +104,40 @@ moves smoothly along it. A numerical check with `r` = 0.75, without tilt, found 
 
 - **Where the flank starts:** at the `φ` of the smallest flank angle above. Closer to the seat the path turns back sideways, and a flank
   can't follow it. With `r` = 0.75, flanks touch from about 21°, at 24°, and steepen to 34° at 45° and 47° at 60°. The seat has clearance.
-- **Tilt is not included.** Correct it with clearance first. Later, derive the ring by sweeping the flexspline tooth through its true
-  motion (milestone 07).
+- **Tilt:** the half-size copy leaves it out. § Construction follows the tooth's true motion instead, which includes it.
 - **Sliding stays.** The teeth wedge and don't roll, so geometry decides where they slide, not whether. Sliding is slowest near the seat,
   so that is where the load belongs.
 
 Starting point: `r` 0.75, contact from 21° to about 45°, clearance beyond, engagement about 1.2 modules, `t` 0.8 mm.
+
+## Construction
+
+How `src/strain-wave/half-path.ts` builds the tooth. This replaces the half-size copy with its exact form: at each `φ` the point of contact
+moves along the ring at **half the velocity of the tooth there**, tilt included. In the tooth's own frame it then moves at minus half. Both
+flanks run along the velocity, so their tangents always agree.
+
+1. **Pitch curve.** The teeth ride on the middle of the wall, because that is the line that keeps its length. It is an ellipse with
+   semi-major axis `R + w` and perimeter `2πR`. The flanks start at radius 36 mm, so `R` is 36 minus the tooth's depth and half the wall.
+2. **Contact starts** where the angle of the velocity is smallest, at the height where the flanks start. That is about 23° for the
+   proposed tooth, and 25.5° of flank angle. The simple formula gives 21° and 24°.
+3. **Thickness.** Where their flanks start, the teeth of both gears are equally thick.
+4. **Flanks.** Follow the point of contact from there to the end of contact in 60 midpoint steps, noting it in both teeth's frames. A
+   polynomial of degree 4 gives half the thickness of a tooth against the distance along it, for each gear.
+5. **Tip:** an arc tangent to the end of the flank. It is tighter than the path, so the gap opens after contact ends.
+6. **Root:** the flank runs on straight to the root, 0.15 `m` below the other gear's tips, with a fillet of the wheel's tip radius. If that
+   doesn't fit between two teeth, the largest that does is used.
+7. **Clearance:** each gear's flanks and tips are set back by half of it.
+
+A prototype on the branch `prototype/half-path` measured, every half degree from 0 to 90°:
+
+| Change from the proposed tooth | Result |
+|---|---|
+| none, 0.03 mm clearance | no overlap, never closer than 0.0297 mm |
+| no clearance | 0.0003 mm overlap |
+| no clearance, and one of: 100 teeth, `r` 0.6, `r` 1, contact to 60°, engagement 1.6, wheel 0.5 mm | 0.0003 mm or less |
+
+So tilt needs no clearance, and what is left is for making the parts. Extreme settings together can still collide: at 120 teeth a 0.5 mm
+fillet reaches the ring's tips.
 
 ## Principles
 
