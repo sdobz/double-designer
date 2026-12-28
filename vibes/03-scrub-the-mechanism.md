@@ -250,7 +250,7 @@ EOF
 nix develop -c node build/verify-03-7.mjs && nix develop -c bash -c 'npm run typecheck && npm run deps'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 8. Test the flexed geometry
 

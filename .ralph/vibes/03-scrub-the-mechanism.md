@@ -87,3 +87,18 @@ Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--5-ellipse-helper
 Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--6-geometry-nodes-rotate-ellipse-along-an-ellipse--worker-1798433028865.log
 
 ### Done: 6. Geometry nodes: rotate, ellipse, along an ellipse
+
+## Task: 7-the-flexed-shapes
+
+### Attempt 1: 7. The flexed shapes (2026-12-28T04:50)
+- Facts:
+  - Created `src/mechanism/flexed.ts` exactly per docs/mechanism.md § Flexed shapes: `p(name)` = `param("flex."+name)`, `f(name)` = `param("flexspline."+name)`; tooth/body/inside/teeth built once at module level, composed by the two exported node functions.
+  - `flexParams`: A = circ pitch radius (37), B = solveSemiMinorMm(A, π·flex teeth·module), toArc/toAngle1-3 from arcSeries, toothShiftMm = -36, root axes = A/B - (36 - rootDiameter/2), wall axes = A/B - pitchToInnerWallMm. `angleParams`: waveAngleRad = angle, phase = A·angle/(π·flex module). All keys carry the `flex.` prefix; `gears.ts` untouched.
+  - `toothPose`: arc = 2π(index - phase)/teeth, t = arc + Σ toAngle·sin(2j·arc), point (A cos t, B sin t) rotated by waveAngleRad, normalRad = atan2(A sin t, B cos t) + waveAngleRad (unwrapped). Hand-checked the formula against the doc's worked value (35.5055, -0.5419, -0.0640) before running.
+  - `ToothPose` interface kept module-private (doc's signature block omits `export`); no checker complains.
+- Dead ends: none; first attempt passed the full Verify (node script rc 0, typecheck rc 0, depcruise 0 violations) on the first run.
+- Next: nothing; box ticked. Task 8 (tests) can build on `toothPose` and the two compiled fields as the Verify script does (params = gearParams + flexParams + angleParams merged).
+
+Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--7-the-flexed-shapes--worker-1798433416203.log
+
+### Done: 7. The flexed shapes
