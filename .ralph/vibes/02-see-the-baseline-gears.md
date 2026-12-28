@@ -141,3 +141,15 @@ Why: Both recent attempts that stalled were stopped after 180s without using a t
 Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--8-the-two-gears--worker-1798415773055.log
 
 ### Done: Drop the r=37 seam circle from the flexspline outline data
+
+### Attempt 1: 8. The two gears (2026-12-28T00:05)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- Facts: `src/mechanism/gears.ts` was already committed and matches `docs/interfaces.md` § Gears (private `toothedDisc`, `flexspline`, `circularSpline`, `gearParams`, every size a `param(…)`); not rewritten.
+- Facts: full Verify passes as-is: `npm run typecheck` + depcruise clean; flexspline worst 0.00214 mm (2592-pt tooth wire, at (33.140, −10.449) root chord); circularSpline worst 0.00449 mm (2664 pts, tip chord at (12.125, 34.317)). Both ≤ 0.005.
+- Next: task done, line 298 ticked; remaining family work is task 9 (test file) and task 10 (demo).
+
+Result: done; Verify passes both gears (0.00214 / 0.00449 mm); line 298 ticked.
+
+Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--8-the-two-gears--worker-1798416327633.log
+
+### Done: 8. The two gears

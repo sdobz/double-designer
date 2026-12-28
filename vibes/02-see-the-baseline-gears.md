@@ -295,7 +295,7 @@ for (const [key, node] of [["flexspline", flexspline()], ["circularSpline", circ
   assert.ok(outlines.flexspline.some(([x, y]) => Math.abs(y) < 0.001 && Math.abs(x - 37) < 0.005), "flexspline lost its +x tip");
   '
   ```
-- [ ] 8. The two gears
+- [x] 8. The two gears
   <!-- ralph: family=8-the-two-gears free=1 paid=1 -->
   - src/mechanism/gears.ts already exists and matches docs/interfaces.md § Gears: private toothedDisc, flexspline, circularSpline, gearParams, every size a param(...). Do not rewrite it; if Verify fails, look for a mistake in the formulas, not the data.
   - Known from the record: circularSpline worst 0.00449 mm (a tip chord at (12.125, 34.317)); flexspline tooth wire worst 0.00214 mm at (33.140, −10.449).
