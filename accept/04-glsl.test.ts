@@ -136,7 +136,7 @@ test("GLSL agrees with JavaScript for every shape of every study", { timeout: 60
   await page.goto(url);
   const report = await page.evaluate(compareBackends, TOLERANCE_MM);
   console.log(report.map((r) => `${r.where}: ${r.worstMm.toExponential(1)} mm over ${r.nearOutline} of ${r.samples}`).join("\n"));
-  expect(report.length).toBe(7);
+  expect(report.length).toBe(10);
   for (const r of report) {
     expect(r.nearOutline, r.where).toBeGreaterThan(1000);
     expect(r.worstMm, r.where).toBeLessThan(TOLERANCE_MM);

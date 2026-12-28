@@ -112,7 +112,7 @@ nix develop -c node tools/half-path.ts | grep -q "no overlap" && nix develop -c 
 npx --no-install tsc -p . && nix develop -c npx vitest run accept/04
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 8. Consolidate and accept
 

@@ -78,3 +78,14 @@ Why: Attempt 1 never got the file. The section says 'from the prototype' but the
 Result: done; log: .ralph/logs/vibes-04b-half-path-tooth-md--6-test-the-tooth--worker-1798444466282.log
 
 ### Done: 6. Test the tooth
+
+## Task: 7-the-study
+
+### Attempt 1: 7. The study (2026-12-28T07:55)
+- Facts: prototype = git branch `prototype/half-path`; copied `src/studies.ts` and `src/strain-wave/studies.ts` from it with `git show`. The branch's `half-path.ts` differs from HEAD by one comment line only — no code change needed. `tsc -p .` passes with the new files. `accept/04-glsl.test.ts` changed `toBe(7)` to `toBe(10)` (line 139).
+- Dead ends:
+- Next: `nix develop -c npx vitest run accept/04` (bgrun t4b, log `.ralph/logs/t4b.log`); tick line 115 if it exits 0.
+
+Result: done; log: .ralph/logs/vibes-04b-half-path-tooth-md--7-the-study--worker-1798444520181.log
+
+### Done: 7. The study
