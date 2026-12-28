@@ -277,7 +277,42 @@ write the baseline as a literal there, as `gears.test.ts` does.
 nix develop -c bash -c 'npx vitest run src/sdf/backend.test.ts src/mechanism/ellipse.test.ts src/mechanism/flexed.test.ts && for n in rotate ellipse alongEllipse; do grep -q "$n(" src/sdf/backend.test.ts || { echo "$n is not tested"; exit 1; }; done && test -f src/mechanism/ellipse.test.ts && test -f src/mechanism/flexed.test.ts && npm run typecheck && npm run deps'
 ```
 
-- [ ] Done
+- [ ] Test rotate, ellipse and alongEllipse in src/sdf/backend.test.ts
+  <!-- ralph: family=8-test-the-flexed-geometry free=1 -->
+  - Add four `it`s inside the existing per-backend `describe` in src/sdf/backend.test.ts, in the file's style: `backend.compile(lower(...)).bind(...)`, compute expected values in code, `toBeCloseTo(x, 9)` where exact. Add rotate, ellipse, alongEllipse to the ./geometry.ts import.
+  - rotate: `rotate(translate(circle(5), 10, 0), param("a"))`, bind a = 0.8: f(10*cos 0.8, 10*sin 0.8) is -5 to 9 decimals (proves counterclockwise) and f(10, 0) > 0.
+  - ellipse: `ellipse(5, 3)`: f(5, 0) = 0 and f(0, 3) = 0 to 9 decimals, f(0, 0) < 0, f(10, 0) > 0.
+  - alongEllipse, copies at equal angles: child `circle(2)`, path {semiMajorMm 10, semiMinorMm 10, toArc 0, toAngle [0,0,0]}, count 8, phase 0: f = -2 at each of the 8 copy centres (radius 10, angles k*PI/4) and > 0 at radius 10, angle PI/8. With phase 0.5 the copies sit at (k+1/2)*PI/4: f(10*cos(PI/8), 10*sin(PI/8)) = -2 and f(10, 0) > 0.
+  - alongEllipse, child frame: same circular path, count 1, phase 0. Child `translate(circle(2), 4, 0)`: f(14, 0) = -2 and f(6, 0) > 0 (+x is outward). Child `translate(circle(2), 0, 4)`: f(10, 4) = -2 and f(10, -4) > 0 (+y is counterclockwise).
+  - Tests only; change the code under test only if a test finds a real bug.
+  Verify:
+  ```bash
+  nix develop -c bash -c 'npx vitest run src/sdf/backend.test.ts && for n in rotate ellipse alongEllipse; do grep -q "$n(" src/sdf/backend.test.ts || { echo "$n is not tested"; exit 1; }; done'
+  ```
+- [ ] Test the ellipse helpers in src/mechanism/ellipse.test.ts
+  <!-- ralph: family=8-test-the-flexed-geometry free=1 -->
+  - Create src/mechanism/ellipse.test.ts (pure; no SDF, no designs/, no node:fs). Import solveSemiMinorMm, arcSeries from "./ellipse.ts". Baseline figures from docs/mechanism.md: A = 37, perimeter 72*Math.PI, solved B about 34.986; the 256-step mean there is accurate to rounding for smooth periodic functions.
+  - it 1: B = solveSemiMinorMm(37, 72*Math.PI); the numerically integrated perimeter, 2*PI times the mean of Math.hypot(37*Math.sin(t), B*Math.cos(t)) over at least 4096 equal steps, is 72*Math.PI within 1e-6.
+  - it 2: solveSemiMinorMm(5, 10*Math.PI) is 5 to 9 decimals; arcSeries(5, 5) has toArc and all three toAngle values 0 to 9 decimals.
+  - it 3: with B and s = arcSeries(37, B), for each arc in [PI/8, PI/4, PI/2, 3*PI/4]: t = arc + s.toAngle[0]*sin(2*arc) + s.toAngle[1]*sin(4*arc) + s.toAngle[2]*sin(6*arc); integrate Math.hypot(37*sin(tau), B*cos(tau)) from 0 to t in 4096 substeps; the length is arc within 0.0001 (docs: the series is good to about 0.00001 mm).
+  - Tests only; change ellipse.ts only if a test finds a real bug.
+  Verify:
+  ```bash
+  nix develop -c bash -c 'npx vitest run src/mechanism/ellipse.test.ts'
+  ```
+- [ ] Test the flexed flexspline in src/mechanism/flexed.test.ts
+  <!-- ralph: family=8-test-the-flexed-geometry free=1 -->
+  - Create src/mechanism/flexed.test.ts; copy the BASELINE literal and parseDesign pattern from src/mechanism/gears.test.ts (no designs/ or node:fs imports). Params = { ...gearParams(baseline), ...flexParams(baseline), ...angleParams(baseline, angle) }. Compile flexedFlexspline() once with typescriptBackend, rebind per angle.
+  - it 1, the worked check from docs/mechanism.md § Flexed shapes: at angle 1.0019, toothPose(params, 0) is at (35.5055, -0.5419) pointing -0.0640, each within 0.001.
+  - it 2: at angle 0.7 the chord between toothPose(params, 0) and toothPose(params, 1) is Math.PI within 0.005 (pitch = PI * moduleMm).
+  - it 3: at angle 0, tooth 0 is at (37, 0) and points at 0, to 9 decimals.
+  - it 4: the fields at angle 0 and at 2*PI agree within 1e-6 over ~200 sample points, and at 2*PI tooth 2 is where tooth 0 was at angle 0, within 1e-6 (a full turn moves every tooth back by two, docs § Motion).
+  - it 5: at angles 0, 0.5, 1.2, 2.0, 2.9, with pose = toothPose(params, 0) and normal n: f(pose + 0.999*n) < 0 and f(pose + 1.001*n) > 0 (the tip is 1 mm beyond the pitch curve).
+  - Tests only; change the code only if a test finds a real bug.
+  Verify:
+  ```bash
+  nix develop -c bash -c 'npx vitest run src/sdf/backend.test.ts src/mechanism/ellipse.test.ts src/mechanism/flexed.test.ts && for n in rotate ellipse alongEllipse; do grep -q "$n(" src/sdf/backend.test.ts || { echo "$n is not tested"; exit 1; }; done && test -f src/mechanism/ellipse.test.ts && test -f src/mechanism/flexed.test.ts && npm run typecheck && npm run deps'
+  ```
 
 ### 9. Measure the overlap
 

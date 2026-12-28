@@ -102,3 +102,13 @@ Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--6-geometry-nodes
 Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--7-the-flexed-shapes--worker-1798433416203.log
 
 ### Done: 7. The flexed shapes
+
+## Task: 8-test-the-flexed-geometry
+
+### Attempt 1: 8. Test the flexed geometry (2026-12-28T04:54)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+Result: no progress; stopped after 180s without using a tool; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--8-test-the-flexed-geometry--worker-1798433699936.log
+
+### Replan (free-planner): split: Test rotate, ellipse and alongEllipse in src/sdf/backend.test.ts | Test the ellipse helpers in src/mechanism/ellipse.test.ts | Test the flexed flexspline in src/mechanism/flexed.test.ts
+Why: Attempt 1 stalled 180s without using a tool. The task spans three test files with ~10 tests, each needing settled numbers, an integration scheme, the docs' worked check and the gearParams/flexParams/angleParams merge — about 3x the recommended one-artifact size for the 27B worker, with real open decisions (angles, tolerances, integration steps). Splitting one-file-per-task with every expected value settled removes the design load; the task text and Verify are otherwise sound.
