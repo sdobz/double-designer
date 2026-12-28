@@ -33,3 +33,14 @@ Result: done; log: .ralph/logs/vibes-05-the-lab-md--1-acceptance-test--worker-17
 Result: done; log: .ralph/logs/vibes-05-the-lab-md--2-the-lab-s-files--worker-1798492694289.log
 
 ### Done: 2. The lab's files
+
+## Task: 3-read-the-files
+
+### Attempt 1: 3. Read the files (2026-12-28T21:19)
+Facts: prototype branch is `prototype/friction`; took the six files with `git show prototype/friction:PATH > PATH`. They are self-contained (imports only among the six + `yaml`), no later-task files referenced. `npm install --save-exact yaml@2.9.1` added `"yaml": "2.9.1"` to dependencies; it was already in node_modules so the install was instant. `accept/05-lab-files.test.ts` (from task 1) needs exactly these six files.
+Dead ends: none.
+Next: Verify command running in bgrun `verify3`; tick line 56 if it exits 0.
+
+Result: done; log: .ralph/logs/vibes-05-the-lab-md--3-read-the-files--worker-1798492774933.log
+
+### Done: 3. Read the files

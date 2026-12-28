@@ -53,7 +53,7 @@ for d in machines assumptions simulations prototypes fixtures experiments proced
 grep -q '"yaml": "2.9.1"' package.json && nix develop -c npx --no-install tsc -p . && nix develop -c npx vitest run src/lab/procedure.test.ts accept/05
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 4. Run a procedure, and find the friction
 
