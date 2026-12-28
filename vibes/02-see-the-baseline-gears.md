@@ -341,7 +341,7 @@ for (const [key, node] of [["flexspline", flexspline()], ["circularSpline", circ
 nix develop -c bash -c 'npx vitest run src/mechanism/gears.test.ts && npm run typecheck && npm run deps'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 10. The gears demo
 

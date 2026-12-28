@@ -153,3 +153,24 @@ Result: done; Verify passes both gears (0.00214 / 0.00449 mm); line 298 ticked.
 Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--8-the-two-gears--worker-1798416327633.log
 
 ### Done: 8. The two gears
+
+## Task: 9-test-the-gears
+
+### Attempt 1: 9. Test the gears (2026-12-28T00:06)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+Facts:
+- Created src/mechanism/gears.test.ts: 10 tests, all passing. Design literal in-file (no designs/, no node:fs). typescriptBackend.compile(lower(node)).bind(gearParams(parseDesign(...))).
+- Flank test: point (pitchRadius, ±π/(2·teeth)) gives field toBeCloseTo(0, 9) — the involute SDF boundary absAngle = half + atan2(t, rb) − t/rb hits the pitch point exactly (t = rb·tan(β)).
+- Sign conventions verified: flexspline at angle 0 is material (negative) just inside tip r=37; at angle π/teeth it is negative just inside root 34.75, positive outside. Circular spline at angle 0: positive just inside root 38.25, negative outside; at π/teeth: positive inside tip 36.4, negative outside; positive beyond r=40 and at the origin.
+- Sign-change walk: 7200 steps with a 0.1 rad start offset (avoids landing on exact zero angles, which occur at (2k+1)π/(2n)); zeros skipped when counting transitions. Baseline: 144 (flex) / 148 (circular).
+- Rebind test: same compiled programs, another design literal (60/62 teeth, diameters scaled to keep module 1 and teeth outside the base circle) → 120 / 124 sign changes.
+- gears.ts needed no changes.
+Dead ends:
+- None. First run of Verify passed.
+Next:
+- None for this task; Verify passes.
+
+Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--9-test-the-gears--worker-1798416404416.log
+
+### Done: 9. Test the gears
