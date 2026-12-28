@@ -8,6 +8,7 @@ export const sliderPanel = mountable({
     const shown = slider.value.value.toFixed(decimals);
     return (
       <div class="slider">
+        <span aria-hidden="true">{slider.label}</span>
         <input
           type="range"
           aria-label={slider.label}

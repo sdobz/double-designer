@@ -35,6 +35,7 @@ export const circles: Study = {
       },
       views: [{ name: "Viewport", start: defaultCamera }],
       sliders: [],
+      readouts: [],
     };
   },
 };

@@ -24,6 +24,7 @@ export const gears: Study = {
     },
     views: [{ name: "Viewport", start: defaultCamera }],
     sliders: [],
+    readouts: [],
   }),
 };
 
@@ -47,6 +48,7 @@ export const strainWave: Study = {
         { name: "Tooth", start: { ...defaultCamera, pxPerMm: 100 }, follow: computed(() => toothPose(params.value, 0)) },
       ],
       sliders: [{ label: "Wave generator angle", value: angleDeg, min: 0, max: 360, step: 0.1, unit: "°" }],
+      readouts: [],
     };
   },
 };

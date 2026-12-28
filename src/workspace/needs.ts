@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import type { Scene, View } from "../viewer/scene.ts";
-import type { Slider, Study } from "./study.ts";
+import type { Readout, Slider, Study } from "./study.ts";
 
 interface Values { // every context key, and the type of its value
   readonly studies: readonly Study[];
@@ -9,6 +9,7 @@ interface Values { // every context key, and the type of its value
   readonly scene: Scene;
   readonly view: View;
   readonly slider: Slider;
+  readonly readouts: readonly Readout[];
 }
 export type Key = keyof Values;
 export type Available = Partial<Values>;

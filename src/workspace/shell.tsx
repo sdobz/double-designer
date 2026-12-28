@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useReducer, useRef } from "preact/hooks";
 import type { ComponentChildren, JSX } from "preact";
 import { Mount, Provide } from "./context.tsx";
 import type { Study } from "./study.ts";
+import { readoutsPanel } from "./readouts-panel.tsx";
 import { sliderPanel } from "./slider-panel.tsx";
 import { studyListPanel } from "./study-list.tsx";
 import { viewPanel } from "./view-panel.tsx";
@@ -44,14 +45,17 @@ function Column(props: {
 }
 
 function studyWorkspace(props: { study: Study }): JSX.Element {
-  const { scene, views, sliders } = useMemo(() => props.study.open(), [props.study]);
+  const { scene, views, sliders, readouts } = useMemo(() => props.study.open(), [props.study]);
   return (
-    <Provide values={{ scene }}>
+    <Provide values={{ scene, readouts }}>
       <div class="study">
         <div class="views">
           {views.map((view) => <Provide key={view.name} values={{ view }}><Mount item={viewPanel} /></Provide>)}
         </div>
-        {sliders.map((slider) => <Provide key={slider.label} values={{ slider }}><Mount item={sliderPanel} /></Provide>)}
+        <div class="sliders">
+          {sliders.map((slider) => <Provide key={slider.label} values={{ slider }}><Mount item={sliderPanel} /></Provide>)}
+        </div>
+        {readouts.length > 0 && <Mount item={readoutsPanel} />}
       </div>
     </Provide>
   );

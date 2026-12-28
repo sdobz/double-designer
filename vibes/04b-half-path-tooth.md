@@ -56,7 +56,7 @@ A study can show numbers under its sliders, and each slider shows its label. See
 test -f src/workspace/readouts-panel.tsx && npx --no-install tsc -p . && nix develop -c npx vitest run src/workspace src/circles accept/01 accept/02 accept/03
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 4. The tooth
 

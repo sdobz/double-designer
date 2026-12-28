@@ -6,7 +6,7 @@ import type { Study } from "./study.ts";
 
 // --- stubs ---
 const stubScene: Scene = { solids: [], backdrops: [], params: signal({}) };
-const stubStudy: Study = { name: "stub", open: () => ({ scene: stubScene, views: [], sliders: [] }) };
+const stubStudy: Study = { name: "stub", open: () => ({ scene: stubScene, views: [], sliders: [], readouts: [] }) };
 const otherStudy: Study = { ...stubStudy, name: "other" };
 
 describe("mountable and mount", () => {
