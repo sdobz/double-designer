@@ -41,7 +41,7 @@ The new tooth needs the pitch curve without the baseline's teeth. No change in b
 grep -q "export function pitchCurveParams" src/strain-wave/flexed.ts && npx --no-install tsc -p . && nix develop -c npx vitest run src/strain-wave && nix develop -c node tools/overlap.ts > build/overlap.md && python3 -c "import sys; sys.exit(open('build/overlap.md').read().strip() not in open('docs/baseline.md').read())"
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 3. Readouts and slider labels
 
