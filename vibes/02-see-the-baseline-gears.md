@@ -379,3 +379,14 @@ test "$(grep -c '^\(- \)\?Measured:' docs/baseline.md)" -ge 2 && tools/check
 ```
 
 - [x] Done
+
+## Fixes from review
+
+- [ ] Make tools/extract-outlines.py reproduce the committed outline points
+  `designs/attempt.outlines.json` was filtered by hand: its flexspline set is the 288-edge tooth wire (2592 points). `tools/extract-outlines.py` still picks the z=0 plane and also keeps 145 arcs forming a full circle at r=37, so it writes 3897 points that fail `accept/02-baseline-gears.test.ts`.
+  In `outline()` in `tools/extract-outlines.py`, also skip any edge whose 9 sample points ALL have `abs(hypot(p.x, p.y) - outer) < 1e-4`. Those are the seam arcs. Real flexspline tips are straight chords whose midpoints are about 0.002 inside r=37, so they stay. Keep the plane choice and the edge order. Add a one-line comment saying why the edges are skipped.
+  Do not edit `designs/attempt.outlines.json` by hand, and do not change the acceptance test or the gear code. The Verify command regenerates into `build/` and compares numbers with the committed file (Python writes `0.0` where the file has `0`, so bytes may differ). The source file is `/mnt/f/Dropbox/StrainWave/Printums/Attempt.FCStd`. Run the Verify command as written, from the repo root, not inside `nix develop`. Expected counts: flexspline 2592, circularSpline 2664.
+  Verify:
+  ```bash
+  mkdir -p build && rm -f build/outlines.json && FCSTD=/mnt/f/Dropbox/StrainWave/Printums/Attempt.FCStd OUT=build/outlines.json nix shell --inputs-from . nixpkgs#freecad -c freecadcmd tools/extract-outlines.py < /dev/null && nix develop -c node -e 'const fs=require("fs");const read=f=>JSON.stringify(JSON.parse(fs.readFileSync(f,"utf8")));process.exit(read("build/outlines.json")===read("designs/attempt.outlines.json")?0:1)'
+  ```

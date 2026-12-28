@@ -15,6 +15,9 @@ The real app in Chromium shows two overlapping circles with a red overlap that u
 ### Planned: vibes/02-see-the-baseline-gears.md
 Sample FreeCAD's own outlines into a JSON file first, then write an acceptance test that checks the app's real gear fields against those points and switches demos in the browser. An involute tooth has an exact, simple distance formula, so the gears need only a few new scalar operations and geometry nodes, a parsed design file and one registry entry.
 
+### Review: fix
+The geometry meets the 0.005 mm bar and both demos switch, but the committed outline data was edited by hand. The documented tools/extract-outlines.py still emits the r=37 circle, so regenerating the reference points would fail the acceptance test.
+
 ## Task: 01b-shell-and-demo-registry
 
 ### Planned: vibes/01b-shell-and-demo-registry.md

@@ -46,7 +46,7 @@ The gears are a second demo. The circles stay, with their drag check.
 **Unknown:** how closely FreeCAD's fitted curves follow a true involute.
 
 - [ ] Done → [02-see-the-baseline-gears.md](../vibes/02-see-the-baseline-gears.md)
-  <!-- ralph: base=264bcce97ce3d8212a1b6e6bfdd3ff058dbe6b36 -->
+  <!-- ralph: base=264bcce97ce3d8212a1b6e6bfdd3ff058dbe6b36 fixed=1 -->
 
 ### Look at the gears
 - [!] Zoom in on a few teeth of each gear. Do the flanks, tips and roots match the FreeCAD design?

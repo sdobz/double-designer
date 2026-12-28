@@ -56,6 +56,13 @@
       "model": "anthropic/claude-sonnet-5-6",
       "for": "vibes/02-see-the-baseline-gears.md: Drop the r=37 seam circle from the flexspline outline data",
       "usd": 0.086768
+    },
+    {
+      "date": "2026-12-28T00:24",
+      "role": "review",
+      "model": "anthropic/claude-sonnet-5-6",
+      "for": "docs/milestones.md: 02 — See the baseline gears",
+      "usd": 0.230325
     }
   ]
 }
