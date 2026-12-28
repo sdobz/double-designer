@@ -12,3 +12,12 @@ Result: no progress; stopped after 1200s; log: .ralph/logs/vibes-05-the-lab-md--
 
 ### Replan (free-planner): rewrite: 1. Acceptance test
 Why: The task was unambiguous but the worker stalled: it ran a whole-filesystem `find / -name "05-lab-files*"` (blocked for the full 1200 s) instead of the `git show prototype/friction:PATH` command the milestone preamble already gives. The branch exists; only the worker lost it.
+
+### Attempt 1: 1. Acceptance test (2026-12-28T21:17)
+- Facts: `git show prototype/friction:accept/05-lab-files.test.ts` exists (4.7 KB, imports `src/lab/markdown.ts`, `src/lab/procedure.ts`, `tools/lab-files.ts`). Wrote it to `accept/05-lab-files.test.ts`.
+- Dead ends: none (filesystem `find` was the prior attempt's stall; skipped it entirely).
+- Facts: Verify passed — `nix develop -c npx vitest run accept/05` fails on `Cannot find module '../src/lab/markdown.ts'` (as expected until task 3); `grep -q "src/lab/markdown.ts" build/05.log` succeeds. `nix develop` here took ~20 s, no bgrun needed. Box ticked; nothing else changed (no tsc run, per the milestone).
+
+Result: done; log: .ralph/logs/vibes-05-the-lab-md--1-acceptance-test--worker-1798492640348.log
+
+### Done: 1. Acceptance test

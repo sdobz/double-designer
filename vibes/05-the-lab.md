@@ -13,7 +13,7 @@ files that belong to a later task.** Improve what is unclear, but don't change f
 Not in this milestone: friction of teeth, the simulated actuator, the ODrive, running a trial from the command line, anything in the browser.
 ### 1. Acceptance test
 
-- [ ] 1. Acceptance test
+- [x] 1. Acceptance test
   <!-- ralph: family=1-acceptance-test free=1 -->
   - The prototype is a git branch of this repo (`.git/refs/heads/prototype/friction`). Create the test with exactly: `mkdir -p accept && git show prototype/friction:accept/05-lab-files.test.ts > accept/05-lab-files.test.ts`
   - Do not search the filesystem (`find /` blocks for 20+ minutes); `git show` is the whole step.
