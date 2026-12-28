@@ -56,3 +56,15 @@ Result: done; log: .ralph/logs/vibes-05-the-lab-md--3-read-the-files--worker-179
 Result: done; log: .ralph/logs/vibes-05-the-lab-md--4-run-a-procedure-and-find-the-friction--worker-1798492868137.log
 
 ### Done: 4. Run a procedure, and find the friction
+
+## Task: 5-compare-two-groups
+
+### Attempt 1: 5. Compare two groups (2026-12-28T21:22)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- Facts: prototype files live on branch `prototype/friction` (and `prototype/friction-07`), not a local `prototype/` dir. Copied `src/lab/compare.ts` + `compare.test.ts` verbatim via `git show`. Test imports `summarize` from `src/lab/friction-loss.ts`, which task 4 already landed. Verify and full `tools/check` pass (typecheck, test, deps, unused, accept). `compare`/`differences` are used by the test, so the unused-export check is satisfied.
+- Dead ends: none.
+- Next: none; task 5 complete. Task 6 (consolidate) will diff against `prototype/friction`.
+
+Result: done; log: .ralph/logs/vibes-05-the-lab-md--5-compare-two-groups--worker-1798492922082.log
+
+### Done: 5. Compare two groups

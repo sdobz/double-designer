@@ -76,7 +76,7 @@ nix develop -c npx --no-install tsc -p . && nix develop -c npx vitest run src/la
 nix develop -c npx --no-install tsc -p . && nix develop -c npx vitest run src/lab/compare.test.ts
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 6. Consolidate and accept
 
