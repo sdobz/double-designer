@@ -185,3 +185,23 @@ Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--9-test-the-ge
 Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--10-the-gears-demo--worker-1798416794517.log
 
 ### Done: 10. The gears demo
+
+## Task: 11-record-the-result-and-accept
+
+### Attempt 1: 11. Record the result, and accept (2026-12-28T00:18)
+Facts:
+- Measurements (throwaway script, 9 pts/edge groups in the outlines file): flexspline flanks worst 6.4e-7 mm; flexspline tips/roots worst 0.00214 mm at (33.140, -10.449); circularSpline flanks worst 6.5e-7 mm; circularSpline tips/roots worst 0.00449 mm at (12.125, 34.317) (a tip chord).
+- All tip and root edges of both gears are straight chords (max deviation of their 9 sampled points from the endpoint chord ~8e-7 mm), not arcs. Flanks follow a true involute to within the 1 µm point rounding.
+- `docs/baseline.md` § Tooth outlines: four `- Measured:` lines added, chords confirmed (existing chord sentence kept, tightened to "are"/"is").
+- `tools/check` failed only on knip: exported `interface Gear` in `src/mechanism/design.ts` unused elsewhere → removed the `export` keyword and un-exported it in `docs/interfaces.md` § Design files. Second run: CHECK PASS.
+- Compared docs/interfaces.md § Scalar graph, § Geometry AST, § Design files, § Gears, § Demos with the code: all matched (after the Gear fix). No doc drift.
+Dead ends:
+- `nix develop -c node --input-type=module -e "$(cat build/measure.mjs)"` fails: relative imports resolve against `$HOME`, not the repo. Run the script file directly instead: `nix develop -c node build/measure.mjs`.
+Next:
+- Done; Verify passes (Measured lines + tools/check CHECK PASS). Record it in LESSONS? No — chord fact is gear-data specific, already in baseline.md.
+
+Result: done; ticked line 381 in vibes/02-see-the-baseline-gears.md.
+
+Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--11-record-the-result-and-accept--worker-1798417110254.log
+
+### Done: 11. Record the result, and accept

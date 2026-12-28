@@ -37,7 +37,16 @@ FCSTD=/mnt/f/Dropbox/StrainWave/Printums/Attempt.FCStd OUT=designs/attempt.outli
 ```
 
 Points are in each gear's own frame, with its placement removed. They cover the whole outline: flanks, tips and roots of every tooth.
-Tips and roots may be straight chords instead of arcs. On our arcs, the worst chord (a circular spline tip) would be about 0.0044 mm off.
+Tips and roots are straight chords, not arcs. On our arcs, the worst chord (a circular spline tip) is about 0.0044 mm off.
+
+Largest distance from the sampled points to our boundary, with `gearParams` bound from `designs/baseline.json` (a point is on a
+tip or root if its radius is within 0.006 mm of the inner or outer radius above). FreeCAD's fitted flanks follow a true involute —
+every sampled flank point lies within 0.0007 mm of our boundary, at the limit of the 1 µm rounding of the points — while its tips and roots are straight chords, not arcs.
+
+- Measured: flexspline flanks, 0.0000006 mm.
+- Measured: flexspline tips and roots, 0.00214 mm, at (33.140, -10.449).
+- Measured: circularSpline flanks, 0.0000006 mm.
+- Measured: circularSpline tips and roots, 0.00449 mm, at (12.125, 34.317), a tip chord.
 
 ## First estimate of overlap
 

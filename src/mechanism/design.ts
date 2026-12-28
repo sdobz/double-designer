@@ -1,5 +1,5 @@
 // design.ts: pure
-export interface Gear {
+interface Gear {
   readonly teeth: number;
   readonly moduleMm: number;
   readonly pressureAngleDeg: number;

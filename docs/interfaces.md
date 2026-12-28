@@ -137,7 +137,7 @@ Whether a node's distance is exact is not recorded yet, because nothing reads it
 
 ```ts
 // design.ts: pure
-export interface Gear {
+interface Gear {
   readonly teeth: number;
   readonly moduleMm: number;
   readonly pressureAngleDeg: number;
