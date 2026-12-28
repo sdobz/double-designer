@@ -31,7 +31,7 @@ describe("reduceCamera", () => {
     const anchor = toWorld(defaultCamera, size, pointer.xPx, pointer.yPx);
 
     const zoomed = reduceCamera(defaultCamera, { kind: "zoom", size, ...pointer, factor: 1e9 });
-    expect(zoomed.pxPerMm).toBeCloseTo(100000);
+    expect(zoomed.pxPerMm).toBeCloseTo(10000);
     const back = toWorld(zoomed, size, pointer.xPx, pointer.yPx);
     expect(back.xMm).toBeCloseTo(anchor.xMm);
     expect(back.yMm).toBeCloseTo(anchor.yMm);

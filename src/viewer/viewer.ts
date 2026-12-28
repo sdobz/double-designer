@@ -1,9 +1,7 @@
 import { computed, effect, signal } from "@preact/signals";
-import { lower } from "../sdf/shape.ts";
-import { toJs } from "../sdf/to-js.ts";
 import { reduceCamera, toWorld, type Camera, type Size } from "./camera.ts";
-import { paint } from "./paint.ts";
 import { createPicker } from "./pick.ts";
+import { createRenderer } from "./renderer.ts";
 import type { Move, Scene, View } from "./scene.ts";
 
 // A drag: what was picked under the pointer (null pans),
@@ -14,10 +12,16 @@ type Drag = {
   readonly yPx: number;
 };
 
-export function mountViewer(canvas: HTMLCanvasElement, scene: Scene, view: View): () => void {
+// Returns a function that undoes everything. onError gets a message when drawing fails, and null when it works.
+export function mountViewer(
+  canvas: HTMLCanvasElement,
+  scene: Scene,
+  view: View,
+  onError: (message: string | null) => void,
+): () => void {
   const ctx = canvas.getContext("2d")!;
   const pick = createPicker(scene);
-  const [first, second, backdrop] = [...scene.solids, ...scene.backdrops].map(({ shape }) => toJs(lower(shape)));
+  const renderer = createRenderer(scene);
 
   // The camera's centre is relative to the followed point, and shown adds it.
   const camera = signal<Camera>(view.start);
@@ -29,26 +33,23 @@ export function mountViewer(canvas: HTMLCanvasElement, scene: Scene, view: View)
   const size = signal<Size>({ widthPx: 0, heightPx: 0 });
   const drag = signal<Drag | null>(null);
 
-  // Reads the scene's parameters, the camera and the size; requests one animation frame
-  // if none is pending. The frame paints into an ImageData and calls
-  // putImageData; the ImageData is kept until the size changes.
-  let image: ImageData | null = null;
+  // Requests one animation frame if none is pending, whenever something it reads changes.
   let frame = 0;
-  const paintEffect = effect(() => {
-    void scene.params.value; // tracked, so a design change repaints
-    void shown.value; // tracked, so a pan, zoom or followed move repaints
-    void size.value; // tracked, so a resize repaints
+  const stopPainting = effect(() => {
+    void scene.params.value;
+    void shown.value;
+    void size.value;
     if (frame !== 0) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      const s = size.value; // fresh: the first frame fires before applySize ran
-      if (s.widthPx === 0 || s.heightPx === 0) return;
-      if (image === null || image.width !== s.widthPx || image.height !== s.heightPx) {
-        image = new ImageData(s.widthPx, s.heightPx);
+      // Read again: they may have changed since. The size is 0 while the column is collapsed.
+      if (size.value.widthPx === 0 || size.value.heightPx === 0) return;
+      try {
+        renderer.draw(ctx, shown.value, scene.params.value);
+        onError(null);
+      } catch (error) {
+        onError(error instanceof Error ? error.message : String(error));
       }
-      const params = scene.params.value; // fresh: it may have changed since the effect ran
-      paint(image, shown.value, { a: first.bind(params), b: second.bind(params), backdrop: backdrop?.bind(params) });
-      ctx.putImageData(image, 0, 0);
     });
   });
 
@@ -115,7 +116,8 @@ export function mountViewer(canvas: HTMLCanvasElement, scene: Scene, view: View)
   return () => {
     observer.disconnect();
     if (frame !== 0) cancelAnimationFrame(frame);
-    paintEffect();
+    stopPainting();
+    renderer.dispose();
     canvas.removeEventListener("pointerdown", onPointerDown);
     canvas.removeEventListener("pointermove", onPointerMove);
     canvas.removeEventListener("pointerup", endDrag);

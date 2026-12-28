@@ -19,7 +19,7 @@ interface OpFields {
 }
 export type OpKind = keyof OpFields;
 export type OpOf<K extends OpKind> = { [P in K]: { kind: P } & OpFields[P] }[K];
-export type ScalarOp = OpOf<OpKind>;
+type ScalarOp = OpOf<OpKind>;
 
 export interface ScalarGraph { readonly ops: readonly ScalarOp[]; readonly output: Ref }
 
@@ -85,4 +85,14 @@ export function createGraphBuilder(): GraphBuilder {
       return { ops: [...ops], output };
     },
   };
+}
+
+// For each op, whether it is the same at every point: a constant, a parameter, or worked out from those alone.
+export function constantPerDrawing(graph: ScalarGraph): readonly boolean[] {
+  const constant: boolean[] = [];
+  for (const op of graph.ops) {
+    const inputs = "b" in op ? [op.a, op.b] : "a" in op ? [op.a] : [];
+    constant.push(op.kind !== "x" && op.kind !== "y" && inputs.every((ref) => constant[ref]));
+  }
+  return constant;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGraphBuilder } from "./graph.ts";
+import { constantPerDrawing, createGraphBuilder } from "./graph.ts";
 
 describe("scalar graph", () => {
   it("shares a Ref for identical ops", () => {
@@ -56,5 +56,20 @@ describe("scalar graph", () => {
     expect(() => g.constant(NaN)).toThrow("constant must be finite: NaN");
     expect(() => g.constant(Infinity)).toThrow(RangeError);
     expect(() => g.constant(-Infinity)).toThrow(RangeError);
+  });
+});
+
+describe("constantPerDrawing", () => {
+  it("is false for x, y and everything worked out from them", () => {
+    const g = createGraphBuilder();
+    const x = g.x();
+    const r = g.param("r");
+    const scaled = g.sqrt(g.mul(r, g.constant(2)));
+    const graph = g.build(g.sub(x, scaled));
+    const constant = constantPerDrawing(graph);
+    expect(constant[x]).toBe(false);
+    expect(constant[r]).toBe(true);
+    expect(constant[scaled]).toBe(true);
+    expect(constant[graph.output]).toBe(false);
   });
 });

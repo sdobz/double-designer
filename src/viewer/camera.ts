@@ -26,7 +26,7 @@ export type CameraAction =
   | { kind: "zoom"; size: Size; xPx: number; yPx: number; factor: number }; // the point under the pointer stays put
 
 const PX_PER_MM_MIN = 0.1;
-const PX_PER_MM_MAX = 100000;
+const PX_PER_MM_MAX = 10000; // 0.1 µm per pixel; the drawing is good to about 0.01 µm
 
 export const defaultCamera: Camera = { centerXMm: 0, centerYMm: 0, pxPerMm: 10 };
 
