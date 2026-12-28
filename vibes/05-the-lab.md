@@ -13,17 +13,17 @@ files that belong to a later task.** Improve what is unclear, but don't change f
 Not in this milestone: friction of teeth, the simulated actuator, the ODrive, running a trial from the command line, anything in the browser.
 ### 1. Acceptance test
 
-Written before the code exists, so it must fail now, and only because `src/lab` is missing.
-
-- Take `accept/05-lab-files.test.ts` from the prototype.
-- Change nothing else. The type check fails until task 3, so don't run it.
-
-**Verify**
-```bash
-mkdir -p build && ! nix develop -c npx vitest run accept/05 > build/05.log 2>&1 && grep -q "src/lab/markdown.ts" build/05.log
-```
-
-- [ ] Done
+- [ ] 1. Acceptance test
+  <!-- ralph: family=1-acceptance-test free=1 -->
+  - The prototype is a git branch of this repo (`.git/refs/heads/prototype/friction`). Create the test with exactly: `mkdir -p accept && git show prototype/friction:accept/05-lab-files.test.ts > accept/05-lab-files.test.ts`
+  - Do not search the filesystem (`find /` blocks for 20+ minutes); `git show` is the whole step.
+  - Change nothing else. Don't run tsc: the type check fails until task 3.
+  - Expected: the test runs and fails because `src/lab/markdown.ts` doesn't exist yet.
+  - `nix develop -c npx vitest run accept/05` can be slow; if so, run it with `bgrun`/`bgwait` (rule 7), redirecting to `build/05.log`.
+  Verify:
+  ```bash
+  mkdir -p build && ! nix develop -c npx vitest run accept/05 > build/05.log 2>&1 && grep -q "src/lab/markdown.ts" build/05.log
+  ```
 
 ### 2. The lab's files
 

@@ -119,6 +119,7 @@ anything with a `ControlDriver`, and holds two studies: friction loss, and wheth
 - a trial that gets stuck, hot or disconnected stops the machine and says why.
 
 - [ ] Done → [05-the-lab.md](../vibes/05-the-lab.md)
+  <!-- ralph: base=fa0d0f3a6c688c2d40a3aa20f911fc8f13a3522a -->
 
 ### 06 — Tooth friction
 What the teeth of either design cost the motor, by load, from their geometry, an assumed stiffness and an assumed friction coefficient.
