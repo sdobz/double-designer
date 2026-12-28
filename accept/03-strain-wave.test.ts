@@ -45,13 +45,13 @@ afterEach(async () => {
   await page.close();
 });
 
-function demoButton(name: string) {
+function studyButton(name: string) {
   return page.getByRole("region", { name: "Design Selection" }).getByRole("button", { name });
 }
 
-async function openDemo(name: string): Promise<void> {
-  const button = demoButton(name);
-  if ((await button.count()) === 0) throw new Error(`no ${name} demo`);
+async function openStudy(name: string): Promise<void> {
+  const button = studyButton(name);
+  if ((await button.count()) === 0) throw new Error(`no ${name} study`);
   await button.click();
 }
 
@@ -66,7 +66,7 @@ function frames(): Promise<void> {
 }
 
 async function openStrainWave(): Promise<void> {
-  await openDemo("Strain wave");
+  await openStudy("Strain wave");
   await page.waitForSelector('canvas[aria-label="Tooth"]');
   await frames();
 }
@@ -119,7 +119,7 @@ async function strainWave(): Promise<{
   readonly motion: Motion;
   readonly fields: { readonly value: { readonly a: Field } };
 }> {
-  const mod = (await vite.ssrLoadModule("/src/demos/strain-wave.ts")) as unknown as {
+  const mod = (await vite.ssrLoadModule("/src/strain-wave/studies.ts")) as unknown as {
     createStrainWave(): {
       readonly motion: Motion;
       readonly fields: { readonly value: { readonly a: Field } };
@@ -225,7 +225,7 @@ test("scrubs from the keyboard", { timeout: 30_000 }, async () => {
   await expect.poll(outputText).toBe("0.1°");
 
   await page.getByRole("region", { name: "Design Selection" }).locator("button.rail").click();
-  await demoButton("Gears").click();
+  await studyButton("Gears").click();
   await expect.poll(async () => ({
     slider: await slider().count(),
     canvas: await page.locator("main canvas").count(),

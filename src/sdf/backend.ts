@@ -1,4 +1,4 @@
-import type { ScalarGraph } from "./scalar.ts";
+import type { ScalarGraph } from "./graph.ts";
 
 export type Params = Readonly<Record<string, number>>;
 export type Field = (xMm: number, yMm: number) => number; // negative inside

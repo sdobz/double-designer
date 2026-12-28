@@ -55,7 +55,7 @@ function box(name: string): Promise<{ x: number; width: number; height: number }
   });
 }
 
-function demoButton(): Locator {
+function studyButton(): Locator {
   return region("Design Selection").getByRole("button", { name: "Circles" });
 }
 
@@ -81,7 +81,7 @@ test("only Design Selection on load", async () => {
 });
 
 test("choosing the circles opens them to the right", async () => {
-  await demoButton().click();
+  await studyButton().click();
   await expect.poll(async () => (await box("Design Selection")).width <= 61).toBe(true);
   await expect(rail("Design Selection").getAttribute("aria-expanded")).resolves.toBe("false");
   await expect
@@ -94,7 +94,7 @@ test("choosing the circles opens them to the right", async () => {
 });
 
 test("expanding Design Selection splits the screen evenly", async () => {
-  await demoButton().click();
+  await studyButton().click();
   await expect.poll(async () => (await box("Design Selection")).width <= 61).toBe(true);
   await rail("Design Selection").click();
   await expect.poll(async () => near((await box("Design Selection")).width, 400)).toBe(true);
@@ -102,7 +102,7 @@ test("expanding Design Selection splits the screen evenly", async () => {
 });
 
 test("either collapses by hand, never both", async () => {
-  await demoButton().click();
+  await studyButton().click();
   await expect.poll(async () => (await box("Design Selection")).width <= 61).toBe(true);
   await rail("Design Selection").click();
   await expect.poll(async () => near((await box("Circles")).width, 400)).toBe(true);
@@ -129,7 +129,7 @@ test("either collapses by hand, never both", async () => {
 test("works from the keyboard", async () => {
   await expect(rail("Design Selection").isDisabled()).resolves.toBe(true);
   await page.keyboard.press("Tab");
-  await expect(focused(demoButton())).resolves.toBe(true);
+  await expect(focused(studyButton())).resolves.toBe(true);
 
   await page.keyboard.press("Enter");
   await expect
@@ -144,8 +144,8 @@ test("works from the keyboard", async () => {
   await expect.poll(async () => near((await box("Design Selection")).width, 400)).toBe(true);
   await expect.poll(async () => near((await box("Circles")).width, 400)).toBe(true);
 
-  const demoButtons = region("Design Selection").locator(".content button");
-  for (let i = 0; i <= (await demoButtons.count()); i++) await page.keyboard.press("Tab");
+  const studyButtons = region("Design Selection").locator(".content button");
+  for (let i = 0; i <= (await studyButtons.count()); i++) await page.keyboard.press("Tab");
   await expect(focused(rail("Circles"))).resolves.toBe(true);
 
   await page.keyboard.press("Space");

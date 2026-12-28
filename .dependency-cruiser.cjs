@@ -1,21 +1,12 @@
-const layers = {
-  sdf: ["sdf"],
-  mechanism: ["mechanism", "sdf"],
-  measure: ["measure", "mechanism", "sdf"],
-  principles: ["principles", "measure", "mechanism", "sdf"],
-  render: ["render", "sdf"],
-};
+// src/sdf is plain computation, and the shared folders never import a subject such as src/strain-wave.
+const shared = "^src/(sdf|viewer|workspace)/";
 
 module.exports = {
   forbidden: [
-    ...Object.entries(layers).map(([layer, allowed]) => ({
-      name: `${layer}-imports`,
-      severity: "error",
-      from: { path: `^src/${layer}/` },
-      to: { pathNot: `^(src/(${allowed.join("|")})/|node_modules/vitest/)` },
-    })),
+    { name: "sdf-stands-alone", severity: "error", from: { path: "^src/sdf/" }, to: { pathNot: "^(src/sdf/|node_modules/vitest/)" } },
+    { name: "viewer-below-workspace", severity: "error", from: { path: "^src/viewer/" }, to: { path: "^src/workspace/" } },
+    { name: "shared-knows-no-subject", severity: "error", from: { path: shared }, to: { path: "^src/", pathNot: shared } },
     { name: "no-circular", severity: "error", from: {}, to: { circular: true } },
-    { name: "demos-only-from-main", severity: "error", from: { path: "^src/", pathNot: "^src/(demos/|app/main\\.tsx$)" }, to: { path: "^src/demos/" } },
   ],
   options: {
     doNotFollow: { path: "node_modules" },

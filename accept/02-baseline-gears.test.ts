@@ -49,13 +49,13 @@ afterEach(async () => {
   await page.close();
 });
 
-function demoButton(name: string) {
+function studyButton(name: string) {
   return page.getByRole("region", { name: "Design Selection" }).getByRole("button", { name });
 }
 
-async function openDemo(name: string): Promise<void> {
-  const button = demoButton(name);
-  if ((await button.count()) === 0) throw new Error(`no ${name} demo`);
+async function openStudy(name: string): Promise<void> {
+  const button = studyButton(name);
+  if ((await button.count()) === 0) throw new Error(`no ${name} study`);
   await button.click();
 }
 
@@ -85,7 +85,7 @@ function pixel(x: number, y: number): Promise<readonly [number, number, number]>
   );
 }
 
-// The canvas size changes while the demo or the column changes, so read it in the page.
+// The canvas size changes while the study or the column changes, so read it in the page.
 function centrePixel(): Promise<readonly [number, number, number]> {
   return page.evaluate(() => {
     const canvas = document.querySelector<HTMLCanvasElement>("main canvas")!;
@@ -101,7 +101,7 @@ type GearFields = { readonly a: Field; readonly b: Field };
 // A static import would break the type check until the file exists, so load the
 // app's own shape through Vite.
 async function gearFields(): Promise<GearFields> {
-  const mod = (await vite.ssrLoadModule("/src/demos/gears.ts")) as unknown as {
+  const mod = (await vite.ssrLoadModule("/src/strain-wave/studies.ts")) as unknown as {
     createGears(): { readonly fields: { readonly value: GearFields } };
   };
   return mod.createGears().fields.value;
@@ -146,7 +146,7 @@ test("FreeCAD's circular spline outline is on our boundary", async () => {
 });
 
 test("draws both gears", async () => {
-  await openDemo("Gears");
+  await openStudy("Gears");
   await makeCanvas800x600();
   await expect.poll(() => pixel(400, 300)).toEqual(a); // the meshed centre
   await expect.poll(() => pixel(767, 300)).toEqual(a); // a flexspline tooth
@@ -155,16 +155,16 @@ test("draws both gears", async () => {
   await expect.poll(() => pixel(761, 284)).toEqual(background); // a flexspline gap
 });
 
-test("switches between the two demos", async () => {
-  await openDemo("Gears");
+test("switches between the two studies", async () => {
+  await openStudy("Gears");
   await page.getByRole("region", { name: "Design Selection" }).locator("button.rail").click();
 
-  await demoButton("Circles").click();
+  await studyButton("Circles").click();
   await expect(page.getByRole("region", { name: "Circles" }).isVisible()).resolves.toBe(true);
   await expect(page.getByRole("region", { name: "Gears" }).count()).resolves.toBe(0);
   await expect.poll(() => centrePixel()).toEqual(overlap);
 
-  await demoButton("Gears").click();
+  await studyButton("Gears").click();
   await expect(page.getByRole("region", { name: "Gears" }).isVisible()).resolves.toBe(true);
   await expect(page.getByRole("region", { name: "Circles" }).count()).resolves.toBe(0);
   await expect.poll(() => centrePixel()).toEqual(a);

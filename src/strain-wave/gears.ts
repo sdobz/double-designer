@@ -1,0 +1,49 @@
+// gears.ts: pure
+import type { Params } from "../sdf/backend.ts";
+import {
+  circle,
+  intersection,
+  involuteTooth,
+  param,
+  polarRepeat,
+  subtract,
+  union,
+  type Node,
+} from "../sdf/shapes.ts";
+import type { Design } from "./design.ts";
+
+type Gear = "flexspline" | "circularSpline";
+
+function toothedDisc(gear: Gear): Node {
+  const p = (name: string) => param(`${gear}.${name}`);
+  return intersection(
+    circle(p("outerRadiusMm")),
+    union(
+      circle(p("innerRadiusMm")),
+      polarRepeat(involuteTooth(p("baseRadiusMm"), p("baseHalfAngleRad")), p("teeth")),
+    ),
+  );
+}
+
+export function flexspline(): Node {
+  return toothedDisc("flexspline");
+}
+
+export function circularSpline(): Node {
+  return subtract(circle(param("circularSpline.outsideRadiusMm")), toothedDisc("circularSpline"));
+}
+
+export function gearParams(design: Design): Params {
+  const values: Record<string, number> = {};
+  for (const gear of ["flexspline", "circularSpline"] as const) {
+    const g = design[gear];
+    const a = (g.pressureAngleDeg * Math.PI) / 180;
+    values[`${gear}.teeth`] = g.teeth;
+    values[`${gear}.innerRadiusMm`] = Math.min(g.tipDiameterMm, g.rootDiameterMm) / 2;
+    values[`${gear}.outerRadiusMm`] = Math.max(g.tipDiameterMm, g.rootDiameterMm) / 2;
+    values[`${gear}.baseRadiusMm`] = (g.teeth * g.moduleMm * Math.cos(a)) / 2;
+    values[`${gear}.baseHalfAngleRad`] = Math.PI / (2 * g.teeth) + Math.tan(a) - a;
+  }
+  values["circularSpline.outsideRadiusMm"] = design.circularSpline.outsideDiameterMm / 2;
+  return values;
+}

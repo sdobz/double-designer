@@ -1,9 +1,9 @@
 // tools/overlap.ts: the overlap table of docs/baseline.md, per docs/mechanism.md, "Overlap table".
 // Reads designs/baseline.json and prints the Markdown table and nothing else.
 import { readFileSync } from "node:fs";
-import { parseDesign } from "../src/mechanism/design.ts";
-import { toothOverlap } from "../src/measure/overlap.ts";
-import { typescriptBackend } from "../src/sdf/typescript.ts";
+import { parseDesign } from "../src/strain-wave/design.ts";
+import { toothOverlap } from "../src/strain-wave/tooth-overlap.ts";
+import { typescriptBackend } from "../src/sdf/to-js.ts";
 
 const design = parseDesign(JSON.parse(readFileSync("designs/baseline.json", "utf8")));
 const overlap = toothOverlap(design, typescriptBackend);
