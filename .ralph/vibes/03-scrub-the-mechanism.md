@@ -57,3 +57,15 @@ Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--3-a-viewport-tha
 Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--4-the-inner-wall-in-the-design-file--worker-1798432814065.log
 
 ### Done: 4. The inner wall in the design file
+
+## Task: 5-ellipse-helpers
+
+### Attempt 1: 5. Ellipse helpers (2026-12-28T04:42)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- Facts: created `src/mechanism/ellipse.ts` exactly per docs/mechanism.md § Ellipse helpers (mean over 256 angles, 60 bisections, 6-term forward series, 3-term toAngle). Verify script (build/verify-03-5.mjs) passes; typecheck and depcruise clean (36 modules, 93 deps). Node in the nix shell runs TS directly, so the .ts import in the .mjs verify works.
+- Dead ends: none.
+- Next: task 6 (geometry nodes in src/sdf/geometry.ts) and task 8 (tests).
+
+Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--5-ellipse-helpers--worker-1798432956266.log
+
+### Done: 5. Ellipse helpers

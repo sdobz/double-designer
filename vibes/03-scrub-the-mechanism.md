@@ -162,7 +162,7 @@ EOF
 nix develop -c node build/verify-03-5.mjs && nix develop -c bash -c 'npm run typecheck && npm run deps'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 6. Geometry nodes: rotate, ellipse, along an ellipse
 
