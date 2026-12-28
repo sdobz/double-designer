@@ -58,3 +58,13 @@ Result: done; log: .ralph/logs/vibes-04b-half-path-tooth-md--4-the-tooth--worker
 Result: done; log: .ralph/logs/vibes-04b-half-path-tooth-md--5-measure-its-overlap--worker-1798442972278.log
 
 ### Done: 5. Measure its overlap
+
+## Task: 6-test-the-tooth
+
+### Attempt 1: 6. Test the tooth (2026-12-28T07:31)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+Result: no progress; stopped after 1200s; log: .ralph/logs/vibes-04b-half-path-tooth-md--6-test-the-tooth--worker-1798443101136.log
+
+### Replan (free-planner): rewrite: 6. Test the tooth
+Why: Attempt 1 never got the file. The section says 'from the prototype' but the branch name only appears in the milestone intro; the worker's reads of the checklist came back truncated by context mode, it re-read the file repeatedly, then searched the filesystem (a whole-disk find) for the 'prototype' and was killed at 1200s. Working tree is clean, no partial work, branch verified present.

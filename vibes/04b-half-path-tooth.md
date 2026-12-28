@@ -90,16 +90,17 @@ nix develop -c node tools/half-path.ts | grep -q "no overlap" && nix develop -c 
 
 ### 6. Test the tooth
 
-- Take `src/strain-wave/half-path.test.ts` from the prototype. It has 9 tests: touching without overlap for five designs, clearance, the doc's
-  numbers, hollows that the wheel can reach, and solid and open regions.
-- If one fails, the code from task 4 or 5 differs from the prototype. Fix that, not the test.
-
-**Verify**
-```bash
-nix develop -c npx vitest run src/strain-wave/half-path.test.ts
-```
-
-- [ ] Done
+- [ ] 6. Test the tooth
+  <!-- ralph: family=6-test-the-tooth free=1 -->
+  The 'prototype' is the git branch `prototype/half-path`, not a folder. Run exactly: `git show prototype/half-path:src/strain-wave/half-path.test.ts > src/strain-wave/half-path.test.ts`. Never search the filesystem for it, and never run `find /`.
+  Read the taken file. It has 9 tests covering `half-path.ts` (task 4) and `tooth-overlap.ts` (task 5).
+  Run Verify. If a test fails, the code from task 4 or 5 differs from the branch: compare with `git show prototype/half-path:<file>` and fix the src code, not the test. Do not change formulas, names or tolerances.
+  Do not touch `src/strain-wave/studies.ts`, `src/studies.ts` or `accept/04b-half-path.test.ts`: they are a later task.
+  Do not run `tools/check`: it fails on the acceptance test until the last task.
+  Verify:
+  ```bash
+  nix develop -c npx vitest run src/strain-wave/half-path.test.ts
+  ```
 
 ### 7. The study
 
