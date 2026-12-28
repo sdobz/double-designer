@@ -145,3 +145,15 @@ Result: done. Created src/mechanism/flexed.test.ts (5 `it`s; copied the BASELINE
 Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--8-test-the-flexed-geometry--worker-1798434925075.log
 
 ### Done: Test the flexed flexspline in src/mechanism/flexed.test.ts
+
+## Task: 9-measure-the-overlap
+
+### Attempt 1: 9. Measure the overlap (2026-12-28T05:18)
+- Facts: `src/measure/overlap.ts` + `overlap.test.ts` written per docs/mechanism.md § Overlap. Param merge for the flexspline program is `{ ...gearParams(design), ...flexParams(design), ...angleParams(design, waveAngle) }` (same as flexed.test.ts); `toothPose` needs `flexspline.teeth` from gearParams. Circular spline is compiled and bound once (gearParams). `lower` lives in `src/sdf/geometry.ts`.
+- Facts (final): verify passes end-to-end. 59° → 0.0557, 90° → -0.4140 (tolerances 0.005/0.003). vitest 3/3, typecheck, depcruise all clean.
+- Dead ends: first run died on a syntax slip in `overlap.ts` (`if (of(mx,my) < 0) === inside {` — missing outer parens around the comparison); fixed in place, no design change. Nesting the whole verify heredoc inside bgrun's quotes broke bash parsing; writing `build/verify-03-9.mjs` with the write tool and running the two nix commands separately is cleaner.
+- Next: nothing — box ticked. Task 10 (`tools/overlap.ts`) consumes `toothOverlap` and `penetrationMm` from `src/measure/overlap.ts`; note `tsconfig.json` `include` currently covers only `src`, so the tool needs "tools" added per its own task.
+
+Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--9-measure-the-overlap--worker-1798435117621.log
+
+### Done: 9. Measure the overlap

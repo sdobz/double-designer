@@ -347,7 +347,7 @@ EOF
 nix develop -c node build/verify-03-9.mjs && nix develop -c bash -c 'npx vitest run src/measure/overlap.test.ts && npm run typecheck && npm run deps'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 10. The overlap table
 
