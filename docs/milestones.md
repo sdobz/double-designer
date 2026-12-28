@@ -103,6 +103,54 @@ The unknowns are settled by a prototype on the branch `prototype/half-path`: see
 ### Look at the half-path tooth
 - [x] Scrub it next to the baseline, then change the displacement and where contact ends. Do the flanks stay close without red?
 
+## Measure: friction, simulated and real
+
+Four milestones that end with a simulated comparison of the two teeth, and everything ready for a shop day. The words are defined in
+[manufacturing-workflow.md](manufacturing-workflow.md), and the maths in [friction.md](friction.md). A working prototype of all four is on the
+branch `prototype/friction`. Nothing here changes the app in the browser.
+
+### 05 — The lab
+Machines, simulations, experiments, procedures and the rest as Markdown files in `lab/`. Code in `src/lab` that reads them, runs a procedure on
+anything with a `ControlDriver`, and holds two studies: friction loss, and whether A is lower than B.
+**Done when** all of these hold:
+- every procedure in `lab/` fills in its experiment, and every link in the files leads somewhere;
+- a wrong or missing value is refused with a message that names it;
+- a trial on a stand-in machine with known friction gives that friction back;
+- a trial that gets stuck, hot or disconnected stops the machine and says why.
+
+- [ ] Done → [05-the-lab.md](../vibes/05-the-lab.md)
+
+### 06 — Tooth friction
+What the teeth of either design cost the motor, by load, from their geometry, an assumed stiffness and an assumed friction coefficient.
+**Done when** a tool prints the loss of both configurations from 0 to 10 N·m, `friction.md` holds that table, and the contact depth agrees with the
+overlap measured for `baseline.md` within 0.005 mm.
+
+- [ ] Done → [06-tooth-friction.md](../vibes/06-tooth-friction.md)
+
+### 07 — Simulated trials
+A simulated actuator behind `ControlDriver`, a tool that runs a procedure into a trial, and a tool that compares trials.
+**Done when** `lab/` holds a trial of each simulated reducer and the conclusion that compares them, both can be regenerated exactly, and the study finds
+the friction that the simulation was given within 0.005 N·m.
+
+- [ ] Done → [07-simulated-trials.md](../vibes/07-simulated-trials.md)
+
+### Read the first conclusion
+- [!] Read `lab/conclusions/tooth-friction-simulated.md`, then `friction.md` § Teeth. The order of the two teeth depends on a guessed stiffness. Is the
+  model still worth taking to the shop?
+
+### 08 — Drive the prototype
+The same runner on the real actuator, through a Python bridge to the ODrive that enforces its own limits. Tested against a stand-in drive only.
+**Done when** all of these hold:
+- the runner and the study work through the bridge without changes, on the stand-in;
+- the motor is switched off after any error, limit, lost connection or hang, and the drive's settings are put back when the bridge stops it;
+- it refuses to start unless the weight hangs;
+- `shop-day.md` says how to measure, set up, run and compare.
+
+- [ ] Done → [08-drive-the-prototype.md](../vibes/08-drive-the-prototype.md)
+
+### Shop day
+- [!] Follow `docs/shop-day.md`. Does the measured weight agree with the simulation, and how far off is the friction?
+
 ## Make it
 
 ### 09 — DXF export

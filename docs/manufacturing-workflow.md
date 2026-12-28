@@ -19,9 +19,11 @@ specific to one reducer for now, and composed later.
 | **Part** | A piece of a design that can be made, with an undeformed profile | flexspline, ring, wave generator |
 | **Prototype** | A physical instance of a configuration that can be driven, with what it's made of and what it measures | the printed reducer |
 | **Simulation** | A digital instance of a configuration that can be driven the same way | to be built |
-| **Experiment** | An abstract test method: the steps, the parameters it leaves open, what it needs from a machine, and what it records | eccentric weight torque ramp |
-| **Procedure** | An experiment with every parameter filled in, including which prototype or simulation it is for | ramp at 0.15 N·m/s, this weight, the involute prototype |
+| **Experiment** | An abstract test method: the steps, the parameters it leaves open, what it needs from a machine, and what it records | slow raise and lower |
+| **Procedure** | An experiment with every parameter filled in, including which prototype or simulation it is for | 10°/s, clamped at 10 inches, the simulated involute reducer |
 | **Trial** | One execution of a procedure, and the data it recorded | `runs/20260318-155025` |
+| **Fixture** | What a machine is tested with | the tube and slug of [test-stand.md](test-stand.md) |
+| **Assumptions** | What a simulation has to guess. Simulations that are compared share them | greased ABS |
 | **Study** | A question with declared inputs, and the views or numbers that answer it | friction loss; is A better than B; does it overlap |
 | **Conclusion** | What a study found, and exactly which inputs it used | |
 
@@ -111,7 +113,8 @@ The first two currents answer different questions, and the drive reports both, s
 | Experiment | Phases | Parameters |
 |---|---|---|
 | Motor alone | steady speeds, both ways | speeds |
-| Eccentric weight torque ramp | raising, lowering | weight, ramp rate, range of angles |
+| **Slow raise and lower** | raising, lowering | weight, speed, range of angles, passes |
+| Torque ramp | raising | weight, ramp rate. Measures breaking loose, not friction while moving |
 | Step response | holding, moving | weight, step size, gains |
 
 | Study | Needs |
@@ -123,15 +126,12 @@ The first two currents answer different questions, and the drive reports both, s
 
 The first questions are then:
 
-- **Is the half path better than the involute?** Is A better than B, by friction loss and by smoothness, on ramps with each tooth.
+- **Is the half path better than the involute?** Is A better than B, by friction loss and by smoothness, on the same procedure with each tooth.
 - **Does the simulation match?** The same comparison, with trials of the prototype and of the simulation.
 
-**Friction from the weight:** at the same angle, friction adds to the motor's torque while raising and subtracts while lowering. Half the sum is
-the weight, which checks the calibration, and half the difference is friction.
-
-**Comparing teeth uses torque ramps, not position moves,** so the result doesn't depend on the drive's gains or on recreating closed-source
-code. Tuning does depend on them. The drive's documented structure is enough to simulate: position error sets a speed, and speed error sets a
-torque, with limits.
+**Slow raise and lower comes first.** Lowering gives back the energy that raising took, so what the motor put in over the round trip was lost. That
+holds even if the motion sticks and slips, and whatever the drive's gains. The maths, and what the simulation can and can't tell us, is in
+[friction.md](friction.md).
 
 ### The tooth swap
 
@@ -151,6 +151,9 @@ inside matches the involute one within 0.001 mm, undeformed and flexed.
 - The proposed tooth, with less displacement, needs a new wave generator. That makes it a later experiment.
 - The ring comes out at 78.6 mm across instead of 80. Its rim has to become a parameter.
 
+Milestones 05 to 08 in [milestones.md](milestones.md) build the parts of domains 1, 2 and 5 that compare friction: the lab's files, the simulation, the
+studies, and the driver for the prototype. The shop day comes after them.
+
 ## 1. Semantics
 
 Give the code and files the words above.
@@ -169,10 +172,10 @@ The motor alone and the weight ramp on the involute prototype, before it is take
 its spread.
 
 - Record every channel above, and stop when the current limit is reached instead of commanding past it.
-- The rig's code stays in `strain-wave-odrive`, and reads procedures from `lab/`. An experiment describes inputs, limits and stop conditions,
-  and no drive commands.
-- [ ] What are the weight's mass, its distance from the axis, and the encoder reading when it is horizontal?
-- [ ] What are the cup, ring and wave generator printed in, and with which settings and lubricant?
+- One runner drives simulations and prototypes through the same `ControlDriver`. For the prototype that is a small Python bridge in `tools/`.
+  `strain-wave-odrive` stays as it is.
+- [shop-day.md](shop-day.md) is the plan for the day.
+- Weight, angles, plastic and print settings are guesses in `lab/` until then.
 
 ## 3. Configurations
 
