@@ -44,3 +44,15 @@ Next: Verify command running in bgrun `verify3`; tick line 56 if it exits 0.
 Result: done; log: .ralph/logs/vibes-05-the-lab-md--3-read-the-files--worker-1798492774933.log
 
 ### Done: 3. Read the files
+
+## Task: 4-run-a-procedure-and-find-the-friction
+
+### Attempt 1: 4. Run a procedure, and find the friction (2026-12-28T21:21)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- Facts: took `src/lab/trial.ts`, `src/lab/friction-loss.ts`, `src/lab/trial.test.ts` verbatim from `prototype/friction` (no changes needed); imports resolve against existing `channels.ts`/`driver.ts`/`procedure.ts`.
+- Facts: Verify ran clean (bgrun `verify4`): tsc ok, 4/4 tests in `src/lab/trial.test.ts` pass. Line 68 ticked.
+- Next: nothing; task done.
+
+Result: done; log: .ralph/logs/vibes-05-the-lab-md--4-run-a-procedure-and-find-the-friction--worker-1798492868137.log
+
+### Done: 4. Run a procedure, and find the friction

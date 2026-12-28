@@ -65,7 +65,7 @@ grep -q '"yaml": "2.9.1"' package.json && nix develop -c npx --no-install tsc -p
 nix develop -c npx --no-install tsc -p . && nix develop -c npx vitest run src/lab/trial.test.ts
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 5. Compare two groups
 
