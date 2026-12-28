@@ -205,3 +205,14 @@ Result: done; ticked line 381 in vibes/02-see-the-baseline-gears.md.
 Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--11-record-the-result-and-accept--worker-1798417110254.log
 
 ### Done: 11. Record the result, and accept
+
+## Task: make-tools-extract-outlines-py-reproduce-the-committed-outli
+
+### Attempt 1: Make tools/extract-outlines.py reproduce the committed outline points (2026-12-28T00:25)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- Facts: `Attempt.FCStd` exists at `/mnt/f/Dropbox/StrainWave/Printums/Attempt.FCStd`. Edit made in `tools/extract-outlines.py` `outline()`: after the plane/band keep-check, skip any edge whose 9 samples all have `abs(hypot(p.x,p.y)-outer) < 1e-4` (seam arcs), with a one-line comment; plane choice and edge order unchanged. Verify runs via `build/verify-outline.sh` under bgrun name `outline-verify` (log `.ralph/logs/outline-verify.log`).
+- Next: DONE. Verify command exited 0: `build/outlines.json` JSON-equals `designs/attempt.outlines.json`; flat array lengths 2592 (flexspline) / 2664 (circularSpline) as expected (1296/1332 points each). Line 385 ticked. No LESSONS.md addition needed (task-specific).
+
+Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--make-tools-extract-outlines-py-reproduce-the-committed-outli--worker-1798417529197.log
+
+### Done: Make tools/extract-outlines.py reproduce the committed outline points

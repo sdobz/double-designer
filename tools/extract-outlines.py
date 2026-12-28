@@ -55,8 +55,11 @@ def outline(fcstd, member, inner, outer):
         for pts in samples:
             # Keep only edges lying in the z0 plane at the tooth radii;
             # this drops the top face, vertical edges, axle hole and rim.
-            if planar(z0, pts) and all(in_band(p) for p in pts):
-                points.extend([round(p.x, 6), round(p.y, 6)] for p in pts)
+            if not planar(z0, pts) or not all(in_band(p) for p in pts):
+                continue
+            if all(abs(hypot(p.x, p.y) - outer) < 1e-4 for p in pts):
+                continue  # seam arc: a full circle at r=outer is not a tooth edge
+            points.extend([round(p.x, 6), round(p.y, 6)] for p in pts)
         return points
     finally:
         os.unlink(path)
