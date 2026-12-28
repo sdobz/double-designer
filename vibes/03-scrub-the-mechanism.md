@@ -382,7 +382,7 @@ nix develop -c bash -c 'npm run typecheck && npx vitest run accept/03 -t "overla
 nix develop -c bash -c 'npm run typecheck && npm test && npm run deps && npx vitest run accept/01 accept/02 && npx vitest run accept/03 -t "full turn"'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 12. Scrubber and tooth view, and accept
 

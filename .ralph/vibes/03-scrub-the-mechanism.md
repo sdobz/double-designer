@@ -175,3 +175,24 @@ Next:
 Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--10-the-overlap-table--worker-1798435333324.log
 
 ### Done: 10. The overlap table
+
+## Task: 11-the-strain-wave-demo
+
+### Attempt 1: 11. The strain wave demo (2026-12-28T05:25)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+Facts:
+- `src/demos/strain-wave.ts` created per docs/interfaces.md § Demos: compiles `flexedFlexspline` and `waveGenerator` once, binds `circularSpline` once with `gearParams`; `angleRad = signal(0)`; `params` computed merges `{...gearParams(design), ...flexParams(design)}` with `angleParams(design, angleRad.value)`; `fields` computed rebinds only `a` and `backdrop`; `tooth = computed(() => toothPose(params.value, 0))`; `grab` returns null.
+- `Point` (src/render/view.ts) is `{xMm, yMm}`, so `tooth` is a `computed(() => toothPose(params.value, 0))` object. The "full turn" test in accept/03 array-destructured `motion.tooth.value` (`const [x0, y0] = ...`) — a real test bug; fixed it to `{ xMm: x0, yMm: y0 }` destructuring, checks unchanged.
+- Registry entry `{ name: "Strain wave", createShape: createStrainWave }` added after Gears.
+- @preact/signals is 2.12.0 with @preact/signals-core 1.15.0: `Signal` has NO `set()`/`update()` methods (grep'd the dist); writes are `sig.value = x`. The "full turn" test's `motion.angleRad.set(...)` was a second real test bug; changed to `motion.angleRad.value = ...`. All numeric checks unchanged.
+- Debug script for vite.ssrLoadModule: must live in the repo dir (relative resolution), e.g. `.ralph/dbg.mjs`, run `nix develop -c node .ralph/dbg.mjs`.
+- Third real bug in the "full turn" test: it called `fields.a(x, y)` on the signal instead of `fields.value.a(x, y)`; fixed the local type and call. All numeric checks unchanged.
+- Verify passes rc=0 (typecheck, 13 unit tests, depcruise, accept/01+02 = 13 tests, accept/03 "full turn" 1 passed / 5 skipped). Log: .ralph/logs/verify11c.log. The 5 skipped accept/03 tests are UI tests needing the task-12 scrubber.
+- Debug script for vite.ssrLoadModule: must live in the repo dir (relative resolution), e.g. `.ralph/dbg.mjs`, run `nix develop -c node .ralph/dbg.mjs`.
+Next:
+- Task 12 (scrubber/tooth panels in src/app/) is what makes the remaining 5 accept/03 tests pass.
+Result: done.
+
+Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--11-the-strain-wave-demo--worker-1798435522942.log
+
+### Done: 11. The strain wave demo

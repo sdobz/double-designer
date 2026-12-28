@@ -109,20 +109,20 @@ function redPixels(label: string): Promise<number> {
 }
 
 type Motion = {
-  readonly angleRad: { readonly value: number; set(rad: number): void };
-  readonly tooth: { readonly value: readonly [number, number] }; // (xMm, yMm)
+  readonly angleRad: { value: number }; // this signals version has no set(); write value
+  readonly tooth: { readonly value: { readonly xMm: number; readonly yMm: number } };
 };
 
 // A static import would break the type check until the file exists, so load the
 // app's own shape through Vite.
 async function strainWave(): Promise<{
   readonly motion: Motion;
-  readonly fields: { readonly a: Field };
+  readonly fields: { readonly value: { readonly a: Field } };
 }> {
   const mod = (await vite.ssrLoadModule("/src/demos/strain-wave.ts")) as unknown as {
     createStrainWave(): {
       readonly motion: Motion;
-      readonly fields: { readonly a: Field };
+      readonly fields: { readonly value: { readonly a: Field } };
     };
   };
   return mod.createStrainWave();
@@ -143,18 +143,18 @@ test("the overlap table in baseline.md is what the tool measures", { timeout: 30
 test("a full turn moves a tooth back by two teeth", { timeout: 30_000 }, async () => {
   const { motion, fields } = await strainWave();
 
-  motion.angleRad.set(0);
-  const [x0, y0] = motion.tooth.value;
+  motion.angleRad.value = 0;
+  const { xMm: x0, yMm: y0 } = motion.tooth.value;
   expect(Math.abs(x0 - 37)).toBeLessThan(0.001);
   expect(Math.abs(y0 - 0)).toBeLessThan(0.001);
 
-  motion.angleRad.set(1.0019);
-  const [x1, y1] = motion.tooth.value;
+  motion.angleRad.value = 1.0019;
+  const { xMm: x1, yMm: y1 } = motion.tooth.value;
   expect(Math.abs(x1 - 35.5055)).toBeLessThan(0.001);
   expect(Math.abs(y1 + 0.5419)).toBeLessThan(0.001);
 
-  motion.angleRad.set(2 * Math.PI);
-  const [x2, y2] = motion.tooth.value;
+  motion.angleRad.value = 2 * Math.PI;
+  const { xMm: x2, yMm: y2 } = motion.tooth.value;
   const deg = (Math.atan2(y2, x2) * 180) / Math.PI;
   expect(Math.abs(deg + 9.74)).toBeLessThan(0.05);
 
@@ -163,13 +163,13 @@ test("a full turn moves a tooth back by two teeth", { timeout: 30_000 }, async (
     const values: number[] = [];
     for (let i = 0; i < 100; i++) {
       const t = (i / 100) * 2 * Math.PI;
-      values.push(fields.a(36 * Math.cos(t), 36 * Math.sin(t)));
+      values.push(fields.value.a(36 * Math.cos(t), 36 * Math.sin(t)));
     }
     return values;
   };
-  motion.angleRad.set(0);
+  motion.angleRad.value = 0;
   const before = sample();
-  motion.angleRad.set(2 * Math.PI);
+  motion.angleRad.value = 2 * Math.PI;
   const after = sample();
   for (let i = 0; i < 100; i++) {
     expect(Math.abs(before[i] - after[i])).toBeLessThanOrEqual(1e-6);
