@@ -93,7 +93,7 @@ Makes room for the tooth view. What the app shows doesn't change.
 nix develop -c bash -c 'npm run typecheck && npm test && npm run deps && npx vitest run accept/01 accept/02 && grep -q "anchor: ReadonlySignal<Point>" src/app/viewport.ts && grep -q "aria-label=\"Viewport\"" src/app/viewport-panel.tsx'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 4. The inner wall in the design file
 

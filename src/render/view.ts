@@ -9,12 +9,12 @@ export interface Size {
   readonly heightPx: number;
 }
 
-export function toWorld(
-  view: View,
-  size: Size,
-  xPx: number,
-  yPx: number,
-): { xMm: number; yMm: number } {
+export interface Point {
+  readonly xMm: number;
+  readonly yMm: number;
+}
+
+export function toWorld(view: View, size: Size, xPx: number, yPx: number): Point {
   return {
     xMm: view.centerXMm + (xPx - size.widthPx / 2) / view.pxPerMm,
     yMm: view.centerYMm - (yPx - size.heightPx / 2) / view.pxPerMm,

@@ -1,11 +1,12 @@
 import type { ComponentChildren } from "preact";
-import type { Demo, Shape } from "./demo.ts";
+import type { Demo, Motion, Shape } from "./demo.ts";
 
 interface Values { // every context key, and the type of its value
   readonly demos: readonly Demo[];
   readonly openDemo: (demo: Demo) => void;
   readonly demo: Demo;
   readonly shape: Shape;
+  readonly motion: Motion;
 }
 export type Key = keyof Values;
 export type Available = Partial<Values>;

@@ -32,3 +32,17 @@ Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--1-acceptance-tes
 Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--2-paint-a-backdrop--worker-1798432513066.log
 
 ### Done: 2. Paint a backdrop
+
+## Task: 3-a-viewport-that-can-follow-a-point
+
+### Attempt 1: 3. A viewport that can follow a point (2026-12-28T04:37)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+- Facts: verify passes clean — typecheck, 71 unit tests, depcruise (35 modules), accept/01 + accept/02 (13 tests), both greps. `docs/interfaces.md` § App line 403 is the authoritative `mountViewport` signature; § Demos lines 304-312 for `Motion` (`angleRad: Signal<number>`, `tooth: ReadonlySignal<Point>`).
+- Facts: implementation — `Point` exported from `src/render/view.ts` and is `toWorld`'s return type; `shown = computed` spreads `view.value` and adds `anchor.value.xMm/.yMm` to the centre; paint effect tracks `shown.value`, frame and `onPointerDown` use `shown.value`; `reduceView` still works on the relative `view`. `viewportPanel` passes `initialView` (state.ts) and module constant `noAnchor = signal<Point>({xMm:0,yMm:0})`, canvas has `aria-label="Viewport"`.
+- Dead ends: none; no leftover partial work (only the record file was modified before).
+- Next: task 4 (inner wall in `designs/baseline.json`).
+
+Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--3-a-viewport-that-can-follow-a-point--worker-1798432674785.log
+
+### Done: 3. A viewport that can follow a point

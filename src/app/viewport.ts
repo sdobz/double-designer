@@ -1,7 +1,7 @@
-import { effect, signal } from "@preact/signals";
+import { computed, effect, signal, type ReadonlySignal } from "@preact/signals";
 import { paint } from "../render/paint.ts";
-import { toWorld, type Size, type View } from "../render/view.ts";
-import { initialView, reduceView } from "./state.ts";
+import { toWorld, type Point, type Size, type View } from "../render/view.ts";
+import { reduceView } from "./state.ts";
 import type { Move, Shape } from "./demo.ts";
 
 // A drag: what `shape.grab` picked under the pointer (null pans),
@@ -12,11 +12,21 @@ type Drag = {
   readonly yPx: number;
 };
 
-export function mountViewport(canvas: HTMLCanvasElement, shape: Shape): () => void {
+export function mountViewport(
+  canvas: HTMLCanvasElement,
+  shape: Shape,
+  start: View,
+  anchor: ReadonlySignal<Point>,
+): () => void {
   const ctx = canvas.getContext("2d")!;
 
-  // Three separate signals.
-  const view = signal<View>(initialView);
+  // Three separate signals; view's centre is relative to the anchor, and shown adds it.
+  const view = signal<View>(start);
+  const shown = computed<View>(() => ({
+    ...view.value,
+    centerXMm: view.value.centerXMm + anchor.value.xMm,
+    centerYMm: view.value.centerYMm + anchor.value.yMm,
+  }));
   const size = signal<Size>({ widthPx: 0, heightPx: 0 });
   const drag = signal<Drag | null>(null);
 
@@ -27,7 +37,7 @@ export function mountViewport(canvas: HTMLCanvasElement, shape: Shape): () => vo
   let frame = 0;
   const paintEffect = effect(() => {
     void shape.fields.value; // tracked, so a design change repaints
-    void view.value; // tracked, so a pan or zoom repaints
+    void shown.value; // tracked, so a pan, zoom or anchor move repaints
     void size.value; // tracked, so a resize repaints
     if (frame !== 0) return;
     frame = requestAnimationFrame(() => {
@@ -37,14 +47,14 @@ export function mountViewport(canvas: HTMLCanvasElement, shape: Shape): () => vo
       if (image === null || image.width !== s.widthPx || image.height !== s.heightPx) {
         image = new ImageData(s.widthPx, s.heightPx);
       }
-      paint(image, view.value, shape.fields.value); // fresh: it may have changed since the effect ran
+      paint(image, shown.value, shape.fields.value); // fresh: it may have changed since the effect ran
       ctx.putImageData(image, 0, 0);
     });
   });
 
   function onPointerDown(event: PointerEvent): void {
     if (event.button !== 0) return;
-    const { xMm, yMm } = toWorld(view.value, size.value, event.offsetX, event.offsetY);
+    const { xMm, yMm } = toWorld(shown.value, size.value, event.offsetX, event.offsetY);
     drag.value = {
       target: shape.grab(xMm, yMm),
       xPx: event.offsetX,
