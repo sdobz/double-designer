@@ -50,7 +50,7 @@ Written before the mechanism exists, so all of it must fail now, and only becaus
 nix develop -c bash -c 'npm run typecheck || exit 1; mkdir -p build; if npx vitest run accept/03 > build/accept-03.log 2>&1; then echo "passed too early"; exit 1; fi; for s in "no Strain wave demo" "src/demos/strain-wave.ts" "tools/overlap.ts" "6 failed"; do grep -q "$s" build/accept-03.log || { echo "log lacks: $s"; exit 1; }; done'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 2. Paint a backdrop
 
