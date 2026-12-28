@@ -91,6 +91,13 @@
       "model": "anthropic/claude-opus-5-6",
       "for": "docs/milestones.md: 03 — Scrub the mechanism",
       "usd": 1.15985
+    },
+    {
+      "date": "2026-12-28T05:41",
+      "role": "review",
+      "model": "anthropic/claude-sonnet-5-6",
+      "for": "docs/milestones.md: 03 — Scrub the mechanism",
+      "usd": 0.204992
     }
   ]
 }

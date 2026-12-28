@@ -56,7 +56,7 @@ Elliptical wave generator, flexed tooth placement, angle scrubber, and a zoomed 
 **Done when** you can scrub a full revolution and find the overlap, and the estimate in `baseline.md` is confirmed or corrected.
 **Unknown:** how to express arc-length placement in scalar operations. A short sine series is the likely answer.
 
-- [ ] Done → [03-scrub-the-mechanism.md](../vibes/03-scrub-the-mechanism.md)
+- [x] Done → [03-scrub-the-mechanism.md](../vibes/03-scrub-the-mechanism.md)
   <!-- ralph: base=8e3892e1892bbb502db464ba44a11e5742146020 -->
 
 ### Look at the mechanism

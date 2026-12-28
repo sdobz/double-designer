@@ -30,3 +30,6 @@ Every 'Done when' condition is covered by a real browser, unit or type test that
 
 ### Planned: vibes/03-scrub-the-mechanism.md
 The docs already settle the maths (a three-term sine series for arc-length placement), so the plan writes a failing browser acceptance test, makes room in the painter and viewport, then builds the flexed shapes, overlap tool, demo and scrubber. The measured overlap table replaces the unverified estimate in baseline.md, and the acceptance test checks that table against the tool's output.
+
+### Review: accept
+A full revolution can be scrubbed in the real app with the overlap visible in the Tooth view, and baseline.md's estimate is replaced by a measured, test-compared table that confirms or corrects each row. The visual judgement is already left to the human item that follows.
