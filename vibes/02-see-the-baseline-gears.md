@@ -242,7 +242,7 @@ for (const [key, node] of [["flexspline", flexspline()], ["circularSpline", circ
 '
 ```
 
-- [ ] Drop the r=37 seam circle from the flexspline outline data
+- [x] Drop the r=37 seam circle from the flexspline outline data
   <!-- ralph: family=8-the-two-gears free=1 paid=1 -->
   Your FIRST action: run the command below exactly as written with your shell tool. Do not analyse the data or design your own filter first. It rewrites only designs/attempt.outlines.json (9 points per edge; drops gap arcs of the seam circle, keeps one tip arc per tooth). Then run Verify. Do not edit src/, tools/ or any tolerance.
   ```bash

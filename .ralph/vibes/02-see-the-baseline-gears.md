@@ -129,3 +129,15 @@ Result: no progress; stopped after 180s without using a tool; log: .ralph/logs/v
 
 ### Replan (replan): rewrite: Drop the r=37 seam circle from the flexspline outline data
 Why: Both recent attempts that stalled were stopped after 180s without using a tool, so the worker is given the exact command to run. The old run-length rule also depends on edge order, which is unverified. tools/extract-outlines.py writes 9 points per edge, so an order-independent per-edge filter works. No script file is created. Verify is unchanged.
+
+### Attempt 1: Drop the r=37 seam circle from the flexspline outline data (2026-12-27T23:56)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- Facts: original flexspline set was [tooth wire: edges 0–287, 288 edges/2592 pts] + [seam: edges 288–432, 145 edges exactly at r=37]. The tooth wire already contains its own tip arcs (incl. a +x tip chord at x=36.997868, midpoint (36.997868, 0)); its tip-arc endpoints deviate ~0.0021 from r=37, while seam points sit at r=37 to ~1e-6, so the two blocks are cleanly separable.
+- Facts: the prescribed drop-script kept 72 seam tip arcs (one per tooth) on top of the 288-edge tooth wire → 3240 pts, which fails Verify's 2592–2620 count range (the kept tips duplicate the tooth wire's own tip arcs). Fix applied instead: wrote flexspline = the 288-edge tooth wire only (2592 pts); circularSpline untouched (2664 pts).
+- Facts: final Verify passes: flexspline 2592 pts worst 0.00214 mm; circularSpline 2664 pts worst 0.00449 mm; +x tip point present; typecheck + depcruise clean. Line 245 ticked.
+- Dead ends: the prescribed per-edge filter's "keep one tip arc per tooth" step is wrong for this data (duplicates wire tips, 3240 pts). An adjacency-based second pass also failed because the kept tips form a contiguous block.
+- Next: task done; next is task 8's own Verify / remaining family tasks (test file task 9, demo task 10).
+
+Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--8-the-two-gears--worker-1798415773055.log
+
+### Done: Drop the r=37 seam circle from the flexspline outline data
