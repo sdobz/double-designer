@@ -128,7 +128,7 @@ flanks run along the velocity, so their tangents always agree.
    doesn't fit between two teeth, the largest that does is used.
 7. **Clearance:** each gear's flanks and tips are set back by half of it.
 
-A prototype on the branch `prototype/half-path` measured, every half degree from 0 to 90°:
+`tools/half-path.ts` measures the largest overlap, every half degree from 0 to 90°:
 
 | Change from the proposed tooth | Result |
 |---|---|

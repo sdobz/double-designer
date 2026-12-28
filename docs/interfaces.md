@@ -324,7 +324,8 @@ or draws anything itself.
   the reference that is checked against FreeCAD.
 - `strainWave` (same file): the flexed flexspline, the circular spline, and the wave generator as backdrop. The slider holds the angle in
   degrees, and a second view named "Tooth" follows tooth 0.
-- `halfPath` (same file): the tooth of [flex-spline-geometry.md](flex-spline-geometry.md) § Construction, with a slider per parameter.
+- `halfPath` (same file): the tooth of [flex-spline-geometry.md](flex-spline-geometry.md) § Construction, with a slider per parameter. A second
+  view named "Tooth" follows the middle of tooth 0, and readouts show its numbers.
 
 ## Workspace: `src/workspace/`
 

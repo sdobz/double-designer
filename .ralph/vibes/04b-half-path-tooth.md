@@ -89,3 +89,15 @@ Result: done; log: .ralph/logs/vibes-04b-half-path-tooth-md--6-test-the-tooth--w
 Result: done; log: .ralph/logs/vibes-04b-half-path-tooth-md--7-the-study--worker-1798444520181.log
 
 ### Done: 7. The study
+
+## Task: 8-consolidate-and-accept
+
+### Attempt 1: 8. Consolidate and accept (2026-12-28T07:57)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+- `Facts:` working tree was clean except the record file. `git diff prototype/half-path -- src accept/04b-half-path.test.ts tools index.html` shows only one intended change: a comment rewording in `src/strain-wave/half-path.ts` (velocity definition). Docs checked against code: § Construction steps match (60 midpoint steps, degree-4 polynomial, clearance/2 per side, largest fillet that fits); interfaces.md and ui.md already describe the `halfPath` study correctly; `accept/04b-half-path.test.ts` uses port 4185.
+- `Changed:` flex-spline-geometry.md § Construction now says `tools/half-path.ts` measures (was "A prototype on the branch"); interfaces.md halfPath bullet mentions the second "Tooth" view and readouts; LESSONS.md ports now 4180-4185.
+- `Next:` done — `tools/check` passed (typecheck, test, deps, unused, accept), Verify command exits 0, box ticked. Branch `prototype/half-path` kept.
+
+Result: done; log: .ralph/logs/vibes-04b-half-path-tooth-md--8-consolidate-and-accept--worker-1798444630616.log
+
+### Done: 8. Consolidate and accept

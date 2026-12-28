@@ -19,7 +19,7 @@ Facts every task should know. Prefer a check or a doc; keep this under 4 KB.
 ## Acceptance tests
 - `playwright-core` has no `expect`, so no `toBeVisible`/`toBeDisabled`/`toHaveAttribute`. Use `expect(locator.isVisible()).resolves.toBe(...)`, `isDisabled()`, `getAttribute()`. `expect.poll(fn).resolves` THROWS in vitest 5: give poll an `async () =>` callback and use plain `.toBe/.toEqual`.
 - `page.evaluate` callbacks can't see Node-side variables; pass every value as an argument.
-- Each file starts its own vite server on its own port (4180-4184 are taken).
+- Each file starts its own vite server on its own port (4180-4185 are taken).
 - The app opens on Design Selection, so click the study's button first. The collapsed column shifts the canvas right (see `accept/01-see-an-sdf.test.ts`). Pick a canvas by `aria-label` (`Viewport`, `Tooth`). Code inside `page.evaluate` can load app modules, but hide `import()` from vitest with `new Function` (see `accept/04-glsl.test.ts`).
 - An acceptance test written before the app has never run past its first failure, so it may hold bugs (wrong result shapes, missing `.value`). Planners: let the task that first makes it pass fix a real test bug, without weakening any check.
 

@@ -131,4 +131,4 @@ No new features.
 tools/check && ! grep -q "A prototype on the branch" docs/flex-spline-geometry.md && grep -q "4185" .ralph/LESSONS.md
 ```
 
-- [ ] Done
+- [x] Done
