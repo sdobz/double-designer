@@ -204,7 +204,7 @@ EOF
 nix develop -c node build/verify-03-6.mjs && nix develop -c bash -c 'npm run typecheck && npm test && npm run deps'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 7. The flexed shapes
 

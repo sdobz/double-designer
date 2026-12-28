@@ -69,3 +69,21 @@ Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--4-the-inner-wall
 Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--5-ellipse-helpers--worker-1798432956266.log
 
 ### Done: 5. Ellipse helpers
+
+## Task: 6-geometry-nodes-rotate-ellipse-along-an-ellipse
+
+### Attempt 1: 6. Geometry nodes: rotate, ellipse, along an ellipse (2026-12-28T04:43)
+
+- Facts:
+  - Added `rotate`, `ellipse`, `alongEllipse` to `NodeFields`, exported constructors, and the `nodes` table in `src/sdf/geometry.ts`; formulas copied term by term from `docs/interfaces.md` § Geometry AST. `EllipsePath` added as a non-exported interface (no other file imports it yet).
+  - Only existing scalar ops were needed (add/sub/mul/div/min/max/atan2/sqrt/floor/sin/cos) — no changes to `scalar.ts`.
+  - `tsc` does not complain about a non-exported interface in an exported function signature because tsconfig has `noEmit` and no `declaration`.
+  - The `nodes` table stays exhaustively per-kind; `lowerNode`'s one allowed cast still compiles.
+- Dead ends:
+  - First `alongEllipse` attempt failed the flat-ellipse checks (`onFlat(7,0)` gave 1, not -1): I set `dx, dy = x − b·cos(t), y − a·sin(t)` (the normal's components) instead of `x − a·cos(t), y − b·sin(t)` (the curve point). Round paths (a == b) hide the difference; only a ≠ b exposes it.
+- Next:
+  - Done: verify passed (node script, typecheck, 73 tests, deps all rc 0) and line 207 is ticked.
+
+Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--6-geometry-nodes-rotate-ellipse-along-an-ellipse--worker-1798433028865.log
+
+### Done: 6. Geometry nodes: rotate, ellipse, along an ellipse
