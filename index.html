@@ -39,6 +39,33 @@
         outline: 2px solid #0000ee;
         outline-offset: -2px;
       }
+      .demo {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      .views {
+        display: flex;
+        flex: 1 1 0;
+        min-height: 0;
+      }
+      .views canvas {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      .scrub {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 8px;
+        padding: 8px;
+      }
+      .scrub input {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      .scrub output {
+        flex: 0 0 4em;
+      }
       canvas {
         display: block;
         width: 100%;

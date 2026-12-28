@@ -196,3 +196,21 @@ Result: done.
 Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--11-the-strain-wave-demo--worker-1798435522942.log
 
 ### Done: 11. The strain wave demo
+
+## Task: 12-scrubber-and-tooth-view-and-accept
+
+### Attempt 1: 12. Scrubber and tooth view, and accept (2026-12-28T05:31)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+- Facts: `src/demos/strain-wave.ts` already exposes `motion: { angleRad, tooth }` (milestone 11); `Motion` type is in `src/app/demo.ts` (`angleRad: Signal<number>`, `tooth: ReadonlySignal<Point>`). `mountViewport(canvas, shape, start, anchor)` in `src/app/viewport.ts` takes a `View` start (`{centerXMm, centerYMm, pxPerMm}`) and the anchor signal.
+- Facts: created `src/app/tooth-panel.tsx` (needs ["shape","motion"], start 100 px/mm, anchor `motion.tooth`) and `src/app/scrub-panel.tsx` (needs ["motion"], range input min 0 max 360 step 0.1, `<output>` with toFixed(1)). Shell `demoWorkspace` now provides `shape` and `motion` and renders `.demo > .views (viewport + tooth?) + scrub?`. Added `.demo/.views/.views canvas/.scrub` styles to `index.html`; `.views canvas { flex: 1 1 0 }` overrides the global `canvas { width: 100% }` for the two-canvas row.
+- Facts: @preact/signals re-renders a preact component when a signal it read in render changes (so scrubPanel re-renders on onInput) — consistent with circles demo relying on it.
+- Facts: acceptance test 03 opens on Design Selection, clicks "Strain wave", expects `canvas[aria-label="Tooth"]`, slider `Wave generator angle`, and that switching to Gears removes slider and leaves 1 canvas (gears has no `motion`).
+- Dead ends: preact exports NO `Event` type from the `"preact"` root (`JSX.Event` / `JSX.InternalInputEvent` don't exist either). Fix: write the `onInput` handler inline in the JSX so the parameter type is inferred.
+- Facts: global `canvas { width: 100% }` in index.html is overridden by `.views canvas { flex: 1 1 0 }` (flex-basis wins over width for main-axis sizing), so the two canvases share the row equally.
+- Dead ends: first full `tools/check` run since the tool landed failed knip on `toothOverlap` (src/measure/overlap.ts) — it IS used, but only by `tools/overlap.ts`, which was not a knip entry (milestones 9–11 verified with partial checks, never full knip). Fixed by adding `"tools/**/*.ts"` to `knip.json` entries; no code deleted, no check weakened.
+- Facts: docs compare: interfaces.md § Demos/§ App/§ Shell markup all match the final code; mechanism.md has no app-side claims. No doc edits needed. Full verify: CHECK PASS, accept 4 files / 19 tests passed.
+
+Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--12-scrubber-and-tooth-view-and-accept--worker-1798435889452.log
+
+### Done: 12. Scrubber and tooth view, and accept

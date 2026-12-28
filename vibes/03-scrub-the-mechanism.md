@@ -401,4 +401,4 @@ nix develop -c bash -c 'npm run typecheck && npm test && npm run deps && npx vit
 tools/check
 ```
 
-- [ ] Done
+- [x] Done

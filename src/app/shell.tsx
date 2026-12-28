@@ -5,6 +5,8 @@ import type { Demo } from "./demo.ts";
 import { demoListPanel } from "./demo-list.tsx";
 import { canToggle, initialLayout, reduceLayout } from "./layout.ts";
 import { mountable } from "./needs.ts";
+import { scrubPanel } from "./scrub-panel.tsx";
+import { toothPanel } from "./tooth-panel.tsx";
 import { viewportPanel } from "./viewport-panel.tsx";
 
 function Column(props: {
@@ -44,9 +46,16 @@ function Column(props: {
 
 function demoWorkspace(props: { demo: Demo }): JSX.Element {
   const shape = useMemo(() => props.demo.createShape(), [props.demo]);
+  const motion = shape.motion;
   return (
-    <Provide values={{ shape }}>
-      <Mount item={viewportPanel} />
+    <Provide values={{ shape, motion }}>
+      <div class="demo">
+        <div class="views">
+          <Mount item={viewportPanel} />
+          {motion !== undefined && <Mount item={toothPanel} />}
+        </div>
+        {motion !== undefined && <Mount item={scrubPanel} />}
+      </div>
     </Provide>
   );
 }
