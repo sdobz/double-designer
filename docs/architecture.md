@@ -40,7 +40,8 @@ Nodes state whether they are exact, and measurements must not trust a distance f
 ## Mechanism model
 
 First model: teeth are rigid, and sit on an inextensible pitch curve by arc length, normal to the curve. 2D only.
-It ignores tooth bending, cup coning and load. The model is a function from (design, angle) to AST, so it can be replaced.
+It ignores tooth bending, cup coning and load. The model is an AST plus a function from (design, angle) to its parameters, so it can be
+replaced. The maths is in [mechanism.md](mechanism.md).
 
 ## App
 

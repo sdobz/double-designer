@@ -71,6 +71,15 @@ interface NodeFields {
   subtract: { readonly a: Node; readonly b: Node };                         // a without b
   polarRepeat: { readonly child: Node; readonly count: Value };             // copies about the origin; the child sits on +x
   involuteTooth: { readonly baseRadiusMm: Value; readonly baseHalfAngleRad: Value }; // centred on +x, no tip or root
+  rotate: { readonly child: Node; readonly angleRad: Value };               // counterclockwise about the origin
+  ellipse: { readonly semiMajorMm: Value; readonly semiMinorMm: Value };    // centred on the origin, major axis on x
+  alongEllipse: { readonly child: Node; readonly path: EllipsePath; readonly count: Value; readonly phase: Value };
+}
+export interface EllipsePath { // an ellipse, with the series that turn arc length into angle: see mechanism.md
+  readonly semiMajorMm: Value;
+  readonly semiMinorMm: Value;
+  readonly toArc: Value;
+  readonly toAngle: readonly [Value, Value, Value];
 }
 type NodeKind = keyof NodeFields;
 type NodeOf<K extends NodeKind> = { [P in K]: { readonly kind: P } & NodeFields[P] }[K];
@@ -84,6 +93,9 @@ export function intersection(a: Node, b: Node): Node;
 export function subtract(a: Node, b: Node): Node;
 export function polarRepeat(child: Node, count: Value): Node;
 export function involuteTooth(baseRadiusMm: Value, baseHalfAngleRad: Value): Node;
+export function rotate(child: Node, angleRad: Value): Node;
+export function ellipse(semiMajorMm: Value, semiMinorMm: Value): Node;
+export function alongEllipse(child: Node, path: EllipsePath, count: Value, phase: Value): Node;
 export function lower(node: Node): ScalarGraph;
 ```
 
@@ -114,9 +126,25 @@ If the compiler rejects that call, one commented cast inside `lowerNode` is allo
   distance `= rb * (absAngle - baseHalfAngleRad) + t - rb * atan2(t, rb)`.
   Involutes of one circle are parallel curves, so outside the base circle this is the true distance to the nearer flank's curve.
   Inside the base circle the sides are radial lines.
+- `rotate` lowers its child at `(x * cos(angle) + y * sin(angle), y * cos(angle) - x * sin(angle))`.
+- `ellipse` is `(sqrt((x / a) * (x / a) + (y / b) * (y / b)) - 1) * b`, with `a` and `b` the semi-axes.
+- `alongEllipse` puts `count` copies of a child at equal arc lengths along the ellipse. The child's origin sits on the curve and its +x
+  points outward along the normal. Copy `k` is `k - phase` pitches of arc from the major axis on +x, counterclockwise. With `a` and `b` the semi-axes:
+
+      guess = atan2(y * a, x * b)
+      pitch = 2π / count
+      index = floor((guess + toArc * sin(2 * guess)) / pitch + phase + 0.5)
+      arc   = (index - phase) * pitch
+      t     = arc + toAngle[0] * sin(2 * arc) + toAngle[1] * sin(4 * arc) + toAngle[2] * sin(6 * arc)
+      len   = sqrt((b * cos(t)) * (b * cos(t)) + (a * sin(t)) * (a * sin(t)))
+      nx, ny = b * cos(t) / len, a * sin(t) / len
+      dx, dy = x - a * cos(t), y - b * sin(t)
+      child at (dx * nx + dy * ny, dy * nx - dx * ny)
+
+  `guess` is only exact on the curve. Each copy must stay clear of the middle between two copies by about 0.1 mm.
 
 Whether a node's distance is exact is not recorded yet, because nothing reads it before measurement exists. `union`, `intersection`,
-`subtract` and `polarRepeat` keep the boundary right but not always the distance.
+`subtract`, `polarRepeat`, `ellipse` and `alongEllipse` keep the boundary right but not always the distance.
 
 ## Design files: `designs/` and `src/mechanism/design.ts`
 
@@ -126,7 +154,8 @@ Whether a node's distance is exact is not recorded yet, because nothing reads it
 {
   "version": 1,
   "flexspline": {
-    "teeth": 72, "moduleMm": 1, "pressureAngleDeg": 20, "tipDiameterMm": 74, "rootDiameterMm": 69.5
+    "teeth": 72, "moduleMm": 1, "pressureAngleDeg": 20, "tipDiameterMm": 74, "rootDiameterMm": 69.5,
+    "pitchToInnerWallMm": 2.675
   },
   "circularSpline": {
     "teeth": 74, "moduleMm": 1, "pressureAngleDeg": 20, "tipDiameterMm": 72.8, "rootDiameterMm": 76.5,
@@ -145,7 +174,7 @@ interface Gear {
   readonly rootDiameterMm: number;
 }
 export interface Design {
-  readonly flexspline: Gear;
+  readonly flexspline: Gear & { readonly pitchToInnerWallMm: number };
   readonly circularSpline: Gear & { readonly outsideDiameterMm: number };
 }
 export function parseDesign(json: unknown): Design; // drops version; throws Error on the first problem
@@ -164,7 +193,11 @@ Checks run in this order, for the file and then for `flexspline` before `circula
 | circular spline root <= tip | `circularSpline.rootDiameterMm must be larger than tipDiameterMm` |
 | circular spline outside <= root | `circularSpline.outsideDiameterMm must be larger than rootDiameterMm` |
 | the smaller of tip and root < `teeth * moduleMm * cos(pressure angle)` | `<gear>: teeth must start outside the base circle` |
+| `pitchToInnerWallMm` <= (flexspline pitch diameter - root) / 2 | `flexspline.pitchToInnerWallMm must be larger than the depth of the teeth` |
+| circular spline pitch diameter <= flexspline's, or >= 1.5 times it | `circularSpline pitch diameter must be between 1 and 1.5 times the flexspline's` |
 
+The last two run once, after both gears' base circle checks. A pitch diameter is `teeth * moduleMm`. The version is still 1, because the
+app has never saved a design.
 Use a type guard `isRecord(value: unknown): value is Record<string, unknown>`, not casts or `any`.
 
 `designs/attempt.outlines.json` holds points on the outlines FreeCAD generated, in mm, for checking only. The app never loads it:
@@ -179,7 +212,7 @@ export function gearParams(design: Design): Params; // for both gears
 ```
 
 Both are undeformed and centred on the origin. A flexspline tooth is centred on +x, and so is a gap of the circular spline.
-The flexspline is solid for now: its inner wall comes with the wave generator.
+The flexspline is solid here. The flexed one, its inner wall and the wave generator are in [mechanism.md](mechanism.md).
 
 The circular spline is a disc with a gear-shaped hole, so both gears use one private function `toothedDisc(gear)`, where `gear` is
 `"flexspline"` or `"circularSpline"` and prefixes the parameter names:
@@ -236,14 +269,16 @@ Pure: writes to a buffer, never touches a canvas. World y points up; pixel y poi
 // view.ts
 export interface View { readonly centerXMm: number; readonly centerYMm: number; readonly pxPerMm: number }
 export interface Size { readonly widthPx: number; readonly heightPx: number }
-export function toWorld(view: View, size: Size, xPx: number, yPx: number): { xMm: number; yMm: number };
+export interface Point { readonly xMm: number; readonly yMm: number }
+export function toWorld(view: View, size: Size, xPx: number, yPx: number): Point;
 // xMm = centerXMm + (xPx - widthPx / 2) / pxPerMm
 // yMm = centerYMm - (yPx - heightPx / 2) / pxPerMm
 
 // paint.ts
 export interface Pixels { readonly data: Uint8ClampedArray; readonly width: number; readonly height: number } // fits ImageData
-export const colors: { background; a; b; overlap };  // each `readonly [number, number, number]`
-export function paint(target: Pixels, view: View, a: Field, b: Field): void;
+export interface Fields { readonly a: Field; readonly b: Field; readonly backdrop?: Field }
+export const colors: { background; a; b; overlap; backdrop };  // each `readonly [number, number, number]`
+export function paint(target: Pixels, view: View, fields: Fields): void;
 ```
 
 `paint` samples each pixel at its centre, `(column + 0.5, row + 0.5)`, and writes opaque RGBA. A point is inside a shape when its
@@ -251,10 +286,13 @@ field is `< 0`. Don't allocate per pixel: compute `xMm` and `yMm` in the loops i
 
 | Color | RGB | Where |
 |---|---|---|
-| `background` | 255, 255, 255 | inside neither |
+| `background` | 255, 255, 255 | inside nothing |
 | `a` | 158, 202, 225 | inside `a` only |
 | `b` | 199, 233, 192 | inside `b` only |
-| `overlap` | 214, 40, 40 | inside both |
+| `overlap` | 214, 40, 40 | inside both `a` and `b` |
+| `backdrop` | 217, 217, 217 | inside `backdrop`, and neither `a` nor `b` |
+
+A backdrop never counts as overlap. Evaluate it only for pixels inside neither `a` nor `b`.
 
 ## Demos: `src/app/demo.ts` and `src/demos/`
 
@@ -263,14 +301,22 @@ The shell and the viewport know a demo only through these types. Only `main.tsx`
 ```ts
 // src/app/demo.ts: types only
 export type Move = (dxMm: number, dyMm: number) => void;
+export interface Motion {
+  readonly angleRad: Signal<number>;          // the wave generator's angle, 0 ... 2π; the scrubber writes it
+  readonly tooth: ReadonlySignal<Point>;      // where the followed tooth is at that angle
+}
 export interface Shape {
-  readonly fields: ReadonlySignal<{ readonly a: Field; readonly b: Field }>; // a new value whenever the design changes
+  readonly fields: ReadonlySignal<Fields>;    // a new value whenever the design or the angle changes
+  readonly motion?: Motion;                   // only for shapes that move
   grab(xMm: number, yMm: number): Move | null; // what a drag from this point moves; null means the drag pans
 }
 export interface Demo { readonly name: string; createShape(): Shape }
 
 // src/demos/registry.ts
-export const demos: readonly Demo[]; // Circles (createCircles), then Gears (createGears)
+export const demos: readonly Demo[]; // Circles (createCircles), Gears (createGears), Strain wave (createStrainWave)
+
+// src/demos/strain-wave.ts
+export function createStrainWave(): Shape; // a: flexed flexspline, b: circular spline, backdrop: wave generator
 
 // src/demos/gears.ts
 export function createGears(): Shape; // a: flexspline, b: circular spline
@@ -294,6 +340,10 @@ export function createCircles(): Shape;
   `grab` uses `pickDisc`, and returns a function that dispatches `moveDisc` for that disc.
 - `createGears` imports `designs/baseline.json`, passes it through `parseDesign`, and compiles and binds both gears once. `fields` is a
   `signal` that never changes, and `grab` always returns `null`, so a drag pans. The undeformed gears really do overlap in places.
+  It stays as the reference that is checked against FreeCAD.
+- `createStrainWave` parses the same design. It compiles the three shapes once, and binds the circular spline once. `angleRad` is a
+  `signal(0)`. A `computed` merges `gearParams`, `flexParams` (both computed once) and `angleParams(design, angleRad.value)`; `fields` and
+  `tooth` (`toothPose(params, 0)`) are `computed` from it. `grab` always returns `null`.
 
 ## Needs: `src/app/needs.ts` and `src/app/context.tsx`
 
@@ -306,6 +356,7 @@ interface Values { // every context key, and the type of its value
   readonly openDemo: (demo: Demo) => void;
   readonly demo: Demo;
   readonly shape: Shape;
+  readonly motion: Motion;
 }
 export type Key = keyof Values;
 export type Available = Partial<Values>;
@@ -349,10 +400,14 @@ export const initialView: View;      // centre (0, 0), 10 px/mm
 export function reduceView(view: View, action: ViewAction): View;  // pxPerMm is clamped to 0.1 ... 100000
 
 // viewport.ts: the canvas
-export function mountViewport(canvas: HTMLCanvasElement, shape: Shape): () => void;  // returns a function that undoes everything
+export function mountViewport(
+  canvas: HTMLCanvasElement, shape: Shape, start: View, anchor: ReadonlySignal<Point>,
+): () => void;  // returns a function that undoes everything
 
-// viewport-panel.tsx, demo-list.tsx, shell.tsx
+// viewport-panel.tsx, tooth-panel.tsx, scrub-panel.tsx, demo-list.tsx, shell.tsx
 export const viewportPanel;  // mountable: name "Viewport", needs ["shape"]
+export const toothPanel;     // mountable: name "Tooth", needs ["shape", "motion"]
+export const scrubPanel;     // mountable: name "Scrub", needs ["motion"]
 export const demoListPanel;  // mountable: name "DemoList", needs ["demos", "openDemo"]
 export function Shell(props: { demos: readonly Demo[] }): JSX.Element;
 ```
@@ -363,12 +418,26 @@ export function Shell(props: { demos: readonly Demo[] }): JSX.Element;
   that a collapsed `"demo"` expands.
 - `mountViewport` holds three separate signals: view, size, and drag (`null`, or a `Move | null` from `shape.grab` with the last
   pointer position). It knows nothing about discs.
+- The view signal starts at `start`, and its centre is relative to `anchor`. A `computed` named `shown` adds the anchor to the centre.
+  Painting and `shape.grab` use `shown`; `reduceView` works on the relative view. So a moving anchor carries the picture with it, and
+  pan and zoom still work while following.
 - An `effect` reads `shape.fields`, view and size, and requests one animation frame if none is pending. The frame paints into an
   `ImageData` (kept until the size changes) and calls `putImageData`.
 - The primary button drags what `shape.grab` returns for the point under the pointer, or pans if that is `null`. Capture the pointer. `pointerup` and `pointercancel`
   end the drag. The wheel zooms by `Math.exp(-deltaY * 0.001)`; its listener is `{ passive: false }` and calls `preventDefault`.
 - The canvas fills its panel, with one canvas pixel per CSS pixel. A `ResizeObserver` keeps the size current. It is 0 while collapsed.
-- `viewportPanel` renders `<canvas />`, and calls `mountViewport` from an effect hook that depends on `shape`.
+- `viewportPanel` renders `<canvas aria-label="Viewport" />`, and calls `mountViewport` from an effect hook that depends on `shape`. It passes
+  `initialView` and an anchor that stays at (0, 0), a module constant.
+- `toothPanel` is the same with `<canvas aria-label="Tooth" />`, the anchor `motion.tooth`, and a start of centre (0, 0) at 100 px/mm.
+- `scrubPanel` renders the markup below. `degrees` is `(motion.angleRad.value * 180 / Math.PI).toFixed(1)`. `onInput` sets
+  `motion.angleRad.value` to `event.currentTarget.valueAsNumber * Math.PI / 180`.
+
+  ```tsx
+  <div class="scrub">
+    <input type="range" aria-label="Wave generator angle" min="0" max="360" step="0.1" value={degrees} onInput={onInput} />
+    <output>{degrees}°</output>
+  </div>
+  ```
 - `demoListPanel` renders one `<button type="button">` per demo, showing its name. Clicking it calls `openDemo(demo)`.
 - `main.tsx` renders `<Shell demos={demos} />` into `#app`.
 
@@ -391,11 +460,25 @@ export function Shell(props: { demos: readonly Demo[] }): JSX.Element;
   and mounts `demoListPanel`. The second exists only while `layout.demo` is not null. It is titled with the demo's name, provides
   `demo` (that `Provide` carries `key={layout.demo.name}`), and mounts `demoWorkspace`.
 - `demoWorkspaceMount`, private to `shell.tsx`, is a mountable: name `Demo`, needs `["demo"]`; its component makes the shape once with
-  `useMemo(() => demo.createShape(), [demo])`, provides `shape`, and mounts `viewportPanel`.
+  `useMemo(() => demo.createShape(), [demo])`, provides `shape` and `motion` (`shape.motion`, possibly undefined), and renders the markup
+  below. The two extra panels exist only when their need is met; the shell doesn't ask which demo it is.
+
+```tsx
+<div class="demo">
+  <div class="views">
+    <Mount item={viewportPanel} />
+    {shape.motion !== undefined && <Mount item={toothPanel} />}
+  </div>
+  {shape.motion !== undefined && <Mount item={scrubPanel} />}
+</div>
+```
 
 The styles are in `index.html`: `main` is a flex row. `.workspace` is a flex row with `flex: 1 1 0; min-width: 0`, and `.collapsed` has
 `flex: 0 0 48px`. `.rail` has `flex: 0 0 48px`, `box-sizing: border-box` and `writing-mode: vertical-rl`. `.content` has
 `flex: 1 1 0; min-width: 0; overflow: auto`, and must not set `display`, which would defeat `hidden`. Focused buttons keep a visible outline.
+`.demo` is a flex column with `height: 100%`. `.views` is a flex row with `flex: 1 1 0; min-height: 0`, and `.views canvas` has
+`flex: 1 1 0; min-width: 0`, so two canvases share the width equally. `.scrub` is a flex row with `flex: 0 0 auto; gap: 8px; padding: 8px`.
+Its input has `flex: 1 1 0; min-width: 0`, and its output `flex: 0 0 4em`.
 
 Design and view are not saved yet, so a reload resets both.
 

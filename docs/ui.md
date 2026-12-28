@@ -103,13 +103,21 @@ workspace Demo
   child of  Demos
   opens on  open demo
   needs     demo                      its name is the title
-  provides  shape
+  provides  shape, and motion if the shape moves
   panel Viewport: see and manipulate the shape
     needs    shape
     does     pan, zoom, drag where the shape allows
+  panel Tooth: watch one tooth up close
+    needs    shape, motion
+    does     pan and zoom around the followed tooth
+  panel Scrub: choose the wave generator's angle
+    needs    motion
+    does     set angle
 ```
 
-Demos: `Circles`, `Gears`. Gears has nothing to drag, so every drag pans.
+A panel whose needs aren't met isn't there. Viewport and Tooth sit side by side, with Scrub under both.
+
+Demos: `Circles`, `Gears`, `Strain wave`. Only Strain wave moves. In it and in Gears there is nothing to drag, so every drag pans.
 
 ## Open
 

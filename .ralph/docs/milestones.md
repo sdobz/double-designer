@@ -25,3 +25,8 @@ Move the circles out of the viewport behind a small Shape interface first, then 
 
 ### Review: accept
 Every 'Done when' condition is covered by a real browser, unit or type test that passes. The extra window-size and coordinate offsets in the milestone 01 test follow from the new layout and leave its assertions unchanged.
+
+## Task: 03-scrub-the-mechanism
+
+### Planned: vibes/03-scrub-the-mechanism.md
+The docs already settle the maths (a three-term sine series for arc-length placement), so the plan writes a failing browser acceptance test, makes room in the painter and viewport, then builds the flexed shapes, overlap tool, demo and scrubber. The measured overlap table replaces the unverified estimate in baseline.md, and the acceptance test checks that table against the tool's output.
