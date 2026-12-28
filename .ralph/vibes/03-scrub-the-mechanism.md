@@ -21,3 +21,14 @@ Next:
 Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--1-acceptance-test--worker-1798432176117.log
 
 ### Done: 1. Acceptance test
+
+## Task: 2-paint-a-backdrop
+
+### Attempt 1: 2. Paint a backdrop (2026-12-28T04:35) — done
+- Facts: `paint(target, view, fields: Fields)` now in `src/render/paint.ts`; `Fields { a; b; backdrop? }`, `colors.backdrop = [217,217,217]`, backdrop evaluated only where neither `a` nor `b` is. `Shape.fields` is `ReadonlySignal<Fields>` (`src/app/demo.ts`); `viewport.ts` rAF callback passes `shape.fields.value` whole; `gears.ts` uses `signal<Fields>`. `circles.ts`'s `computed` fits `Fields` structurally, untouched.
+- Dead ends: nothing; first test run masked an npm-test failure via a `| tail` pipe — re-ran with `set -o pipefail` (my own new test had swapped overlap/b expectations at (1,0)/(1,1); fixed).
+- Next: task 3 (viewport that follows a point).
+
+Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--2-paint-a-backdrop--worker-1798432513066.log
+
+### Done: 2. Paint a backdrop

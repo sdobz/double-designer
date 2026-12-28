@@ -37,8 +37,7 @@ export function mountViewport(canvas: HTMLCanvasElement, shape: Shape): () => vo
       if (image === null || image.width !== s.widthPx || image.height !== s.heightPx) {
         image = new ImageData(s.widthPx, s.heightPx);
       }
-      const { a, b } = shape.fields.value; // fresh: it may have changed since the effect ran
-      paint(image, view.value, a, b);
+      paint(image, view.value, shape.fields.value); // fresh: it may have changed since the effect ran
       ctx.putImageData(image, 0, 0);
     });
   });

@@ -4,7 +4,7 @@ import { signal } from "@preact/signals";
 import { parseDesign } from "../mechanism/design.ts";
 import { circularSpline, flexspline, gearParams } from "../mechanism/gears.ts";
 import type { Shape } from "../app/demo.ts";
-import type { Field } from "../sdf/backend.ts";
+import type { Fields } from "../render/paint.ts";
 import { lower } from "../sdf/geometry.ts";
 import { typescriptBackend } from "../sdf/typescript.ts";
 
@@ -12,7 +12,7 @@ const design = parseDesign(baseline);
 const params = gearParams(design);
 
 export function createGears(): Shape {
-  const fields = signal<{ readonly a: Field; readonly b: Field }>({
+  const fields = signal<Fields>({
     a: typescriptBackend.compile(lower(flexspline())).bind(params),
     b: typescriptBackend.compile(lower(circularSpline())).bind(params),
   });

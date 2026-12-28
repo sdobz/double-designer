@@ -70,7 +70,7 @@ Makes room for the wave generator. The picture of the existing demos doesn't cha
 nix develop -c bash -c 'npm run typecheck && npm test && npm run deps && grep -q "backdrop" src/render/paint.test.ts && npx vitest run accept/01-see accept/02'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 3. A viewport that can follow a point
 

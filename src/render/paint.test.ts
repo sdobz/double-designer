@@ -18,7 +18,7 @@ describe("paint", () => {
     const b: Field = (_x, y) => y; // inside where y < 0 (below the centre)
     const view: View = { centerXMm: 0, centerYMm: 0, pxPerMm: 1 };
     const p = makePixels(4, 4);
-    paint(p, view, a, b);
+    paint(p, view, { a, b });
 
     // pixel centres: x in {-1.5, -0.5, 0.5, 1.5}, y in {1.5, 0.5, -0.5, -1.5} top to bottom
     expect(rgba(p, 0, 0)).toEqual([...colors.a, 255]); // top-left: a only
@@ -34,12 +34,32 @@ describe("paint", () => {
     }
   });
 
+  it("paints a backdrop only where neither a nor b is", () => {
+    const a: Field = (x, _y) => x; // inside where x < 0 (left)
+    const b: Field = (_x, y) => y; // inside where y < 0 (below the centre)
+    const backdrop: Field = (_x: number, _y: number) => -1; // inside everywhere
+    const view: View = { centerXMm: 0, centerYMm: 0, pxPerMm: 1 };
+    const p = makePixels(2, 2);
+    paint(p, view, { a, b, backdrop });
+
+    // only the top-right quadrant is inside neither a nor b
+    expect(rgba(p, 0, 0)).toEqual([...colors.a, 255]); // a only: no backdrop
+    expect(rgba(p, 1, 0)).toEqual([...colors.overlap, 255]); // overlap: no backdrop
+    expect(rgba(p, 1, 1)).toEqual([...colors.b, 255]); // b only: no backdrop
+    expect(rgba(p, 0, 1)).toEqual([...colors.backdrop, 255]); // neither: backdrop
+
+    // without a backdrop the same pixel stays background
+    const q = makePixels(2, 2);
+    paint(q, view, { a, b });
+    expect(rgba(q, 0, 1)).toEqual([...colors.background, 255]);
+  });
+
   it("world y points up: a half-plane below the centre paints the bottom rows", () => {
     const a: Field = (_x, y) => y + 100; // nowhere
     const b: Field = (_x, y) => y; // inside where y < 0
     const view: View = { centerXMm: 0, centerYMm: 0, pxPerMm: 1 };
     const p = makePixels(2, 2);
-    paint(p, view, a, b);
+    paint(p, view, { a, b });
 
     // top rows hold y > 0, bottom rows hold y < 0
     expect(rgba(p, 0, 0)).toEqual([...colors.background, 255]);
@@ -56,7 +76,7 @@ describe("paint", () => {
     const b: Field = () => 1; // never inside
     const view: View = { centerXMm: 0, centerYMm: 0, pxPerMm: 1 };
     const p = makePixels(1, 1);
-    paint(p, view, a, b);
+    paint(p, view, { a, b });
     expect(rgba(p, 0, 0)).toEqual([...colors.background, 255]);
   });
 
@@ -65,7 +85,7 @@ describe("paint", () => {
     const b: Field = () => 1;
     const view: View = { centerXMm: 10, centerYMm: 0, pxPerMm: 2 };
     const p = makePixels(4, 1);
-    paint(p, view, a, b);
+    paint(p, view, { a, b });
 
     // pixel centres: x in {9, 10, 11, 12} — first two inside, last two outside
     expect(rgba(p, 0, 0)).toEqual([...colors.a, 255]);
