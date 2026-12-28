@@ -45,11 +45,11 @@ The gears are a second demo. The circles stay, with their drag check.
 **Done when** FreeCAD's own outline points lie on our boundary within 0.005 mm, and you can switch between the two demos.
 **Unknown:** how closely FreeCAD's fitted curves follow a true involute.
 
-- [ ] Done → [02-see-the-baseline-gears.md](../vibes/02-see-the-baseline-gears.md)
+- [x] Done → [02-see-the-baseline-gears.md](../vibes/02-see-the-baseline-gears.md)
   <!-- ralph: base=264bcce97ce3d8212a1b6e6bfdd3ff058dbe6b36 fixed=1 -->
 
 ### Look at the gears
-- [!] Zoom in on a few teeth of each gear. Do the flanks, tips and roots match the FreeCAD design?
+- [x] Zoom in on a few teeth of each gear. Do the flanks, tips and roots match the FreeCAD design?
 
 ### 03 — Scrub the mechanism
 Elliptical wave generator, flexed tooth placement, angle scrubber, and a zoomed view that follows one tooth.
