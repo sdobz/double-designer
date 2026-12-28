@@ -98,43 +98,10 @@ The study also shows, as numbers: reduction, module, displacement in mm, smalles
 - Gears and Strain wave are unchanged.
 The unknowns are settled by a prototype on the branch `prototype/half-path`: see `flex-spline-geometry.md` § Construction.
 
-- [ ] Done → [04b-half-path-tooth.md](../vibes/04b-half-path-tooth.md)
+- [x] Done → [04b-half-path-tooth.md](../vibes/04b-half-path-tooth.md)
 
 ### Look at the half-path tooth
-- [!] Scrub it next to the baseline, then change the displacement and where contact ends. Do the flanks stay close without red?
-
-### 05 — Measure
-Gap, overlap, tangency and sliding for a tooth pair, against angle. Plotted in the app, printed by a command-line tool.
-**Done when** known cases (circles, a standard involute pair) give the right answers.
-
-- [ ] Done
-
-### Agree the vocabulary
-- [!] With an agent, draft the principles file for the baseline in `docs/principles.md`: names, relations, angle ranges. Start from
-  `docs/flex-spline-geometry.md` § Principles. 06 implements what it says.
-
-### 06 — Principles
-A file of principles, evaluated into residuals and drawn on the geometry.
-**Done when** an agent can read a failure, change a parameter and see the residual improve, without a screenshot.
-The vocabulary is `docs/principles.md`.
-
-- [ ] Done
-
-### Try a principle
-- [!] Break one on purpose. Do the drawing and the numbers explain what is wrong?
-
-### 07 — Derive the mating tooth
-Sweep one tooth through its motion. What it never touches is the largest mate that cannot overlap. Offset it for clearance.
-**Done when** the sweeps of the baseline flexspline and of the half-path tooth each give a ring that measures zero overlap.
-**Unknown:** sweeping is a minimum over many angles, and may be too slow to run live. Spike first.
-
-- [ ] Done
-
-### 08 — A new spline
-Human and agent, using 05-07 and starting from the half-path tooth. `docs/flex-spline-geometry.md` § Open lists what to decide.
-**Done when** a design meets its principles and beats the baseline on the same measurements.
-
-- [!] Yours to lead. Tick it when a design is chosen.
+- [x] Scrub it next to the baseline, then change the displacement and where contact ends. Do the flanks stay close without red?
 
 ## Make it
 

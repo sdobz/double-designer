@@ -1,110 +1,226 @@
-At this point milestone 4b is complete and we have a new proposed tooth geometry.
-Next step is to make the software useful for my next prototype.
+# Manufacturing workflow
 
-## Desired workflow
+Milestone 04b gave us a proposed tooth. Next, the software has to help build and understand real reducers.
 
-Here is the workflow I want:
-1. Choose fixed parameters (size, reduction ratio)
-2. Use studies to iteratively fit variable parameters (interference, angles, displacement)
-3. Export undeformed profiles
+The loop: configure, export, build, drive, compare with a simulation, and change the configuration. The long-term goal is a digital double:
+a simulation close enough to the prototype that we can trust it before cutting metal.
 
-## Design Management
+The code should be **organized** like a design tool, with clean boundaries, without the browser becoming a general design tool. Things are
+specific to one reducer for now, and composed later.
 
-Right now the Design is ephemeral, and tied to the study
+## Words
 
-Facts:
-- Each study requires a set of parameters
-- Each study is a workspace
-- Many studies can use the same parameters
-- A "needs" system exists
-- There is a heirarchy of columns
+| Word | Meaning | Here |
+|---|---|---|
+| **Machine** | The boundary: what goes in, what comes out, and nothing about how | an actuator: motor, drive and reducer |
+| **Control** | The part of a machine that turns a setpoint into motor current | the ODrive Micro, and its gains |
+| **Design** | One way to implement a machine. Declares its parameters and parts | involute strain wave; half-path strain wave |
+| **Configuration** | One set of values for a design's parameters, with the reasons for them | [involute-printed.md](../lab/configurations/involute-printed.md), [half-path-swap.md](../lab/configurations/half-path-swap.md) |
+| **Part** | A piece of a design that can be made, with an undeformed profile | flexspline, ring, wave generator |
+| **Prototype** | A physical instance of a configuration that can be driven, with what it's made of and what it measures | the printed reducer |
+| **Simulation** | A digital instance of a configuration that can be driven the same way | to be built |
+| **Experiment** | An abstract test method: the steps, the parameters it leaves open, what it needs from a machine, and what it records | eccentric weight torque ramp |
+| **Procedure** | An experiment with every parameter filled in, including which prototype or simulation it is for | ramp at 0.15 N·m/s, this weight, the involute prototype |
+| **Trial** | One execution of a procedure, and the data it recorded | `runs/20260318-155025` |
+| **Study** | A question with declared inputs, and the views or numbers that answer it | friction loss; is A better than B; does it overlap |
+| **Conclusion** | What a study found, and exactly which inputs it used | |
 
-From this I want to derive a new top level "Design" semantic
-- [ ] Add a workspace called... design manager.
-It allows the administration of designs in the abstract, creating copying exporting importing etc.
+Collecting data and drawing conclusions are separate. Experiments don't know which studies will use their trials, and studies don't know
+which experiment made them:
 
-For each design we need a design editor. This could be either bespoke per design, or derived from the parameters.
-Likely it will be a combination of both: there are a selection of panels, similar to how a study has a selection of sliders
-Each slider has parameters
+    Experiment + parameters + prototype or simulation = Procedure
+    Procedure, executed                               = Trial
+    Study + trials or configurations                  = Conclusion
 
-- [ ] Create editors for each design
+### The interfaces
 
-Once a design is selected we can open studies on it.
-- [ ] Describe mapping/registry between studies and designs, it is not 1:1
+```ts
+interface Experiment { parameters: Parameter[]; needs: Channel[]; records: Channel[]; phases: Phase[] }
+interface Procedure  { experiment: Experiment; values: Values; subject: Prototype | Simulation }
+interface Trial      { procedure: Procedure; conditions: Conditions; signals: Signal[] }
+interface Study      { needs: Needs; answer(input: Input): Conclusion }
+```
 
-Design decisions:
-- Viewer panel - is this part of the design, or study?
-    - It is semantically a visualizer of the design
-    - the study can also influence it (for example, contact study)
+- **A subject fits an experiment** if it has the channels the experiment needs.
+- **A trial fits a study** if it has the channels *and phases* the study needs. A phase is a labelled stretch of a trial, such as `raising`,
+  `lowering` or `holding`. Channels alone aren't enough: friction from a weight needs the same angles passed in both directions.
+- **Friction loss** needs motor current, position, and `raising` and `lowering`. Any experiment that records those will do.
+- **Is A better than B** takes two groups of trials and another study that gives a number, such as friction loss. So studies build on studies,
+  and A and B can be anything: two teeth, two sets of gains, or prototype and simulation.
+- **Studies of geometry,** such as overlap, need a configuration instead of trials. All the studies in the app today are of this kind.
+- **Planned and actual are kept apart.** The procedure says which weight to use. The trial keeps a copy of its procedure, and records what was
+  measured, such as temperature and the drive's settings.
 
-## Parameter Iteration
+The machine's channels are time, setpoint, motor position, actuator position, motor current, supply current, supply voltage, motor
+temperature and drive temperature.
 
-Right now there are many parameters and it is difficult to understand how they impact performance
+Decided:
 
-I want to start building institutional knowledge about reducer characterization which requires experiments.
+- **The viewer** belongs to neither design nor study. A design supplies parts, a study adds motion and overlays, the viewer shows them.
+- **Export** goes configuration → part → profile → file. Clicking a path in the flexed view would select deformed geometry. Selection can
+  come later, as a tool for measuring.
+- **"Fixed" and "variable"** aren't kinds of parameter. A study says which ones it varies.
+- **One kind of trial,** whether from a prototype or a simulation, with the source recorded.
+- **Flat files, kept apart.** Machines, configurations, prototypes, experiments, procedures, trials and conclusions live in [`lab/`](../lab/README.md).
+  Nothing there imports code, so it can move to its own repo.
+- **Configurations are Markdown** with the parameters in YAML frontmatter, so the reasons sit beside the values.
+- **Nothing hard-coded** that is a simple variable someone may want to change.
+- **Circles stays,** as the smallest design to try each abstraction on.
 
-I have one existing prototype, which is 3d printed from the parameters in the Attempt FreeCAD file
+## The prototype
 
-The desired final result is essentially:
-- Describe a Design as a set of parameters
-- Describe a Machine as a set of components
-- Describe a Study as a set of resulting data
+A printed reducer with the involute tooth. It was drawn in `Attempt.FCStd` and is driven by a CubeMars RI50 KV100 through an ODrive Micro.
 
-Simulate the study, run the prototype
-Compare the results.
+| Part | Is one piece with | Attached to |
+|---|---|---|
+| **Cup** | a tube with two flanges. The top flange has the teeth outside and the wave generator's outer race inside | the frame, by its bottom flange |
+| **Wave generator** | the inner race, bearing seats, and a boss that the motor's rotor is pressed onto | |
+| **Ring gear** | teeth on the inside | the output face |
 
-By honing the simulation against the machine we can create an accurate digital double.
+- **The ratio is 37:1, not 36:1.** The cup stands still and the ring turns, so it is the ring's teeth over the difference: 74 / 2.
+- **Wave generator path:** the centreline of the 6 mm balls. It is the flexspline's flexed inside, moved in by half the 8 mm bearing
+  thickness: 30.33 mm by 28.31 mm for the printed one. The two parts' races are offsets of the same curve.
+- **The outer race is part of the cup,** so there is more material under the teeth than the wall in our model. If the race adds 1 mm, the
+  baseline's bending strain is about 0.3%, not 0.18%.
 
-One is clearance, which is derived from:
-- manufacturing tolerance
-- backlash desire
-- friction desire
+### What the test rig measures
 
-Another is displacement, which is derived from:
-- friction desire
+The rig holds a known eccentric weight, so its torque is known at every angle: greatest when horizontal, 0 when vertical.
 
-- [ ] Describe the prototype
-- [ ] Visualize the prototype
-- [ ] Simulate the prototype
-- [ ] Characterize the prototype
+| Channel | Source | Limits |
+|---|---|---|
+| Actuator position | Same Sky AMT232B-V on the output, `pos_estimate` | 14 bits, 0.022°. **Accurate to only 0.2°**, so compare positions at the same angle, not across angles |
+| Motor position | hall sensors, 42 steps per motor turn | 0.23° at the output. The drive's onboard encoder has 4096 steps, if a magnet can face it |
+| Motor current | `foc.Iq_measured` | times 0.0827 N·m/A gives motor torque |
+| Supply current | `ibus` | calculated by the drive, not measured. Times `vbus_voltage` gives power |
+| Motor temperature | thermistor beside the coils | gives room temperature before a cold start |
 
-## Export
+The first two currents answer different questions, and the drive reports both, so a trial records both.
 
-Export issues
-I need to export the strain wave design. There are a couple ways I can see
-- [ ] Add export capabilities
+### What the one recorded trial shows
 
-Design decisions:
-- As a workspace? Each Shape has a reasonable assumption about what it needs to export, it could be hardcoded
-- As a tool? I would love to be able to have a "path selection" tool where I can click a path in the visualizer and attach a persistent selection
+`runs/20260318-155025` in the `strain-wave-odrive` repo is a torque ramp against the weight:
 
-Potential implementation plan:
-- Add a "selection point" event that Shapes can/must register
-- A selection is tied to the current parameters of the Shape. For example, it would move as the strain wave deforms
-- A selection is displayed in the ???? workspace
-- A selection can be a view anchor
-- A selection can be visualized/transformed
-    - Snap to XYZ
-    - Path trace
+- **It sticks and slips.** The output stood still for over a second while the commanded torque rose, then jumped several degrees.
+- **The result can't be used as a torque.** It reports 0.964 N·m, which is what was *commanded*. The 8 A limit allows 0.66 N·m. Neither the
+  current nor the voltage was recorded.
+- It sampled about 70 times a second, which is enough for slow ramps but not for tuning.
 
-We need to choose how far to abstract in this iteration. For example, we could
-- Expose a scene graph similar to most cad systems
-- Leave the tool special purpose as I am next just making one strain wave prototype
+## Experiments and studies
 
+| Experiment | Phases | Parameters |
+|---|---|---|
+| Motor alone | steady speeds, both ways | speeds |
+| Eccentric weight torque ramp | raising, lowering | weight, ramp rate, range of angles |
+| Step response | holding, moving | weight, step size, gains |
 
-## Next steps
+| Study | Needs |
+|---|---|
+| Friction loss | raising and lowering, or steady speeds |
+| Smoothness: how much it sticks and slips | any slow movement |
+| Tuning: which gains hold and move the weight well | step responses |
+| Is A better than B | two groups of trials, and one of the studies above |
 
-- Refine semantics
-    - Refine/unify names: Prototype, simulation, export, selection, workspace
-    - Organize into features
-    - Tie into existing features
-- Decide layers of abstraction
-    The eventual goal is to be a digital double description tool and to establish continuity between the design space and the physical world
-    Right now I am not interested in the browser being a design tool, everything is too special purpose and one off to generalize
-    Instead I want the code to be ORGANIZED like a design tool, with clean boundaries and good separation of concerns.
-    Once the code settles we can start building firm abstractions
-    This uncertainty is visible in the export tool. Should it be Design > Visualizer > Scene > Selection > Export? Or Design > Shape > Export?
-- Describe simulation
-    Eventually this could all be node based. For now it will just be a single code file. I would like to refine what a simulation is to this program, and describe the interface. The UI and implementation should be loosely coupled similar to the needs system. Each component requires some "design parameters" and "runtime parameters" and produces some sort of effect. Even if there isn't abstraction yet I want to see these details called out in code / types / names
-- Describe studies
-    What is the best way to refine parameters? I would love to see a running simulation executing a test program with a rolling average of things like friction loss, backlash, power consumption, with a weighted metric describing "performance", then backfeeding that value into the parameters
+The first questions are then:
+
+- **Is the half path better than the involute?** Is A better than B, by friction loss and by smoothness, on ramps with each tooth.
+- **Does the simulation match?** The same comparison, with trials of the prototype and of the simulation.
+
+**Friction from the weight:** at the same angle, friction adds to the motor's torque while raising and subtracts while lowering. Half the sum is
+the weight, which checks the calibration, and half the difference is friction.
+
+**Comparing teeth uses torque ramps, not position moves,** so the result doesn't depend on the drive's gains or on recreating closed-source
+code. Tuning does depend on them. The drive's documented structure is enough to simulate: position error sets a speed, and speed error sets a
+torque, with limits.
+
+### The tooth swap
+
+Replace the cup and ring gear, keep the wave generator, motor and drive, and print both with the same material and settings. The configuration is
+[half-path-swap.md](../lab/configurations/half-path-swap.md).
+
+With displacement 1.0 `m` and a wall of 1.925 mm, the half-path flexspline fits the existing wave generator: its
+inside matches the involute one within 0.001 mm, undeformed and flexed.
+
+| | Radius inside | Flexed, major and minor | Wall under teeth | Bending strain |
+|---|---|---|---|---|
+| Involute, as printed | 33.325 | 34.325, 32.311 | 1.425 | 0.18% |
+| Half path, to fit | 33.325 | 34.325, 32.310 | 1.925 | 0.25% |
+| Half path, as proposed | 34.356 | 35.106, 33.598 | 0.8 | 0.075% |
+
+- The wall gets thicker, because the new teeth are shallower. That makes the flexspline stiffer, so it is a second change to keep in mind.
+- The proposed tooth, with less displacement, needs a new wave generator. That makes it a later experiment.
+- The ring comes out at 78.6 mm across instead of 80. Its rim has to become a parameter.
+
+## 1. Semantics
+
+Give the code and files the words above.
+
+**Done when** `lab/` has a file for the machine, the prototype and both configurations, the app reads the configurations, and Circles goes
+through the same types.
+
+- The application's code stays in `src/`. Designs are code there; everything that describes one case is in `lab/`.
+- The existing trial format is kept: `metadata.json`, `signals.jsonl` and a snapshot of the drive's settings.
+
+## 2. Baseline trials
+
+The motor alone and the weight ramp on the involute prototype, before it is taken apart.
+
+**Done when** `lab/` holds both experiments, their procedures and at least three trials of each, and a study concludes the friction loss with
+its spread.
+
+- Record every channel above, and stop when the current limit is reached instead of commanding past it.
+- The rig's code stays in `strain-wave-odrive`, and reads procedures from `lab/`. An experiment describes inputs, limits and stop conditions,
+  and no drive commands.
+- [ ] What are the weight's mass, its distance from the axis, and the encoder reading when it is horizontal?
+- [ ] What are the cup, ring and wave generator printed in, and with which settings and lubricant?
+
+## 3. Configurations
+
+Open, edit and save configurations in the app.
+
+**Done when** a configuration can be opened, copied, edited and saved as Markdown, and studies open on the one that is chosen.
+
+- Size, ring rim, bearing thickness, root clearance and which part is fixed become parameters. The app shows the wrong ratio until then.
+- A number field beside each slider, which may go beyond the slider's range.
+- The editor is generated from the parameters a design declares, with room for bespoke panels.
+- A study declares what it needs from a design, as panels do now.
+- Combined "handles" that move several parameters at once come later. Keep the smallest set of parameters as the stored form.
+- [ ] May the app write files through its development server, or should saving be a download?
+
+## 4. Export
+
+DXF only.
+
+**Done when** a command and a button write these closed profiles, and FreeCAD opens them within 0.005 mm of ours:
+
+- the ring gear's teeth;
+- the flexspline's teeth, undeformed. The half-path one exists only flexed today;
+- the wave generator's path, which is the centreline of the balls.
+
+Then make the print test, print the swap, repeat the weight ramp, and conclude which tooth is better.
+
+- [ ] Which clearances in the CAD model should be checked against these profiles?
+
+## 5. Tuning and simulation
+
+Step responses, on the prototype and on a simulation. The simulation is one code file for now, whose components declare design parameters, runtime inputs and effects.
+
+**Done when** the simulated and recorded trials of a step with the weight can be shown together, and the difference is stated.
+
+- First: motor, ratio, weight and friction from the baseline trials, and the drive's gains. Stiffness only if the difference needs it.
+- Fit on some trials, and test on others.
+- Backlash is left out for now.
+
+## 6. Refinement
+
+Choose the configuration of the machined version.
+
+**Done when** a configuration is chosen, with its reasons and its simulated trial.
+
+- Limits first, then one thing to improve, not a weighted score.
+- [ ] What makes a tooth good enough? Proposed: it moves the full weight both ways without sticking, and loses no more torque than the involute.
+- [ ] Material, wall and fatigue life: see [flex-spline-geometry.md](flex-spline-geometry.md) § Open. Include the race in the wall.
+
+## Later
+
+Composing machines, designs and simulations. Backlash. Combined handles. Moving `lab/` out. A node-based editor, with shapes stored as data. A scene graph. Selecting and tracing paths in the viewer.

@@ -21,7 +21,8 @@ real part. Material and fatigue advice is general knowledge. § Open lists what 
 | `r` | `w / m` | 1 |
 | `φ` | arc angle from the major axis | |
 
-The reduction is `z / 2` to 1.
+The reduction depends on what stands still. With the ring fixed it is `z / 2` to 1. In our actuator the cup is fixed and the ring turns,
+so it is `(z + 2) / 2` to 1.
 
 ## Bending
 
@@ -155,12 +156,14 @@ All but the seventh are pure geometry, and can be measured.
 ## The actuator
 
 A general actuator: CubeMars RI50 KV100 motor, ODrive Micro, aluminium case. The motor is rated 0.58 N·m at 4.8 A, with 1.67 N·m peak.
-The drive gives 3.5 A continuous and 7 A peak at up to 30 V, so the drive is the limit. With 0.12 N·m/A, 70% efficiency and 24 V assumed:
+The drive gives 3.5 A continuous and 7 A peak at up to 30 V, so the drive is the limit. The drive's amps are
+peak, for which the motor gives 8.27 / KV = 0.083 N·m/A. The motor's own ratings are consistent with RMS amps. With 70% efficiency and 24 V
+assumed:
 
 | Ratio | Continuous | Peak | No-load speed |
 |---|---|---|---|
-| 36:1, 72 teeth | 11 N·m | 21 N·m | 67 rpm |
-| 50:1, 100 teeth | 15 N·m | 29 N·m | 48 rpm |
+| 37:1, 72 teeth | 7.5 N·m | 15 N·m | 65 rpm |
+| 51:1, 100 teeth | 10 N·m | 21 N·m | 47 rpm |
 
 100 teeth on the same diameter means `m` 0.72, which also cuts `w` and the strain by 28%. The cost is smaller teeth.
 
@@ -168,7 +171,7 @@ The drive gives 3.5 A continuous and 7 A peak at up to 30 V, so the drive is the
 
 - **First choice:** one piece of 17-4PH or 15-5PH stainless steel. Machine it soft, age-harden it, then grind the teeth. Not 304, which is
   soft and galls.
-- **Two parts:** a toothed ring with a thin wall on a 0.3-0.4 mm tube. At 21 N·m a 0.3 mm tube has only about 10 MPa of shear, though
+- **Two parts:** a toothed ring with a thin wall on a 0.3-0.4 mm tube. At 15 N·m a 0.3 mm tube has only about 7 MPa of shear, though
   buckling still needs a check. The joint flexes with every wave, so it is the likely place to fail. Keep it away from the teeth.
 - **No cup:** a "pancake" drive uses a plain toothed ring, and a second internal ring for the output. It has no coning and can be ground
   straight through. It needs a second ring, whose teeth have a different path, and usually has more backlash.
@@ -187,7 +190,7 @@ The flexspline is ground on a CNC surface grinder and a 4th axis, in many passes
 ## Open
 
 - Cup or pancake, which depends on whether backlash matters more than torque.
-- 36:1 or 50:1, which depends on the smallest tip radius the wheels hold.
+- 37:1 or 51:1, which depends on the smallest tip radius the wheels hold.
 - Material, wall thickness and fatigue life, which need a proper stress calculation with the torque above.
 
 ## Sources
