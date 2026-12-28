@@ -123,3 +123,14 @@ Result: done. Added the four `it`s (rotate counterclockwise, ellipse signed dist
 Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--8-test-the-flexed-geometry--worker-1798434640719.log
 
 ### Done: Test rotate, ellipse and alongEllipse in src/sdf/backend.test.ts
+
+### Attempt 1: Test the ellipse helpers in src/mechanism/ellipse.test.ts (2026-12-28T05:12)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+Result: done. Created src/mechanism/ellipse.test.ts (3 `it`s, pure, no SDF/designs/node:fs): perimeter integral with 4096 rect steps matches 72π to 9 decimals; circle round-trip (B = 5, all series values 0) to 9 decimals; toAngle back-mapping at arcs π/8, π/4, π/2, 3π/4 within 0.0001 mm via trapezoid integration. 3/3 pass; tsc clean. No code changes.
+- Facts: docs say `arc` is scaled so the whole curve is 2π, so the raw mm length equals `arc * perimeter/(2π)` (= arc*36 for the baseline); comparing it to bare `arc` fails by a factor of 36.
+- Next: remaining checkbox in section 8: src/mechanism/flexed.test.ts (separate task).
+
+Result: done; log: .ralph/logs/vibes-03-scrub-the-mechanism-md--8-test-the-flexed-geometry--worker-1798434775272.log
+
+### Done: Test the ellipse helpers in src/mechanism/ellipse.test.ts

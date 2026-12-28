@@ -289,7 +289,7 @@ nix develop -c bash -c 'npx vitest run src/sdf/backend.test.ts src/mechanism/ell
   ```bash
   nix develop -c bash -c 'npx vitest run src/sdf/backend.test.ts && for n in rotate ellipse alongEllipse; do grep -q "$n(" src/sdf/backend.test.ts || { echo "$n is not tested"; exit 1; }; done'
   ```
-- [ ] Test the ellipse helpers in src/mechanism/ellipse.test.ts
+- [x] Test the ellipse helpers in src/mechanism/ellipse.test.ts
   <!-- ralph: family=8-test-the-flexed-geometry free=1 -->
   - Create src/mechanism/ellipse.test.ts (pure; no SDF, no designs/, no node:fs). Import solveSemiMinorMm, arcSeries from "./ellipse.ts". Baseline figures from docs/mechanism.md: A = 37, perimeter 72*Math.PI, solved B about 34.986; the 256-step mean there is accurate to rounding for smooth periodic functions.
   - it 1: B = solveSemiMinorMm(37, 72*Math.PI); the numerically integrated perimeter, 2*PI times the mean of Math.hypot(37*Math.sin(t), B*Math.cos(t)) over at least 4096 equal steps, is 72*Math.PI within 1e-6.
