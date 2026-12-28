@@ -73,7 +73,7 @@ if (!Object.values(t.params).every(Number.isFinite)) throw new Error('a paramete
 " && npx --no-install tsc -p .
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 5. Measure its overlap
 

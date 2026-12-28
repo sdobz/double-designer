@@ -36,3 +36,14 @@ Result: done; log: .ralph/logs/vibes-04b-half-path-tooth-md--2-make-room-in-the-
 Result: done; log: .ralph/logs/vibes-04b-half-path-tooth-md--3-readouts-and-slider-labels--worker-1798442549325.log
 
 ### Done: 3. Readouts and slider labels
+
+## Task: 4-the-tooth
+
+### Attempt 1: 4. The tooth (2026-12-28T07:24)
+- Facts: `git show prototype/half-path:src/strain-wave/half-path.ts > src/strain-wave/half-path.ts` (325 lines); diff vs prototype is one comment line (the `velocity` comment reworded: "The velocity of the tooth's material that currently sits at a point of the ring..."). Compared with docs § Construction step by step, all 7 steps match: pitch curve = pitchCurveParams(neutralMm + w, 2π·neutralMm) with neutralMm = 36 − depth − wall/2; contact start = min flankAngle search over 0.25° steps to (contactEnd − 5)°, giving 23.25°/25.55° vs doc's "about 23°"/"25.5°" (doc's "simple formula 21° and 24°" is the § Flank angle table row r = 0.75); thickness = half the ring pitch arc at the start; 60 midpoint steps, degree-4 fit, tangent tip arc, 0.15 m root clearance + largest-fitting fillet, half-clearance inset on both gears. Full Verify exits 0 (bendingStrain 0.000745035…, all params finite; tsc clean). `largestWheelTipMm` = 0.774 for the proposed tooth (fillets clamped to 0.3 by wheelTipMm).
+- Dead ends: none.
+- Next: task 5 (measure its overlap — take src/strain-wave/tooth-overlap.ts and tools/half-path.ts from the prototype).
+
+Result: done; log: .ralph/logs/vibes-04b-half-path-tooth-md--4-the-tooth--worker-1798442662517.log
+
+### Done: 4. The tooth
