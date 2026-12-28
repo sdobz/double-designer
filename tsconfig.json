@@ -10,6 +10,7 @@
     "target": "ES2023",
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "resolveJsonModule": true,
     "lib": ["ES2023", "DOM"],
     "types": ["node"],
     "jsx": "react-jsx",

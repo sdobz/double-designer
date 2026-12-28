@@ -144,8 +144,8 @@ test("works from the keyboard", async () => {
   await expect.poll(async () => near((await box("Design Selection")).width, 400)).toBe(true);
   await expect.poll(async () => near((await box("Circles")).width, 400)).toBe(true);
 
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
+  const demoButtons = region("Design Selection").locator(".content button");
+  for (let i = 0; i <= (await demoButtons.count()); i++) await page.keyboard.press("Tab");
   await expect(focused(rail("Circles"))).resolves.toBe(true);
 
   await page.keyboard.press("Space");

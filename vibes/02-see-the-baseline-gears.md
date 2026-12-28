@@ -359,7 +359,7 @@ nix develop -c bash -c 'npx vitest run src/mechanism/gears.test.ts && npm run ty
 nix develop -c bash -c 'npm run typecheck && npm test && npm run deps && npx vitest run accept/'
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 11. Record the result, and accept
 

@@ -174,3 +174,14 @@ Next:
 Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--9-test-the-gears--worker-1798416404416.log
 
 ### Done: 9. Test the gears
+
+## Task: 10-the-gears-demo
+
+### Attempt 1: 10. The gears demo (2026-12-28T00:13)
+- Facts: `src/demos/gears.ts` created: `createGears()` compiles the existing `flexspline()`/`circularSpline()` from `src/mechanism/gears.ts` once, binds `gearParams(parseDesign(baseline.json))` (parsed once at module level), returns a `signal` fields `{a, b}` and a `grab` that always returns null (static design; drag pans). Registry now `Circles, Gears`; `resolveJsonModule` added to tsconfig. The mechanism SDFs were already correct — `accept/02-baseline-gears.test.ts` needed no fix; all 13 accept tests pass first try. `accept/01b-shell.test.ts`: replaced the two Tab presses with a loop pressing Tab `count + 1` times over `region("Design Selection").locator(".content button")` (tab order: DS rail → each demo button → demo rail).
+- Dead ends: none.
+- Next: task 11 (baseline.md measurements).
+
+Result: done; log: .ralph/logs/vibes-02-see-the-baseline-gears-md--10-the-gears-demo--worker-1798416794517.log
+
+### Done: 10. The gears demo
