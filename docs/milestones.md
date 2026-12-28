@@ -74,6 +74,36 @@ The zoom stops at 10,000 px/mm. The machine shop's finest measurement is 0.001 i
 
 ## Design: make a new spline
 
+### 04b — Half-path tooth study
+A new study, "Half-path tooth", beside the baseline: the tooth proposed in [flex-spline-geometry.md](flex-spline-geometry.md)
+§ Proposed tooth. It is not an involute. Both flanks come from the tooth's path, so the ring needs no sweeping yet.
+Its shapes and studies live in `src/strain-wave`. Views and wave generator angle are as in Strain wave.
+Sliders, with their starting values:
+
+- teeth, 72: even numbers from 60 to 120. The pitch diameter stays 72 mm, so the module follows;
+- displacement `w / m`, 0.75;
+- where contact ends, 45° of arc;
+- engagement, 1.2 modules;
+- clearance per side, 0.03 mm;
+- wall under the teeth, 0.8 mm;
+- grinding wheel tip radius, 0.3 mm: no hollow in the flexspline is tighter.
+
+The study also shows, as numbers: reduction, module, displacement in mm, smallest flank angle, and bending strain.
+**Done when** all of these hold:
+- every slider changes the picture or a number live, without recompiling;
+- the numbers match the formulas in `flex-spline-geometry.md`;
+- a command-line tool prints the largest overlap from 0 to 90° for given parameters. The starting values, or better ones that replace
+  them, give none with at most 0.05 mm of clearance per side;
+- GLSL and JavaScript agree on the new shapes, as for every study;
+- Gears and Strain wave are unchanged.
+**Unknown:** how to write the half path as a distance, because it has no simple inverse. A few arcs fitted to it are the likely answer.
+Also how much clearance the tilt needs. If 0.05 mm isn't enough, say what is, and leave the rest to 07.
+
+- [ ] Done
+
+### Look at the half-path tooth
+- [!] Scrub it next to the baseline, then change the displacement and where contact ends. Do the flanks stay close without red?
+
 ### 05 — Measure
 Gap, overlap, tangency and sliding for a tooth pair, against angle. Plotted in the app, printed by a command-line tool.
 **Done when** known cases (circles, a standard involute pair) give the right answers.
@@ -81,7 +111,8 @@ Gap, overlap, tangency and sliding for a tooth pair, against angle. Plotted in t
 - [ ] Done
 
 ### Agree the vocabulary
-- [!] With an agent, draft the principles file for the baseline in `docs/principles.md`: names, relations, angle ranges. 06 implements what it says.
+- [!] With an agent, draft the principles file for the baseline in `docs/principles.md`: names, relations, angle ranges. Start from
+  `docs/flex-spline-geometry.md` § Principles. 06 implements what it says.
 
 ### 06 — Principles
 A file of principles, evaluated into residuals and drawn on the geometry.
@@ -95,13 +126,13 @@ The vocabulary is `docs/principles.md`.
 
 ### 07 — Derive the mating tooth
 Sweep one tooth through its motion. What it never touches is the largest mate that cannot overlap. Offset it for clearance.
-**Done when** the sweep of the baseline flexspline gives a circular spline that measures zero overlap.
+**Done when** the sweeps of the baseline flexspline and of the half-path tooth each give a ring that measures zero overlap.
 **Unknown:** sweeping is a minimum over many angles, and may be too slow to run live. Spike first.
 
 - [ ] Done
 
 ### 08 — A new spline
-Human and agent, using 05-07.
+Human and agent, using 05-07 and starting from the half-path tooth. `docs/flex-spline-geometry.md` § Open lists what to decide.
 **Done when** a design meets its principles and beats the baseline on the same measurements.
 
 - [!] Yours to lead. Tick it when a design is chosen.
