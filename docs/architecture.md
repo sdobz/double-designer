@@ -12,8 +12,9 @@ How the system fits together. For how to write and change the code, see [design.
 | `src/workspace` | the application around a study: columns, panels, sliders |
 | `src/viewer` | looking at a scene: camera, drawing, dragging |
 | `src/sdf` | shapes, the scalar graph, and what it compiles to |
+| `src/lab` | procedures, trials and studies of trials, and no subject |
 
-Subjects use the other three, and those never import a subject. What only one subject needs stays in its folder: a tooth is part of the
+Subjects use the other four, and those never import a subject. What only one subject needs stays in its folder: a tooth is part of the
 strain wave, even though it is geometry. When a second subject needs it, it moves to `src/sdf`.
 
 ## Geometry is signed distance

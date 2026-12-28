@@ -430,9 +430,9 @@ Chromium.
 `build/check/<step>.log`. It prints `ok <step>` for each, then `CHECK PASS`. At the first failure it prints the last 30 lines of the log,
 then `CHECK FAIL <step>`, and exits 1.
 
-`.dependency-cruiser.cjs` checks four rules:
+`.dependency-cruiser.cjs` checks five rules:
 
-- `src/sdf` imports nothing from outside itself;
+- `src/sdf` and `src/lab` import nothing from outside themselves, except `vitest` in tests and `yaml` in `src/lab`;
 - `src/viewer` doesn't import `src/workspace`;
-- `src/sdf`, `src/viewer` and `src/workspace` import no subject, such as `src/strain-wave`;
+- `src/sdf`, `src/lab`, `src/viewer` and `src/workspace` import no subject, such as `src/strain-wave`;
 - there are no import cycles.

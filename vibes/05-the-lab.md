@@ -95,4 +95,4 @@ No new features.
 tools/check && grep -q "lab-stands-alone" .dependency-cruiser.cjs && grep -q "src/lab" docs/architecture.md docs/interfaces.md
 ```
 
-- [ ] Done
+- [x] Done

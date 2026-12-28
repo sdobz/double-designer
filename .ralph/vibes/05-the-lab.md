@@ -68,3 +68,21 @@ Result: done; log: .ralph/logs/vibes-05-the-lab-md--4-run-a-procedure-and-find-t
 Result: done; log: .ralph/logs/vibes-05-the-lab-md--5-compare-two-groups--worker-1798492922082.log
 
 ### Done: 5. Compare two groups
+
+## Task: 6-consolidate-and-accept
+
+### Attempt 1: 6. Consolidate and accept (2026-12-28T21:23)
+
+- Facts:
+  - `git diff prototype/friction -- src/lab tools/lab-files.ts accept/05-lab-files.test.ts` was already empty (files identical to prototype), nothing to reconcile.
+  - Took `.dependency-cruiser.cjs` from `prototype/friction` (adds `src/lab` to shared folders + `lab-stands-alone` rule allowing `vitest`/`yaml`).
+  - `docs/architecture.md` § Folders: added row `src/lab` knows about procedures, trials and studies of trials, and no subject; "the other three" → "the other four".
+  - `docs/interfaces.md` § Tooling: "four rules" → "five rules"; added `src/lab` rule and shared-folder line.
+  - Checked docs/manufacturing-workflow.md and docs/friction.md against `src/lab`: margins (5°), angle-averaging, half-difference/half-sum, 2-SE pooling, `differences()` all match. No changes needed.
+  - `tools/check` passes: typecheck, 101 unit tests, depcruise (60 modules, no violations), knip clean (nothing unused to remove), 30 acceptance tests.
+- Dead ends: none.
+- Next: done; ticked line 98.
+
+Result: done; log: .ralph/logs/vibes-05-the-lab-md--6-consolidate-and-accept--worker-1798493014811.log
+
+### Done: 6. Consolidate and accept
