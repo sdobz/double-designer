@@ -2,21 +2,30 @@
 
 How the system fits together. For how to write and change the code, see [design.md](design.md).
 
-    design (JSON) -> geometry AST -> scalar graph -> backend -> pixels, numbers, DXF
+    design (JSON) -> shapes -> scalar graph -> JavaScript or GLSL -> numbers, pixels, DXF
 
-## Geometry is an SDF AST
+## Folders
 
-The AST is the only source of truth for shape. It is plain serializable data, built by TypeScript functions.
-A text parser can be added later without changing anything downstream.
-Negative is inside, zero is the boundary, positive is outside. Units are mm and radians.
+| Folder | Knows about |
+|---|---|
+| `src/strain-wave`, `src/circles` | one subject each: its own geometry, and the studies the user can open |
+| `src/workspace` | the application around a study: columns, panels, sliders |
+| `src/viewer` | looking at a scene: camera, drawing, dragging |
+| `src/sdf` | shapes, the scalar graph, and what it compiles to |
 
-Two levels:
+Subjects use the other three, and those never import a subject. What only one subject needs stays in its folder: a tooth is part of the
+strain wave, even though it is geometry. When a second subject needs it, it moves to `src/sdf`.
 
-- **Geometry AST**: what a designer says. Circle, involute flank, union, offset, rotate, place along curve.
+## Geometry is signed distance
+
+Negative is inside, zero is the boundary, positive is outside. Units are mm and radians. Two levels:
+
+- **Shapes**: what a designer says. Circle, tooth, union, rotate, place along a curve. A shape is anything that can write its distance as
+  scalar operations, so any study can define its own.
 - **Scalar graph**: what a machine runs. A DAG of about 20 operations: `add`, `mul`, `sqrt`, `min`, `atan2`, `floor`...
-  with inputs `x`, `y` and named parameters.
+  with inputs `x`, `y` and named parameters. It is plain serializable data.
 
-Each geometry node is lowered to the scalar graph once. Backends only see scalar operations, so:
+Each shape is lowered to the scalar graph once. Backends only see scalar operations, so:
 
 - a new shape needs no backend work, and a new backend needs no shape work;
 - backends cannot disagree about what a shape is, only about rounding;
@@ -26,28 +35,28 @@ Mechanism angle and design values are parameters, not baked constants. Scrubbing
 
 ## Backends
 
-1. **TypeScript**: first, and the reference. Used for the first renderer, tests, measurement and export.
-2. **GLSL**: generated, never handwritten shape code. Used for display only.
+1. **JavaScript**: the reference, in 64 bits. Used for tests, measurement, picking and export.
+2. **GLSL**: generated, never handwritten shape code. Used for display only. An acceptance test holds it to the reference.
 3. **Later**: a direct graphics IR. Browsers accept only GLSL (WebGL) or WGSL (WebGPU), so SPIR-V needs a native host.
    In the browser, the ways around shader source are WebAssembly on the CPU, or one fixed shader that interprets
    the scalar graph as bytecode.
 
 ## Distance quality
 
-Every node keeps the zero boundary correct. Not every node keeps distances correct: `min`/`max` and bent space do not.
-Nodes state whether they are exact, and measurements must not trust a distance from an inexact one.
+Every shape keeps the zero boundary correct. Not every shape keeps distances correct: `min`/`max` and bent space do not.
+Measurements must not trust the size of a distance from an inexact one.
 
 ## Mechanism model
 
 First model: teeth are rigid, and sit on an inextensible pitch curve by arc length, normal to the curve. 2D only.
-It ignores tooth bending, cup coning and load. The model is an AST plus a function from (design, angle) to its parameters, so it can be
+It ignores tooth bending, cup coning and load. The model is a shape plus a function from (design, angle) to its parameters, so it can be
 replaced. The maths is in [mechanism.md](mechanism.md).
 
 ## App
 
 Preact, signals, Vite and strict TypeScript. The angle signal feeds the renderer directly, without re-rendering the UI.
 
-- `src/sdf` and `src/mechanism` never import UI code. The same code runs headless for tests and agents.
+- `src/sdf`, and everything in `src/strain-wave` except `studies.ts`, has no UI code. The same code runs headless for tests and agents.
 
 ## Principles
 

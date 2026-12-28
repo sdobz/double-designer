@@ -64,11 +64,13 @@ Elliptical wave generator, flexed tooth placement, angle scrubber, and a zoomed 
 
 ### 04 — GLSL backend
 Generate GLSL from the scalar graph.
-**Done when** it matches TypeScript within a stated tolerance on the same points, and full-screen scrubbing is smooth.
-**Unknown:** 32-bit precision at high zoom.
+**Done when** it is within 0.001 mm of TypeScript on the same points, and full-screen scrubbing is smooth.
+The zoom stops at 10,000 px/mm. The machine shop's finest measurement is 0.001 inch (0.0254 mm).
 
-- [!] Done
-  BLOCKED: May the maximum zoom drop from 100,000 to 10,000 px/mm (1 µm = 10 px), with a stated GLSL tolerance of 0.0001 mm? The alternative is to keep 100,000 px/mm and fall back to the slow TypeScript painter above 10,000, which means keeping two paint paths. I recommend the cap. Once you answer, planning needs to be run again, because no checklist exists yet.
+- [x] Done, without a checklist, together with organizing the code by feature. See `docs/interfaces.md` § GLSL.
+
+### Look at the GLSL
+- [!] On your own graphics card, scrub the strain wave full screen, then zoom all the way in on a tooth's edge. Is it smooth, and is the edge clean?
 
 ## Design: make a new spline
 

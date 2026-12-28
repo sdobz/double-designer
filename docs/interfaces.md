@@ -1,10 +1,10 @@
 # Interfaces
 
 Names, signatures and data shapes. For why the layers exist see [architecture.md](architecture.md); for how to change them see
-[design.md](design.md). Relative imports include the extension (`./scalar.ts`), so Node can run `src/sdf` directly.
+[design.md](design.md). Relative imports include the extension (`./graph.ts`), so Node can run `src/sdf` directly.
 Use `import type` for types. No enums, namespaces or constructor parameter properties. Export only what another file imports.
 
-## Scalar graph: `src/sdf/scalar.ts`
+## Scalar graph: `src/sdf/graph.ts`
 
 A graph is a flat list. Each op refers to earlier ops by index, so the list order is a valid evaluation order.
 
@@ -30,9 +30,10 @@ interface OpFields {
 }
 export type OpKind = keyof OpFields;
 export type OpOf<K extends OpKind> = { [P in K]: { kind: P } & OpFields[P] }[K];
-export type ScalarOp = OpOf<OpKind>;
+type ScalarOp = OpOf<OpKind>;
 
 export interface ScalarGraph { readonly ops: readonly ScalarOp[]; readonly output: Ref }
+export type Params = Readonly<Record<string, number>>; // a value for every `param` op, by name
 
 export interface GraphBuilder {
   x(): Ref;
@@ -53,65 +54,46 @@ export interface GraphBuilder {
   build(output: Ref): ScalarGraph;
 }
 export function createGraphBuilder(): GraphBuilder;
+export function constantPerDrawing(graph: ScalarGraph): readonly boolean[]; // per op: doesn't depend on x or y
 ```
 
 Adding an op identical to an earlier one returns the earlier `Ref` (use a `Map` keyed by `JSON.stringify(op)`).
 There is no other simplification. More ops are added when a shape needs them.
 
-## Geometry AST: `src/sdf/geometry.ts`
+## Shapes: `src/sdf/shape.ts` and `src/sdf/shapes.ts`
 
 ```ts
-export type Value = number | { readonly param: string }; // a literal, or a named parameter
-
-interface NodeFields {
-  circle: { readonly radiusMm: Value };                                     // centred on the origin
-  translate: { readonly child: Node; readonly xMm: Value; readonly yMm: Value };
-  union: { readonly a: Node; readonly b: Node };
-  intersection: { readonly a: Node; readonly b: Node };
-  subtract: { readonly a: Node; readonly b: Node };                         // a without b
-  polarRepeat: { readonly child: Node; readonly count: Value };             // copies about the origin; the child sits on +x
-  involuteTooth: { readonly baseRadiusMm: Value; readonly baseHalfAngleRad: Value }; // centred on +x, no tip or root
-  rotate: { readonly child: Node; readonly angleRad: Value };               // counterclockwise about the origin
-  ellipse: { readonly semiMajorMm: Value; readonly semiMinorMm: Value };    // centred on the origin, major axis on x
-  alongEllipse: { readonly child: Node; readonly path: EllipsePath; readonly count: Value; readonly phase: Value };
-}
-export interface EllipsePath { // an ellipse, with the series that turn arc length into angle: see mechanism.md
-  readonly semiMajorMm: Value;
-  readonly semiMinorMm: Value;
-  readonly toArc: Value;
-  readonly toAngle: readonly [Value, Value, Value];
-}
-type NodeKind = keyof NodeFields;
-type NodeOf<K extends NodeKind> = { [P in K]: { readonly kind: P } & NodeFields[P] }[K];
-export type Node = NodeOf<NodeKind>;
-
+// shape.ts
+export interface Shape { lower(p: PointRef, g: GraphBuilder): Ref } // the distance at p in mm, negative inside
+export type Value = number | { readonly param: string };            // a literal, or a named parameter
 export function param(name: string): Value;
-export function circle(radiusMm: Value): Node;
-export function translate(child: Node, xMm: Value, yMm: Value): Node;
-export function union(a: Node, b: Node): Node;
-export function intersection(a: Node, b: Node): Node;
-export function subtract(a: Node, b: Node): Node;
-export function polarRepeat(child: Node, count: Value): Node;
-export function involuteTooth(baseRadiusMm: Value, baseHalfAngleRad: Value): Node;
-export function rotate(child: Node, angleRad: Value): Node;
-export function ellipse(semiMajorMm: Value, semiMinorMm: Value): Node;
-export function alongEllipse(child: Node, path: EllipsePath, count: Value, phase: Value): Node;
-export function lower(node: Node): ScalarGraph;
+export function valueRef(value: Value, g: GraphBuilder): Ref;
+export function lower(shape: Shape): ScalarGraph;
+
+// shapes.ts: the general ones
+export function circle(radiusMm: Value): Shape;                          // centred on the origin
+export function ellipse(semiMajorMm: Value, semiMinorMm: Value): Shape;  // centred on the origin, major axis on x
+export function translate(child: Shape, xMm: Value, yMm: Value): Shape;
+export function rotate(child: Shape, angleRad: Value): Shape;            // counterclockwise about the origin
+export function union(a: Shape, b: Shape): Shape;
+export function intersection(a: Shape, b: Shape): Shape;
+export function subtract(a: Shape, b: Shape): Shape;                     // a without b
+export function polarRepeat(child: Shape, count: Value): Shape;          // copies about the origin; the child sits on +x
+
+// src/strain-wave/tooth.ts and flex-path.ts: shapes only the strain wave uses
+export function involuteTooth(baseRadiusMm: Value, baseHalfAngleRad: Value): Shape; // centred on +x, no tip or root
+export function alongEllipse(child: Shape, path: EllipsePath, count: Value, phase: Value): Shape;
 ```
 
-One typed table holds what is known about each kind, and one generic function dispatches into it without a cast:
+A shape is anything with a `lower`. A study defines its own in its own folder, and they combine with the general ones:
 
 ```ts
-interface Point { x: Ref; y: Ref }
-interface NodeDef<K extends NodeKind> { lower(node: NodeOf<K>, p: Point, g: GraphBuilder): Ref }
-const nodes: { [K in NodeKind]: NodeDef<K> } = { /* one entry per kind */ };
-
-function lowerNode<K extends NodeKind>(node: NodeOf<K>, p: Point, g: GraphBuilder): Ref {
-  return nodes[node.kind].lower(node, p, g);
-}
+const halfPlane: Shape = { lower: (p) => p.x }; // inside where x < 0
+intersection(halfPlane, circle(5));
 ```
 
-If the compiler rejects that call, one commented cast inside `lowerNode` is allowed, and nowhere else.
+Write the formula with 32 bits in mind: subtracting two large, nearly equal numbers loses precision in GLSL. The acceptance test compares
+every shape of every study in `src/studies.ts` with JavaScript, so a formula that is too rough fails there.
 
 - `circle` lowers to `sqrt(x*x + y*y) - radius`.
 - `translate` lowers its child at the point `(x - xMm, y - yMm)`.
@@ -146,7 +128,7 @@ If the compiler rejects that call, one commented cast inside `lowerNode` is allo
 Whether a node's distance is exact is not recorded yet, because nothing reads it before measurement exists. `union`, `intersection`,
 `subtract`, `polarRepeat`, `ellipse` and `alongEllipse` keep the boundary right but not always the distance.
 
-## Design files: `designs/` and `src/mechanism/design.ts`
+## Design files: `designs/` and `src/strain-wave/design.ts`
 
 `designs/baseline.json` is the design the app shows. The values are from [baseline.md](baseline.md) and `designs/attempt.raw.json`.
 
@@ -165,7 +147,6 @@ Whether a node's distance is exact is not recorded yet, because nothing reads it
 ```
 
 ```ts
-// design.ts: pure
 interface Gear {
   readonly teeth: number;
   readonly moduleMm: number;
@@ -203,11 +184,11 @@ Use a type guard `isRecord(value: unknown): value is Record<string, unknown>`, n
 `designs/attempt.outlines.json` holds points on the outlines FreeCAD generated, in mm, for checking only. The app never loads it:
 `{ "flexspline": [[x, y], ...], "circularSpline": [[x, y], ...] }`. See [baseline.md](baseline.md) § Tooth outlines.
 
-## Gears: `src/mechanism/gears.ts`
+## Gears: `src/strain-wave/gears.ts`
 
 ```ts
-export function flexspline(): Node;
-export function circularSpline(): Node;
+export function flexspline(): Shape;
+export function circularSpline(): Shape;
 export function gearParams(design: Design): Params; // for both gears
 ```
 
@@ -233,130 +214,129 @@ The circular spline is a disc with a gear-shaped hole, so both gears use one pri
 
 Tooth and gap are equally wide on the pitch circle, because the baseline has no backlash or shift.
 
-## Backend: `src/sdf/backend.ts` and `src/sdf/typescript.ts`
+## JavaScript: `src/sdf/to-js.ts`
+
+The reference, in 64 bits. Tests, measurement and picking use it.
 
 ```ts
-// backend.ts: types only
-export type Params = Readonly<Record<string, number>>;
-export type Field = (xMm: number, yMm: number) => number;     // negative inside
-export interface Program { bind(params: Params): Field }       // cheap; called whenever a parameter changes
-export interface Backend { compile(graph: ScalarGraph): Program }  // slow; called once per shape
-
-// typescript.ts
-export const typescriptBackend: Backend;
+export type Field = (xMm: number, yMm: number) => number;  // negative inside
+export interface Program { bind(params: Params): Field }    // cheap; called whenever a parameter changes
+export function toJs(graph: ScalarGraph): Program;          // slow; called once per shape
+export function parameterValues(graph: ScalarGraph, refs: readonly Ref[]): (params: Params) => number[];
 ```
 
-The renderer calls a `Field` millions of times a frame, so `compile` generates JavaScript with `new Function` instead of walking
-the graph. For a circle of radius `r` the generated body looks like this:
-
-```js
-const v4 = p["r"];
-return function (x, y) {
-  const v0 = x; const v1 = v0 * v0; const v2 = y; /* ... */ return v6;
-};
-```
-
-- Op `i` becomes `const v<i> = <expression>;`. `constant` and `param` go in the outer scope, everything else in the inner one.
-- A table `{ [K in OpKind]: { scope: "bind" | "point"; js(op: OpOf<K>): string } }` holds the expression for each op.
-  Dispatch as in `lowerNode`. Quote parameter names with `JSON.stringify`.
+- It generates JavaScript with `new Function`: op `i` becomes `const v<i> = <expression>;`, from one table with an entry per op kind.
+- Ops that are constant per drawing run once, in `bind`. The rest run for every point.
 - `bind` throws `Error("missing parameter: <name>")` if the graph uses a parameter that `params` lacks.
+- `parameterValues` gives the values of chosen ops that are constant per drawing. The GLSL generator uses it.
 
-## Rendering: `src/render/`
+## GLSL: `src/sdf/to-glsl.ts`
 
-Pure: writes to a buffer, never touches a canvas. World y points up; pixel y points down.
+For display only.
 
 ```ts
-// view.ts
-export interface View { readonly centerXMm: number; readonly centerYMm: number; readonly pxPerMm: number }
+interface GlslField {
+  readonly source: string;             // the function `float <name>(float x, float y)` and its uniform
+  readonly uniform: string;            // `<name>Values`, a float array
+  values(params: Params): number[];    // what to set it to
+}
+export function toGlsl(graph: ScalarGraph, name: string): GlslField;
+export const glslMath: string;         // goes once before any source
+```
+
+- GLSL has only 32-bit numbers. Whatever is constant per drawing is computed in JavaScript and passed in as a uniform, so changing a
+  parameter never recompiles.
+- `glslMath` has our own `sin`, `cos` and `atan2`. The built-in ones were measured up to 0.006 mm wrong at an outline, and differ per driver.
+- **Tolerance:** within 0.1 mm of an outline, GLSL is within 0.001 mm of JavaScript, and never on the wrong side of an outline further
+  away than that. The machine shop's finest measurement is 0.001 inch, 25 times as much. The worst measured is 0.00002 mm, in Chromium's
+  software renderer.
+
+## Penetration: `src/sdf/penetration.ts`
+
+`penetrationMm(of, into, box, stepMm)`: how far one shape goes into another. See [mechanism.md](mechanism.md) § Overlap.
+
+## Viewer: `src/viewer/`
+
+```ts
+// camera.ts: pure. World y points up; pixel y points down.
+export interface Camera { readonly centerXMm: number; readonly centerYMm: number; readonly pxPerMm: number }
 export interface Size { readonly widthPx: number; readonly heightPx: number }
 export interface Point { readonly xMm: number; readonly yMm: number }
-export function toWorld(view: View, size: Size, xPx: number, yPx: number): Point;
-// xMm = centerXMm + (xPx - widthPx / 2) / pxPerMm
-// yMm = centerYMm - (yPx - heightPx / 2) / pxPerMm
+export const defaultCamera: Camera;  // centre (0, 0), 10 px/mm
+export function toWorld(camera: Camera, size: Size, xPx: number, yPx: number): Point;
+type CameraAction =
+  | { kind: "pan"; dxPx: number; dyPx: number }   // the picture follows the pointer
+  | { kind: "zoom"; size: Size; xPx: number; yPx: number; factor: number };  // the point under the pointer stays put
+export function reduceCamera(camera: Camera, action: CameraAction): Camera;  // pxPerMm is clamped to 0.1 ... 10000
 
-// paint.ts
-export interface Pixels { readonly data: Uint8ClampedArray; readonly width: number; readonly height: number } // fits ImageData
-export interface Fields { readonly a: Field; readonly b: Field; readonly backdrop?: Field }
-export const colors: { background; a; b; overlap; backdrop };  // each `readonly [number, number, number]`
-export function paint(target: Pixels, view: View, fields: Fields): void;
+// scene.ts: what there is to see, and where to look at it from
+type Rgb = readonly [number, number, number];
+interface Layer { readonly shape: Shape; readonly color: Rgb }
+export type Move = (dxMm: number, dyMm: number) => void;
+interface Solid extends Layer { readonly drag?: Move }  // without it, a drag pans
+export interface Scene {
+  readonly solids: readonly Solid[];
+  readonly backdrops: readonly Layer[];
+  readonly params: ReadonlySignal<Params>;              // for every shape
+}
+export interface View { readonly name: string; readonly start: Camera; readonly follow?: ReadonlySignal<Point> }
+export const colors: { background; first; second; overlap; backdrop };
+
+// pick.ts, renderer.ts, viewer.ts
+export function createPicker(scene: Scene): (params: Params, xMm: number, yMm: number) => Move | null;
+export function createRenderer(scene: Scene): Renderer;  // draw(target, camera, params) and dispose()
+export function mountViewer(canvas, scene: Scene, view: View, onError: (message: string | null) => void): () => void;
 ```
 
-`paint` samples each pixel at its centre, `(column + 0.5, row + 0.5)`, and writes opaque RGBA. A point is inside a shape when its
-field is `< 0`. Don't allocate per pixel: compute `xMm` and `yMm` in the loops instead of calling `toWorld` for each.
+A pixel is sampled at its centre, and is inside a shape when the distance is `< 0`. Later layers are in front:
 
 | Color | RGB | Where |
 |---|---|---|
+| `overlap` | 214, 40, 40 | inside two or more solids |
+| a solid's own | `first` is 158, 202, 225 and `second` is 199, 233, 192 | inside that solid only |
+| a backdrop's own | `backdrop` is 217, 217, 217 | inside that backdrop and no solid |
 | `background` | 255, 255, 255 | inside nothing |
-| `a` | 158, 202, 225 | inside `a` only |
-| `b` | 199, 233, 192 | inside `b` only |
-| `overlap` | 214, 40, 40 | inside both `a` and `b` |
-| `backdrop` | 217, 217, 217 | inside `backdrop`, and neither `a` nor `b` |
 
-A backdrop never counts as overlap. Evaluate it only for pixels inside neither `a` nor `b`.
+- **Drawing:** browsers allow only a few WebGL contexts, so all viewers draw on one hidden canvas and copy the result to their own 2D
+  canvas. If the browser takes the context away, the next drawing makes a new one.
+- **Camera:** its centre is relative to `follow`, so a moving point carries the picture with it, and pan and zoom still work.
+- **Repainting:** when the parameters, camera or size change, one animation frame is requested if none is pending.
+- **Dragging:** the primary button drags the front solid under the pointer if it has `drag`, and pans otherwise. The wheel zooms by
+  `Math.exp(-deltaY * 0.001)`.
+- **Size:** one canvas pixel per CSS pixel, kept current by a `ResizeObserver`. It is 0 while collapsed.
 
-## Demos: `src/app/demo.ts` and `src/demos/`
+## Studies: `src/workspace/study.ts` and `src/studies.ts`
 
-The shell and the viewport know a demo only through these types. Only `main.tsx` imports from `src/demos/`.
+A study is something the user opens to look at, move and measure. The app knows it only through these types.
 
 ```ts
-// src/app/demo.ts: types only
-export type Move = (dxMm: number, dyMm: number) => void;
-export interface Motion {
-  readonly angleRad: Signal<number>;          // the wave generator's angle, 0 ... 2π; the scrubber writes it
-  readonly tooth: ReadonlySignal<Point>;      // where the followed tooth is at that angle
-}
-export interface Shape {
-  readonly fields: ReadonlySignal<Fields>;    // a new value whenever the design or the angle changes
-  readonly motion?: Motion;                   // only for shapes that move
-  grab(xMm: number, yMm: number): Move | null; // what a drag from this point moves; null means the drag pans
-}
-export interface Demo { readonly name: string; createShape(): Shape }
-
-// src/demos/registry.ts
-export const demos: readonly Demo[]; // Circles (createCircles), Gears (createGears), Strain wave (createStrainWave)
-
-// src/demos/strain-wave.ts
-export function createStrainWave(): Shape; // a: flexed flexspline, b: circular spline, backdrop: wave generator
-
-// src/demos/gears.ts
-export function createGears(): Shape; // a: flexspline, b: circular spline
-
-// src/demos/circles.ts
-export type DiscId = "a" | "b";
-interface Disc { readonly xMm: number; readonly yMm: number; readonly radiusMm: number }
-export type Design = Readonly<Record<DiscId, Disc>>;
-type DesignAction = { kind: "moveDisc"; id: DiscId; dxMm: number; dyMm: number };
-export const initialDesign: Design;  // a: (-6, 0) radius 10; b: (6, 0) radius 10
-export function reduceDesign(design: Design, action: DesignAction): Design;
-export function compileDiscs(backend: Backend): Readonly<Record<DiscId, Program>>;
-export function designParams(design: Design): Params;
-export function pickDisc(a: Field, b: Field, xMm: number, yMm: number): DiscId | null;  // b wins where both are hit
-export function createCircles(): Shape;
+export interface Slider { label: string; value: Signal<number>; min: number; max: number; step: number; unit: string }  // all readonly
+export interface StudyContent { scene: Scene; views: readonly View[]; sliders: readonly Slider[] }                       // all readonly
+export interface Study { readonly name: string; open(): StudyContent }  // fresh state each time
 ```
 
-- Parameters are named `a.xMm`, `a.yMm`, `a.radiusMm`, and the same for `b`. Each disc is
-  `translate(circle(param("a.radiusMm")), param("a.xMm"), param("a.yMm"))`.
-- `createCircles` compiles once, holds the design in a `signal`, and makes `fields` a `computed` that only calls `bind`.
-  `grab` uses `pickDisc`, and returns a function that dispatches `moveDisc` for that disc.
-- `createGears` imports `designs/baseline.json`, passes it through `parseDesign`, and compiles and binds both gears once. `fields` is a
-  `signal` that never changes, and `grab` always returns `null`, so a drag pans. The undeformed gears really do overlap in places.
-  It stays as the reference that is checked against FreeCAD.
-- `createStrainWave` parses the same design. It compiles the three shapes once, and binds the circular spline once. `angleRad` is a
-  `signal(0)`. A `computed` merges `gearParams`, `flexParams` (both computed once) and `angleParams(design, angleRad.value)`; `fields` and
-  `tooth` (`toothPose(params, 0)`) are `computed` from it. `grab` always returns `null`.
+To add one, write it in its subject's folder and list it in `src/studies.ts`. `open` returns plain descriptions: a study never compiles
+or draws anything itself.
 
-## Needs: `src/app/needs.ts` and `src/app/context.tsx`
+- `circles` (`src/circles/study.ts`): two discs of radius 10 at (-6, 0) and (6, 0). Dragging one moves it.
+- `gears` (`src/strain-wave/studies.ts`): both gears of `designs/baseline.json`, undeformed. They really do overlap in places. It stays as
+  the reference that is checked against FreeCAD.
+- `strainWave` (same file): the flexed flexspline, the circular spline, and the wave generator as backdrop. The slider holds the angle in
+  degrees, and a second view named "Tooth" follows tooth 0.
+
+## Workspace: `src/workspace/`
 
 How [ui.md](ui.md) § Needs are typed is written. Panels and workspaces are both `Mountable`.
 
 ```ts
-// needs.ts: pure, type imports only
+// needs.ts
 interface Values { // every context key, and the type of its value
-  readonly demos: readonly Demo[];
-  readonly openDemo: (demo: Demo) => void;
-  readonly demo: Demo;
-  readonly shape: Shape;
-  readonly motion: Motion;
+  readonly studies: readonly Study[];
+  readonly openStudy: (study: Study) => void;
+  readonly study: Study;
+  readonly scene: Scene;
+  readonly view: View;
+  readonly slider: Slider;
 }
 export type Key = keyof Values;
 export type Available = Partial<Values>;
@@ -367,12 +347,26 @@ export interface Mountable<N extends Key, W extends Key = never> {
   readonly wants?: readonly W[];
   readonly component: (given: Given<N, W>) => ComponentChildren;
 }
-export function mountable<N extends Key, W extends Key = never>(item: Mountable<N, W>): Mountable<N, W>; // returns item; infers N and W
-export function mount<N extends Key, W extends Key = never>(item: Mountable<N, W>, available: Available): ComponentChildren;
+export function mountable(item: Mountable<N, W>): Mountable<N, W>; // returns item; infers N and W
+export function mount(item: Mountable<N, W>, available: Available): ComponentChildren;
 
 // context.tsx: the only file that reads the preact context
 export function Provide(props: { values: Available; children: ComponentChildren }): JSX.Element; // merges values over the inherited ones
-export function Mount<N extends Key, W extends Key = never>(props: { item: Mountable<N, W> }): ComponentChildren;
+export function Mount(props: { item: Mountable<N, W> }): ComponentChildren;
+
+// layout.ts: pure. Which columns exist, and which one is collapsed. At most one is, so both never can be.
+export type ColumnId = "studies" | "study";
+export interface Layout { readonly study: Study | null; readonly collapsed: ColumnId | null }
+export type LayoutAction = { kind: "openStudy"; study: Study } | { kind: "toggle"; column: ColumnId };
+export const initialLayout: Layout;  // { study: null, collapsed: null }
+export function canToggle(layout: Layout, column: ColumnId): boolean;
+export function reduceLayout(layout: Layout, action: LayoutAction): Layout;
+
+// study-list.tsx, view-panel.tsx, slider-panel.tsx, shell.tsx
+export const studyListPanel;  // mountable: name "StudyList", needs ["studies", "openStudy"]
+export const viewPanel;       // mountable: name "View", needs ["scene", "view"]
+export const sliderPanel;     // mountable: name "Slider", needs ["slider"]
+export function Shell(props: { studies: readonly Study[] }): JSX.Element;
 ```
 
 - `mount` throws `Error("<name> is missing needs: <key>, <key>")`, listing every required key whose value is `undefined`, in
@@ -380,66 +374,12 @@ export function Mount<N extends Key, W extends Key = never>(props: { item: Mount
   One commented cast to `Given<N, W>` is allowed inside `mount`, and nowhere else.
 - `Mount` returns `mount(item, useContext(...))`. The component's hooks therefore belong to that `Mount`, so an `item` must not change
   in place.
-
-## App: `src/app/`
-
-```ts
-// layout.ts: pure. Which columns exist, and which one is collapsed. At most one is, so both never can be.
-type ColumnId = "demos" | "demo";
-interface Layout { readonly demo: Demo | null; readonly collapsed: ColumnId | null }
-type LayoutAction = { kind: "openDemo"; demo: Demo } | { kind: "toggle"; column: ColumnId };
-export const initialLayout: Layout;  // { demo: null, collapsed: null }
-export function canToggle(layout: Layout, column: ColumnId): boolean;
-export function reduceLayout(layout: Layout, action: LayoutAction): Layout;
-
-// state.ts: pure
-export type ViewAction =
-  | { kind: "pan"; dxPx: number; dyPx: number }   // the picture follows the pointer
-  | { kind: "zoom"; size: Size; xPx: number; yPx: number; factor: number };  // the point under the pointer stays put
-export const initialView: View;      // centre (0, 0), 10 px/mm
-export function reduceView(view: View, action: ViewAction): View;  // pxPerMm is clamped to 0.1 ... 100000
-
-// viewport.ts: the canvas
-export function mountViewport(
-  canvas: HTMLCanvasElement, shape: Shape, start: View, anchor: ReadonlySignal<Point>,
-): () => void;  // returns a function that undoes everything
-
-// viewport-panel.tsx, tooth-panel.tsx, scrub-panel.tsx, demo-list.tsx, shell.tsx
-export const viewportPanel;  // mountable: name "Viewport", needs ["shape"]
-export const toothPanel;     // mountable: name "Tooth", needs ["shape", "motion"]
-export const scrubPanel;     // mountable: name "Scrub", needs ["motion"]
-export const demoListPanel;  // mountable: name "DemoList", needs ["demos", "openDemo"]
-export function Shell(props: { demos: readonly Demo[] }): JSX.Element;
-```
-
-- `canToggle` is true for the collapsed column, and for an expanded one only if a demo is open and nothing is collapsed.
+- `canToggle` is true for the collapsed column, and for an expanded one only if a study is open and nothing is collapsed.
 - `toggle` returns the same layout when `canToggle` is false. Otherwise it expands the column if it is collapsed, and collapses it if not.
-- `openDemo` with no demo open sets the demo and collapses `"demos"`. With one open it sets the demo and keeps `collapsed`, except
-  that a collapsed `"demo"` expands.
-- `mountViewport` holds three separate signals: view, size, and drag (`null`, or a `Move | null` from `shape.grab` with the last
-  pointer position). It knows nothing about discs.
-- The view signal starts at `start`, and its centre is relative to `anchor`. A `computed` named `shown` adds the anchor to the centre.
-  Painting and `shape.grab` use `shown`; `reduceView` works on the relative view. So a moving anchor carries the picture with it, and
-  pan and zoom still work while following.
-- An `effect` reads `shape.fields`, view and size, and requests one animation frame if none is pending. The frame paints into an
-  `ImageData` (kept until the size changes) and calls `putImageData`.
-- The primary button drags what `shape.grab` returns for the point under the pointer, or pans if that is `null`. Capture the pointer. `pointerup` and `pointercancel`
-  end the drag. The wheel zooms by `Math.exp(-deltaY * 0.001)`; its listener is `{ passive: false }` and calls `preventDefault`.
-- The canvas fills its panel, with one canvas pixel per CSS pixel. A `ResizeObserver` keeps the size current. It is 0 while collapsed.
-- `viewportPanel` renders `<canvas aria-label="Viewport" />`, and calls `mountViewport` from an effect hook that depends on `shape`. It passes
-  `initialView` and an anchor that stays at (0, 0), a module constant.
-- `toothPanel` is the same with `<canvas aria-label="Tooth" />`, the anchor `motion.tooth`, and a start of centre (0, 0) at 100 px/mm.
-- `scrubPanel` renders the markup below. `degrees` is `(motion.angleRad.value * 180 / Math.PI).toFixed(1)`. `onInput` sets
-  `motion.angleRad.value` to `event.currentTarget.valueAsNumber * Math.PI / 180`.
-
-  ```tsx
-  <div class="scrub">
-    <input type="range" aria-label="Wave generator angle" min="0" max="360" step="0.1" value={degrees} onInput={onInput} />
-    <output>{degrees}°</output>
-  </div>
-  ```
-- `demoListPanel` renders one `<button type="button">` per demo, showing its name. Clicking it calls `openDemo(demo)`.
-- `main.tsx` renders `<Shell demos={demos} />` into `#app`.
+- `openStudy` with no study open sets the study and collapses `"studies"`. With one open it sets the study and keeps `collapsed`, except
+  that a collapsed `"study"` expands.
+- `viewPanel` is a canvas whose `aria-label` is the view's name. If drawing fails it also shows `Can't draw: <reason>` with `role="alert"`.
+- `sliderPanel` is a range input labelled `slider.label`, and an `<output>` with the value and unit, to as many decimals as `step` has.
 
 ### Shell markup
 
@@ -456,31 +396,14 @@ export function Shell(props: { demos: readonly Demo[] }): JSX.Element;
   the content.
 - Collapsed content stays mounted and is only hidden, so no work is lost.
 - When a column collapses while the focus is inside its content, a `useLayoutEffect` on `expanded` focuses its rail.
-- `Shell` renders `<main>` with `<Provide values={{ demos, openDemo }}>` around both columns. The first is titled `Design Selection`
-  and mounts `demoListPanel`. The second exists only while `layout.demo` is not null. It is titled with the demo's name, provides
-  `demo` (that `Provide` carries `key={layout.demo.name}`), and mounts `demoWorkspace`.
-- `demoWorkspaceMount`, private to `shell.tsx`, is a mountable: name `Demo`, needs `["demo"]`; its component makes the shape once with
-  `useMemo(() => demo.createShape(), [demo])`, provides `shape` and `motion` (`shape.motion`, possibly undefined), and renders the markup
-  below. The two extra panels exist only when their need is met; the shell doesn't ask which demo it is.
+- `Shell` renders `<main>` with `studies` and `openStudy` provided around both columns. The first is titled `Design Selection` and mounts
+  `studyListPanel`. The second exists only while a study is open. It is titled with the study's name and provides `study`, keyed by the name.
+- The study's workspace calls `study.open()` once, provides `scene`, and mounts one `viewPanel` per view, side by side, with one
+  `sliderPanel` per slider under them. The shell never asks which study it is.
 
-```tsx
-<div class="demo">
-  <div class="views">
-    <Mount item={viewportPanel} />
-    {shape.motion !== undefined && <Mount item={toothPanel} />}
-  </div>
-  {shape.motion !== undefined && <Mount item={scrubPanel} />}
-</div>
-```
+The styles are in `index.html`. `.content` must not set `display`, which would defeat `hidden`. Focused buttons keep a visible outline.
 
-The styles are in `index.html`: `main` is a flex row. `.workspace` is a flex row with `flex: 1 1 0; min-width: 0`, and `.collapsed` has
-`flex: 0 0 48px`. `.rail` has `flex: 0 0 48px`, `box-sizing: border-box` and `writing-mode: vertical-rl`. `.content` has
-`flex: 1 1 0; min-width: 0; overflow: auto`, and must not set `display`, which would defeat `hidden`. Focused buttons keep a visible outline.
-`.demo` is a flex column with `height: 100%`. `.views` is a flex row with `flex: 1 1 0; min-height: 0`, and `.views canvas` has
-`flex: 1 1 0; min-width: 0`, so two canvases share the width equally. `.scrub` is a flex row with `flex: 0 0 auto; gap: 8px; padding: 8px`.
-Its input has `flex: 1 1 0; min-width: 0`, and its output `flex: 0 0 4em`.
-
-Design and view are not saved yet, so a reload resets both.
+Studies and cameras are not saved yet, so a reload resets both.
 
 ## Tooling
 
@@ -502,32 +425,9 @@ Chromium.
 `build/check/<step>.log`. It prints `ok <step>` for each, then `CHECK PASS`. At the first failure it prints the last 30 lines of the log,
 then `CHECK FAIL <step>`, and exits 1.
 
-`.dependency-cruiser.cjs` is an allow-list, so npm packages and Node built-ins are also refused in every layer except `app`:
+`.dependency-cruiser.cjs` checks four rules:
 
-```js
-const layers = {
-  sdf: ["sdf"],
-  mechanism: ["mechanism", "sdf"],
-  measure: ["measure", "mechanism", "sdf"],
-  principles: ["principles", "measure", "mechanism", "sdf"],
-  render: ["render", "sdf"],
-};
-
-module.exports = {
-  forbidden: [
-    ...Object.entries(layers).map(([layer, allowed]) => ({
-      name: `${layer}-imports`,
-      severity: "error",
-      from: { path: `^src/${layer}/` },
-      to: { pathNot: `^(src/(${allowed.join("|")})/|node_modules/vitest/)` },
-    })),
-    { name: "no-circular", severity: "error", from: {}, to: { circular: true } },
-    { name: "demos-only-from-main", severity: "error", from: { path: "^src/", pathNot: "^src/(demos/|app/main\\.tsx$)" }, to: { path: "^src/demos/" } },
-  ],
-  options: {
-    doNotFollow: { path: "node_modules" },
-    tsPreCompilationDeps: true,
-    tsConfig: { fileName: "tsconfig.json" },
-  },
-};
-```
+- `src/sdf` imports nothing from outside itself;
+- `src/viewer` doesn't import `src/workspace`;
+- `src/sdf`, `src/viewer` and `src/workspace` import no subject, such as `src/strain-wave`;
+- there are no import cycles.

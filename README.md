@@ -5,7 +5,7 @@ A browser tool for looking at, and then designing, strain wave gear teeth. Shape
 1. Reproduce an existing design (involute teeth, elliptical wave generator), scrub it, and see overlap in red.
 2. Describe what a good tooth does as geometric principles, and use them to design a new spline.
 
-- [docs/architecture.md](docs/architecture.md): how it fits together, and why
+- [docs/architecture.md](docs/architecture.md): how it fits together, the folders, and why
 - [docs/design.md](docs/design.md): code patterns, and rules for changing code
 - [docs/interfaces.md](docs/interfaces.md): names, signatures and data shapes, and the tooling
 - [docs/baseline.md](docs/baseline.md): the existing design we validate against

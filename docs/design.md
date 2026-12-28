@@ -8,38 +8,42 @@ changing existing code part of the job.
 
 | Change | Goes in | Should not touch |
 |---|---|---|
-| New shape or combinator | one geometry node definition | backends, UI |
-| New scalar operation (rare) | the op union, then every backend | geometry nodes, except those using it |
-| New backend | one module implementing `Backend` | geometry, mechanism |
-| New tooth or wave generator | a function returning AST | renderer, measurements |
-| New mechanism model | a function `(design, angle) -> AST` | shapes, backends |
-| New measurement | a pure function over evaluators | UI, mechanism |
+| New shape for one study | that study's folder | `src/sdf`, `src/viewer`, `src/workspace` |
+| New general shape or combinator | a function in `src/sdf/shapes.ts` | backends, UI |
+| New scalar operation (rare) | the op union, then every backend | shapes, except those using it |
+| New backend | one module in `src/sdf` | shapes, studies |
+| New study | its subject's folder, and one line in `src/studies.ts` | `src/viewer`, `src/workspace` |
+| New mechanism model | a shape and a function `(design, angle) -> Params` | `src/sdf` |
+| New measurement | a pure function over fields | UI, studies |
 | New principle relation | one relation definition | the evaluation loop, drawing code for other relations |
-| New UI control | a component and a state action | everything under `src/sdf` and `src/mechanism` |
+| New UI control | a component in `src/workspace` | `src/sdf` and the subjects |
 
 If a change doesn't fit its row, the boundary is wrong. Fix the boundary first, in its own commit, then make the change.
 
 ## Patterns
 
-**Closed unions, one definition per kind.** AST nodes, scalar ops, principles and actions are discriminated unions.
-Everything known about a kind lives in one typed table entry, so a missing case is a compile error, not a runtime default:
+**Closed unions, one definition per kind.** Scalar ops, principles and actions are discriminated unions. Everything known about a kind
+lives in one typed table entry, so a missing case is a compile error, not a runtime default:
 
 ```ts
-const nodes: { [K in Node["kind"]]: NodeDef<Extract<Node, { kind: K }>> } = {
-  circle: { exact: true, lower: (n, p, g) => g.sub(g.hypot(p.x, p.y), n.radius) },
+const ops: { [K in OpKind]: (op: OpOf<K>) => string } = {
+  add: (op) => `(v${op.a} + v${op.b})`,
   // ...
 };
 ```
 
-No `default:` branches over our own unions, and no `if (node.kind === "gear")` outside the table.
+No `default:` branches over our own unions, and no `if (op.kind === "sqrt")` far from the table.
+
+**Shapes are open.** Studies bring their own geometry, so a shape is an interface, not a union. It may only use the scalar operations,
+which is why every backend can run it.
 
 **Composition over options.** A rounded, rotated tooth is `rotate(offset(tooth, r), a)`, not `tooth({ round: r, angle: a })`.
 A boolean parameter that changes what a function does is two functions.
 
-**Interpreter with interchangeable backends.** Callers depend on the `Backend` interface, never on a specific backend.
-One shared test suite runs against every backend. A fix for one backend's quirk stays inside that backend.
+**Interchangeable backends.** Every backend reads the same scalar graph and none of them knows about shapes. JavaScript is the reference,
+and the others are compared with it on the same points. A fix for one backend's quirk stays inside that backend.
 
-**Pure core, thin shell.** `src/sdf`, `src/mechanism` and `src/measure` are pure functions: no DOM, clock, files or globals.
+**Pure core, thin shell.** `src/sdf` and the subjects, apart from their studies, are pure functions: no DOM, clock, files or globals.
 Canvas, URL, storage and animation frames live at the edge. An animation frame only advances the angle.
 
 **State goes one way.** Action, reducer, new immutable state, derived values, view. Derived values are computed, and may be
@@ -58,11 +62,9 @@ silence errors, or optional fields meaning "old format".
 
 ## Dependency direction
 
-    app -> render -> sdf
-    app -> measure -> mechanism -> sdf
-    app -> principles -> measure
+    studies -> strain-wave, circles -> workspace -> viewer -> sdf
 
-Arrows never reverse. `sdf` imports nothing from the project. `tools/check` enforces this.
+Any folder may import from one further right, never the other way. `tools/check` enforces this.
 
 ## Changing code
 

@@ -9,14 +9,14 @@ Workspaces are largely independent and tend to entirely encapsulate child contex
 For a worked example:
 
 1. The user opens this codebase. They see the "Design Selection" workspace, as a "single column" occupying their whole screen
-2. The user selects the "sdf rendering demo" button, which opens the "SDF Demo" workspace with the two circle sdf demo open. The Design Selection workspace collapses into a narrow fixed width vertical column on the left.
-3. The user interacts with the sdf demo.
+2. The user selects the "Circles" button, which opens the "Circles" workspace with the two circles open. The Design Selection workspace collapses into a narrow fixed width vertical column on the left.
+3. The user interacts with the study.
 4. The user expands the Design Selection workspace, making a 50-50 split.
-5. The user selects a different demo. The SDF demo workspace immediately switches.
-6. The user opens a property pane in the SDF demo. A property tuning workspace opens, the Design selection workspace collapses.
+5. The user selects a different study. The study workspace immediately switches.
+6. The user opens a property pane in the study. A property tuning workspace opens, the Design selection workspace collapses.
 7. The user tunes the properties and sees live updates.
 8. The user expands the design selection workspace, and collapses the property tuning workspace
-9. The user selects a different SDF demo. The property pane is no longer contextually relevant, so it closes.
+9. The user selects a different study. The property pane is no longer contextually relevant, so it closes.
 
 Derived principles:
 
@@ -31,11 +31,11 @@ Derived principles:
 
 ## One application
 
-There is one entrypoint. Experiments are ordinary content: a **demo** is a registry entry (a name and what its workspace
-shows), and the Design Selection workspace lists the registry.
+There is one entrypoint. Experiments are ordinary content: a **study** is a subject opened to look at, move and measure. It has a name
+and describes its scene, views and sliders. The Design Selection workspace lists the studies.
 
-- Demos import application components. Components never import demos.
-- The shell has no special cases for particular demos.
+- Studies import application types. The application never imports a study, except for the list in `src/studies.ts`.
+- The shell has no special cases for particular studies.
 - A failure in one workspace is shown there, and leaves the others working.
 - An experiment ends: it is promoted, deleted, or deliberately kept as a reference.
 
@@ -93,36 +93,34 @@ go away. Mounting something whose required needs are unmet is a bug, and fails l
 ## Current outline
 
 ```
-workspace Demos                       the root, titled "Design Selection"
-  panel DemoList: choose what to work on
-    needs    demos, openDemo           from the shell
-    provides demo
-    does     open demo
+workspace Studies                     the root, titled "Design Selection"
+  panel StudyList: choose what to work on
+    needs    studies, openStudy        from the shell
+    provides study
+    does     open study
 
-workspace Demo
-  child of  Demos
-  opens on  open demo
-  needs     demo                      its name is the title
-  provides  shape, and motion if the shape moves
-  panel Viewport: see and manipulate the shape
-    needs    shape
-    does     pan, zoom, drag where the shape allows
-  panel Tooth: watch one tooth up close
-    needs    shape, motion
-    does     pan and zoom around the followed tooth
-  panel Scrub: choose the wave generator's angle
-    needs    motion
-    does     set angle
+workspace Study
+  child of  Studies
+  opens on  open study
+  needs     study                     its name is the title
+  provides  scene
+  panel View: see and manipulate the scene      one per view of the study
+    needs    scene, view
+    does     pan, zoom, drag where the scene allows
+  panel Slider: choose one value                one per slider of the study
+    needs    slider
+    does     set value
 ```
 
-A panel whose needs aren't met isn't there. Viewport and Tooth sit side by side, with Scrub under both.
+Views sit side by side, with the sliders under them. A view may follow a moving point.
 
-Demos: `Circles`, `Gears`, `Strain wave`. Only Strain wave moves. In it and in Gears there is nothing to drag, so every drag pans.
+Studies: `Circles`, `Gears`, `Strain wave`. Strain wave has a second view, "Tooth", that follows one tooth, and a slider for the wave
+generator's angle. In it and in Gears there is nothing to drag, so every drag pans. If a view can't draw, it says why in its place.
 
 ## Open
 
-- A failure in one workspace is not contained yet. Add that with the first demo that can fail.
+- A view that fails to draw says so, and the rest keeps working. A study that fails to open is not contained yet.
 
 - How several children of one workspace share the screen. To start: the others collapse to strips, in the order opened.
 - Whether a collapsed workspace ever needs a richer summary, for controls an open child depends on.
-- `design.md` puts selection in the URL. Decide whether that means the chosen demo only, or highlighted objects too.
+- `design.md` puts selection in the URL. Decide whether that means the chosen study only, or highlighted objects too.
