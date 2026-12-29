@@ -1,7 +1,8 @@
 // An experiment with its parameters filled in.
 import { channels, type Channel } from "./channels.ts";
-import type { ControlSettings } from "./driver.ts";
-import { groupField, numberField, textField, type Fields } from "./markdown.ts";
+import type { ControlSettings } from "./control.ts";
+import type { Inputs } from "./inputs.ts";
+import { numberField, textField, type Fields } from "./markdown.ts";
 
 interface Step {
   readonly phase: string;
@@ -36,16 +37,15 @@ function steps(experiment: Fields, name: string, values: Fields): Step[] {
   }));
 }
 
-// Both arguments are frontmatter. Every parameter the experiment names must be given, and no others.
-export function fillIn(experiment: Fields, procedure: Fields): Procedure {
-  const values = groupField(procedure, "values");
+// Every parameter the experiment names must be given, and no others.
+export function fillIn(inputs: Pick<Inputs, "experiment" | "parts" | "values">): Procedure {
+  const { values, experiment: { fields: experiment }, parts: { drive } } = inputs;
   const wanted = experiment.parameters;
   if (!Array.isArray(wanted)) throw new Error("parameters must be a list of names");
   for (const name of wanted) numberField(values, String(name));
   for (const name of Object.keys(values)) if (!wanted.includes(name)) throw new Error(`${name} is not a parameter of the experiment`);
   if (!Array.isArray(experiment.needs)) throw new Error("needs must be a list of channels");
-  for (const name of experiment.needs) if (!channels.includes(name as Channel)) throw new Error(`no machine has a channel ${String(name)}`);
-  const control = groupField(procedure, "control");
+  for (const name of experiment.needs) if (!channels.includes(name as Channel)) throw new Error(`no assembly has a channel ${String(name)}`);
   const passes = numberField(values, "passes");
   const sampleS = numberField(values, "sampleS");
   if (!Number.isInteger(passes) || passes < 1) throw new Error("passes must be a whole number of at least 1");
@@ -57,10 +57,10 @@ export function fillIn(experiment: Fields, procedure: Fields): Procedure {
     passes,
     sampleS,
     control: {
-      velocityGainNmPerRevS: numberField(control, "velocityGainNmPerRevS"),
-      velocityIntegratorGainNmPerRev: numberField(control, "velocityIntegratorGainNmPerRev"),
-      currentLimitA: numberField(values, "currentLimitA"),
-      motorTemperatureLimitC: numberField(values, "motorTemperatureLimitC"),
+      velocityGainNmPerRevS: numberField(drive.fields, "velocityGainNmPerRevS"),
+      velocityIntegratorGainNmPerRev: numberField(drive.fields, "velocityIntegratorGainNmPerRev"),
+      currentLimitA: numberField(drive.fields, "currentLimitA"),
+      motorTemperatureLimitC: numberField(drive.fields, "motorTemperatureLimitC"),
     },
   };
 }

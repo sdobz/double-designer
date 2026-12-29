@@ -1,21 +1,20 @@
 # Lab
 
-Descriptions of the physical and simulated work, kept as flat files apart from the application so they can move to their own repo. The words
-are defined in [docs/manufacturing-workflow.md](../docs/manufacturing-workflow.md).
+One folder per assembly, kept as flat files apart from the application so they can move to their own repo. The words are defined in
+[docs/manufacturing-workflow.md](../docs/manufacturing-workflow.md).
 
 Rules:
 
-- Nothing here imports code. Studies are code, in the application; what they conclude is kept here. The application and the test rig read these files, never the other way round.
-- Files refer to each other by relative path.
-- Configurations are Markdown. The frontmatter holds the parameters, with units in their names, and the text says why.
+- Nothing here imports code. The application and the test rig read these files, never the other way round.
+- Values are in YAML frontmatter, with units in their names. The text below says why.
+- A procedure names files without their folder or ending: `reducer: half-path-swap` is `parts/reducer/half-path-swap.md`.
+- Conclusions aren't kept: run the study again. Decisions based on them go in the text of the file they changed.
 
-| Folder | Holds |
+| In `actuator/` | Holds |
 |---|---|
-| `machines/` | what goes in and comes out, and the parts every build shares |
-| `configurations/` | one set of a design's parameters, with reasons |
-| `prototypes/`, `simulations/` | one build of a configuration, physical or digital |
-| `assumptions/` | what a simulation has to guess |
-| `fixtures/` | what a machine is tested with |
-| `experiments/`, `procedures/` | a method, and the method filled in for one subject |
-| `trials/` | one folder per trial: `procedure.md` as it was, `metadata.json`, and `signals.jsonl` |
-| `conclusions/` | what a study found, printed by its tool |
+| `assembly.md` | what goes in and comes out, and which parts it has |
+| `parts/<part>/` | the configurations of each part. `variant` says which code implements it, where there is a choice |
+| `control/` | the configurations of the control: `variant: simulated` or `variant: odrive` |
+| `experiments/` | a setup and its steps, and the parameters they leave open |
+| `procedures/` | an experiment's parameters filled in, with the parts and control to use |
+| `trials/` | one folder per trial: `trial.json`, with a copy of every input, and `signals.jsonl` |

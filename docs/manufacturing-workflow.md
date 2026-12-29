@@ -5,75 +5,91 @@ Milestone 04b gave us a proposed tooth. Next, the software has to help build and
 The loop: configure, export, build, drive, compare with a simulation, and change the configuration. The long-term goal is a digital double:
 a simulation close enough to the prototype that we can trust it before cutting metal.
 
-The code should be **organized** like a design tool, with clean boundaries, without the browser becoming a general design tool. Things are
-specific to one reducer for now, and composed later.
+Each machine is an **assembly** with its own simulator. There is no general simulator that assembles itself from descriptions: assemblies share
+code, not data. The actuator is the first one.
 
 ## Words
 
-| Word | Meaning | Here |
+| Word | Meaning | In the actuator |
 |---|---|---|
-| **Machine** | The boundary: what goes in, what comes out, and nothing about how | an actuator: motor, drive and reducer |
-| **Control** | The part of a machine that turns a setpoint into motor current | the ODrive Micro, and its gains |
-| **Design** | One way to implement a machine. Declares its parameters and parts | involute strain wave; half-path strain wave |
-| **Configuration** | One set of values for a design's parameters, with the reasons for them | [involute-printed.md](../lab/configurations/involute-printed.md), [half-path-swap.md](../lab/configurations/half-path-swap.md) |
-| **Part** | A piece of a design that can be made, with an undeformed profile | flexspline, ring, wave generator |
-| **Prototype** | A physical instance of a configuration that can be driven, with what it's made of and what it measures | the printed reducer |
-| **Simulation** | A digital instance of a configuration that can be driven the same way | to be built |
-| **Experiment** | An abstract test method: the steps, the parameters it leaves open, what it needs from a machine, and what it records | slow raise and lower |
-| **Procedure** | An experiment with every parameter filled in, including which prototype or simulation it is for | 10°/s, clamped at 10 inches, the simulated involute reducer |
-| **Trial** | One execution of a procedure, and the data it recorded | `runs/20260318-155025` |
-| **Fixture** | What a machine is tested with | the tube and slug of [test-stand.md](test-stand.md) |
-| **Assumptions** | What a simulation has to guess. Simulations that are compared share them | greased ABS |
-| **Study** | A question with declared inputs, and the views or numbers that answer it | friction loss; is A better than B; does it overlap |
-| **Conclusion** | What a study found, and exactly which inputs it used | |
+| **Assembly** | The machine: its parts, what goes in and what comes out. Also the scope of one simulator | motor, drive and reducer |
+| **Part** | Something that can be swapped on its own | the reducer |
+| **Variant** | One way to implement a part or the control, in code | involute, half path |
+| **Configuration** | The values that characterize a variant, with the reasons for them | [involute-printed.md](../lab/actuator/parts/reducer/involute-printed.md), [half-path-swap.md](../lab/actuator/parts/reducer/half-path-swap.md) |
+| **Control** | How an assembly is operated and read. Its variants are the simulation and the hardware | [abs-greased.md](../lab/actuator/control/abs-greased.md), [involute-1.md](../lab/actuator/control/involute-1.md) |
+| **Experiment** | A setup and its steps, the parameters it leaves open, and the channels it needs | slow raise and lower, with a weight |
+| **Procedure** | Those parameters filled in, with a configuration for every part and for the control | 10°/s, clamped at 10 inches, half path, simulated |
+| **Trial** | One execution of a procedure: the data, and a copy of every input | `lab/actuator/trials/half-path-simulated` |
+| **Study** | A question about trials or configurations, answered in code | friction loss; is A better than B; does it overlap |
+| **Conclusion** | What a study found. Derived, so it isn't kept | |
 
-Collecting data and drawing conclusions are separate. Experiments don't know which studies will use their trials, and studies don't know
-which experiment made them:
+    Experiment + values + parts + control = Procedure
+    Procedure, executed                   = Trial
+    Study(trials or configurations)       = Conclusion
 
-    Experiment + parameters + prototype or simulation = Procedure
-    Procedure, executed                               = Trial
-    Study + trials or configurations                  = Conclusion
+- **Different code is a new variant. Different numbers are a new configuration.** Versions of either are git's job.
+- **A part may have several pieces.** The cup, ring and wave generator of a reducer depend on each other, so they are one part. Pieces matter for
+  export.
+- **An experiment only sees the control.** It can't tell a simulation from a prototype.
+
+### Where a value goes
+
+| Value | Goes in | Because |
+|---|---|---|
+| Teeth, wall, clearance, torque constant, gains, limits | the part's configuration | it describes what we make, buy or set |
+| Friction, tooth stiffness, drag, inertia | the simulated control's configuration | it is what we believe about the whole assembly |
+| Encoder zero and direction, what is fitted, build notes | the hardware control's configuration | it describes one build |
+| Weight, balance point, clamp, speed, passes | the procedure | the experiment asks for it |
+
+**The simulated control belongs to its assembly.** Its guesses are fitted to the parts working together, so they mean nothing without them, and there
+is no simulation apart from particular parts. This keeps the two halves of the loop apart:
+
+- **Fitting** changes the control's configuration, until the simulation agrees with the prototype.
+- **Improving** changes a part's configuration, to decide what to build next.
+
+A digital double is then two procedures that differ only in their control. Fit on some trials, and test on others.
 
 ### The interfaces
 
 ```ts
-interface Experiment { parameters: Parameter[]; needs: Channel[]; records: Channel[]; phases: Phase[] }
-interface Procedure  { experiment: Experiment; values: Values; subject: Prototype | Simulation }
-interface Trial      { procedure: Procedure; conditions: Conditions; signals: Signal[] }
-interface Study      { needs: Needs; answer(input: Input): Conclusion }
+interface Control { start(settings): Promise<Reading>; step(command, seconds): Promise<Reading>; stop(): Promise<void> }
+interface Configuration { name: string; fields: Fields }
+interface Inputs { experiment: Configuration; parts: Record<string, Configuration>; control: Configuration; values: Fields }
 ```
 
-- **A subject fits an experiment** if it has the channels the experiment needs.
+- **`readInputs`** reads a procedure and every file it names into `Inputs`. `fillIn` checks them against the experiment, and `runTrial` runs the steps
+  on a `Control`.
+- **A trial keeps its `Inputs`,** not links to files that may change, and the git commit, because variants are code. `changed` says whether `src/` or `tools/`
+  had uncommitted changes.
+- **Hardware says what is fitted,** and a procedure that names other parts is refused.
 - **A trial fits a study** if it has the channels *and phases* the study needs. A phase is a labelled stretch of a trial, such as `raising`,
   `lowering` or `holding`. Channels alone aren't enough: friction from a weight needs the same angles passed in both directions.
-- **Friction loss** needs motor current, position, and `raising` and `lowering`. Any experiment that records those will do.
-- **Is A better than B** takes two groups of trials and another study that gives a number, such as friction loss. So studies build on studies,
-  and A and B can be anything: two teeth, two sets of gains, or prototype and simulation.
-- **Studies of geometry,** such as overlap, need a configuration instead of trials. All the studies in the app today are of this kind.
-- **Planned and actual are kept apart.** The procedure says which weight to use. The trial keeps a copy of its procedure, and records what was
-  measured, such as temperature and the drive's settings.
+- **Trials can be compared** if they are of the same experiment. Whatever differs between their inputs is what is being compared. If that is more than
+  one thing, the study warns that the cause isn't clear. Another configuration of a part counts as one thing.
+- **Studies build on studies.** Is A better than B takes two groups of trials, and a study that gives a number. A and B can be two teeth, two sets
+  of gains, or prototype and simulation.
+- **Planned and actual are kept apart.** The inputs say which limits to use. The signals say what was measured, such as temperature.
 
-The machine's channels are time, setpoint, motor position, actuator position, motor current, supply current, supply voltage, motor
+The channels are time, setpoint, motor position, actuator position, motor current, supply current, supply voltage, motor
 temperature and drive temperature.
 
 Decided:
 
-- **The viewer** belongs to neither design nor study. A design supplies parts, a study adds motion and overlays, the viewer shows them.
-- **Export** goes configuration → part → profile → file. Clicking a path in the flexed view would select deformed geometry. Selection can
+- **The viewer** belongs to neither part nor study. A variant supplies shapes, a study adds motion and overlays, the viewer shows them.
+- **Export** goes configuration → piece → profile → file. Clicking a path in the flexed view would select deformed geometry. Selection can
   come later, as a tool for measuring.
 - **"Fixed" and "variable"** aren't kinds of parameter. A study says which ones it varies.
-- **One kind of trial,** whether from a prototype or a simulation, with the source recorded.
-- **Flat files, kept apart.** Machines, configurations, prototypes, experiments, procedures, trials and conclusions live in [`lab/`](../lab/README.md).
-  Nothing there imports code, so it can move to its own repo.
-- **Configurations are Markdown** with the parameters in YAML frontmatter, so the reasons sit beside the values.
+- **Flat files, kept apart,** in [`lab/`](../lab/README.md), with a folder per assembly. Nothing there imports code, so it can move to its own repo.
+- **Files are Markdown** with the values in YAML frontmatter, so the reasons sit beside them.
 - **Nothing hard-coded** that is a simple variable someone may want to change.
-- **Circles stays,** as the smallest design to try each abstraction on.
+- **`src/lab` still knows an actuator:** its channels, its command (a speed), its limits and the friction study. Split them out when a second assembly
+  needs something else. Running the motor alone is the likely first.
 
 ## The prototype
 
 A printed reducer with the involute tooth. It was drawn in `Attempt.FCStd` and is driven by a CubeMars RI50 KV100 through an ODrive Micro.
 
-| Part | Is one piece with | Attached to |
+| Piece | Is one with | Attached to |
 |---|---|---|
 | **Cup** | a tube with two flanges. The top flange has the teeth outside and the wave generator's outer race inside | the frame, by its bottom flange |
 | **Wave generator** | the inner race, bearing seats, and a boss that the motor's rotor is pressed onto | |
@@ -113,9 +129,9 @@ The first two currents answer different questions, and the drive reports both, s
 | Experiment | Phases | Parameters |
 |---|---|---|
 | Motor alone | steady speeds, both ways | speeds |
-| **Slow raise and lower** | raising, lowering | weight, speed, range of angles, passes |
+| **Slow raise and lower** | raising, lowering | weight, clamp, speed, range of angles, passes |
 | Torque ramp | raising | weight, ramp rate. Measures breaking loose, not friction while moving |
-| Step response | holding, moving | weight, step size, gains |
+| Step response | holding, moving | weight, step size. The gains are the drive's configuration |
 
 | Study | Needs |
 |---|---|
@@ -136,7 +152,7 @@ holds even if the motion sticks and slips, and whatever the drive's gains. The m
 ### The tooth swap
 
 Replace the cup and ring gear, keep the wave generator, motor and drive, and print both with the same material and settings. The configuration is
-[half-path-swap.md](../lab/configurations/half-path-swap.md).
+[half-path-swap.md](../lab/actuator/parts/reducer/half-path-swap.md).
 
 With displacement 1.0 `m` and a wall of 1.925 mm, the half-path flexspline fits the existing wave generator: its
 inside matches the involute one within 0.001 mm, undeformed and flexed.
@@ -158,21 +174,21 @@ studies, and the driver for the prototype. The shop day comes after them.
 
 Give the code and files the words above.
 
-**Done when** `lab/` has a file for the machine, the prototype and both configurations, the app reads the configurations, and Circles goes
-through the same types.
+**Done when** `lab/` has the actuator's parts, controls, experiment and procedures, and the app reads the configurations. The half-path study still
+has its own starting values.
 
-- The application's code stays in `src/`. Designs are code there; everything that describes one case is in `lab/`.
-- The existing trial format is kept: `metadata.json`, `signals.jsonl` and a snapshot of the drive's settings.
+- The application's code stays in `src/`. Variants are code there; everything that describes one case is in `lab/`.
+- A trial is `trial.json` and `signals.jsonl`.
 
 ## 2. Baseline trials
 
 The motor alone and the weight ramp on the involute prototype, before it is taken apart.
 
-**Done when** `lab/` holds both experiments, their procedures and at least three trials of each, and a study concludes the friction loss with
+**Done when** `lab/` holds both experiments, their procedures and at least three trials of each, and a study gives the friction loss with
 its spread.
 
 - Record every channel above, and stop when the current limit is reached instead of commanding past it.
-- One runner drives simulations and prototypes through the same `ControlDriver`. For the prototype that is a small Python bridge in `tools/`.
+- One runner drives simulations and prototypes through the same `Control`. For the prototype that is a small Python bridge in `tools/`.
   `strain-wave-odrive` stays as it is.
 - [shop-day.md](shop-day.md) is the plan for the day.
 - Weight, angles, plastic and print settings are guesses in `lab/` until then.
@@ -185,8 +201,8 @@ Open, edit and save configurations in the app.
 
 - Size, ring rim, bearing thickness, root clearance and which part is fixed become parameters. The app shows the wrong ratio until then.
 - A number field beside each slider, which may go beyond the slider's range.
-- The editor is generated from the parameters a design declares, with room for bespoke panels.
-- A study declares what it needs from a design, as panels do now.
+- The editor is generated from the parameters a variant declares, with room for bespoke panels.
+- A study declares what it needs from a configuration, as panels do now.
 - Combined "handles" that move several parameters at once come later. Keep the smallest set of parameters as the stored form.
 - [ ] May the app write files through its development server, or should saving be a download?
 
@@ -206,7 +222,7 @@ Then make the print test, print the swap, repeat the weight ramp, and conclude w
 
 ## 5. Tuning and simulation
 
-Step responses, on the prototype and on a simulation. The simulation is one code file for now, whose components declare design parameters, runtime inputs and effects.
+Step responses, on the prototype and on a simulation. The simulation stays one code file for the whole actuator.
 
 **Done when** the simulated and recorded trials of a step with the weight can be shown together, and the difference is stated.
 
@@ -226,4 +242,4 @@ Choose the configuration of the machined version.
 
 ## Later
 
-Composing machines, designs and simulations. Backlash. Combined handles. Moving `lab/` out. A node-based editor, with shapes stored as data. A scene graph. Selecting and tracing paths in the viewer.
+More assemblies. Backlash. Combined handles. Moving `lab/` out. A node-based editor, with shapes stored as data. A scene graph. Selecting and tracing paths in the viewer.

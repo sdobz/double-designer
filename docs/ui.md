@@ -31,13 +31,13 @@ Derived principles:
 
 ## One application
 
-There is one entrypoint. Experiments are ordinary content: a **study** is a subject opened to look at, move and measure. It has a name
+There is one entrypoint. A **study** is a subject opened to look at, move and measure. It has a name
 and describes its scene, views and sliders. The Design Selection workspace lists the studies.
 
 - Studies import application types. The application never imports a study, except for the list in `src/studies.ts`.
 - The shell has no special cases for particular studies.
 - A failure in one workspace is shown there, and leaves the others working.
-- An experiment ends: it is promoted, deleted, or deliberately kept as a reference.
+- A study ends: it is promoted, deleted, or deliberately kept as a reference.
 
 ## Describing the UI
 

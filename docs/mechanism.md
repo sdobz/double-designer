@@ -118,7 +118,7 @@ Worked by hand from the tooth's leading tip corner: about 0.052 mm at 59°. At 9
 
 ## Overlap table: `tools/overlap.ts`
 
-`nix develop -c node tools/overlap.ts` reads `designs/baseline.json` and prints a Markdown table and nothing else. It measures each whole
+`nix develop -c node tools/overlap.ts` reads `lab/actuator/parts/reducer/involute-printed.md` and prints a Markdown table and nothing else. It measures each whole
 degree of arc angle from 0 to 90. `mm` is the overlap:
 
     | Arc angle from major axis | Overlap in mm |

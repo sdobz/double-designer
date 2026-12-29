@@ -1,4 +1,4 @@
-// Study: how much torque does the machine lose to friction? Needs raising and lowering over the same angles.
+// Study: how much torque does the assembly lose to friction? Needs raising and lowering over the same angles.
 import type { Sample } from "./trial.ts";
 
 export interface FrictionLoss {

@@ -51,7 +51,7 @@ cached, but are never stored as state. A cache must be deletable without changin
 
 **State is separated by lifetime.** Three types that are never merged into one structure:
 
-- persistent: the design, survives reload in a file or storage
+- persistent: configurations, survive reload in a file or storage
 - navigation: view, angle and selection, survives reload in the URL
 - transient: hover and drag, lost on reload
 
@@ -70,8 +70,8 @@ Any folder may import from one further right, never the other way. `tools/check`
 
 - **Replace, don't add beside.** When a new version lands, the old one and its tests go in the same milestone.
   No `v2`, `new`, `legacy` or commented-out code. Git remembers.
-- **No compatibility layers inside the project.** Change the signature and every caller. The one exception is saved design
-  files: they carry a `version`, and old ones are upgraded at the parse step only.
+- **No compatibility layers inside the project.** Change the signature and every caller. Files in
+  `lab/` change with the code. Trials are never edited: a study that can no longer read one says so.
 - **Abstract on the second real use, not the first.** Two similar things may stay separate until it's clear they change for the
   same reason. If a shared function grows flags to suit its callers, split it again.
 - **Search before writing.** Look for an existing function first. Extending or generalising it beats a near-copy.

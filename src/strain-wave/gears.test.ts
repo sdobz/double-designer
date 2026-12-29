@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { lower, type Shape } from "../sdf/shape.ts";
 import { toJs, type Field } from "../sdf/to-js.ts";
-import { parseDesign, type Design } from "./design.ts";
+import { parseInvolute, type Involute } from "./involute.ts";
 import { circularSpline, flexspline, gearParams } from "./gears.ts";
 
 // The baseline's values as a design literal; the tests never read designs/.
@@ -13,12 +13,10 @@ type RawGear = {
   rootDiameterMm: number;
 };
 type RawDesign = {
-  version: number;
   flexspline: RawGear & { pitchToInnerWallMm: number };
   circularSpline: RawGear & { outsideDiameterMm: number };
 };
 const BASELINE: RawDesign = {
-  version: 1,
   flexspline: {
     teeth: 72,
     moduleMm: 1,
@@ -37,10 +35,10 @@ const BASELINE: RawDesign = {
   },
 };
 
-const baseline: Design = parseDesign(BASELINE);
+const baseline: Involute = parseInvolute(BASELINE);
 
 function bind(shape: Shape, design: unknown): Field {
-  return toJs(lower(shape)).bind(gearParams(parseDesign(design)));
+  return toJs(lower(shape)).bind(gearParams(parseInvolute(design)));
 }
 
 const point = (radius: number, angle: number): [number, number] => [radius * Math.cos(angle), radius * Math.sin(angle)];
@@ -147,8 +145,8 @@ describe("rebinding the same program to another tooth count", () => {
         outsideDiameterMm: 68,
       },
     };
-    const flex = flexProgram.bind(gearParams(parseDesign(other)));
-    const circ = circProgram.bind(gearParams(parseDesign(other)));
+    const flex = flexProgram.bind(gearParams(parseInvolute(other)));
+    const circ = circProgram.bind(gearParams(parseInvolute(other)));
     const flexPitch = (60 * 1) / 2; // 30
     const circPitch = (62 * 1) / 2; // 31
     expect(signChanges(flex, flexPitch)).toBe(120);

@@ -1,4 +1,4 @@
-// What a machine reports. Every driver gives the same channels, so any study can read any trial.
+// What an assembly reports. Every control gives the same channels, so any study can read any trial.
 export const channels = [
   "timeS", "setpoint", "motorPositionRev", "actuatorPositionDeg", "motorCurrentA",
   "supplyCurrentA", "supplyVoltageV", "motorTemperatureC", "driveTemperatureC",

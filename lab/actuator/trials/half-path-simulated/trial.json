@@ -1,0 +1,106 @@
+{
+  "status": "completed",
+  "startedAt": "2026-12-29T03:48:48.110Z",
+  "code": {
+    "commit": "32e60f5ba765c55ddb007cd4eb10b2b425bd8d72",
+    "changed": true
+  },
+  "inputs": {
+    "experiment": {
+      "name": "slow-raise-lower",
+      "fields": {
+        "parameters": [
+          "weightLb",
+          "balanceIn",
+          "pivotIn",
+          "sweepDeg",
+          "speedDegPerS",
+          "passes",
+          "sampleS"
+        ],
+        "needs": [
+          "actuatorPositionDeg",
+          "motorCurrentA",
+          "motorTemperatureC"
+        ],
+        "before": [
+          {
+            "phase": "approaching",
+            "velocity": "speedDegPerS",
+            "until": "-sweepDeg"
+          }
+        ],
+        "repeat": [
+          {
+            "phase": "raising",
+            "velocity": "speedDegPerS",
+            "until": "sweepDeg"
+          },
+          {
+            "phase": "lowering",
+            "velocity": "-speedDegPerS",
+            "until": "-sweepDeg"
+          }
+        ],
+        "after": [
+          {
+            "phase": "returning",
+            "velocity": "-speedDegPerS",
+            "until": -85
+          }
+        ]
+      }
+    },
+    "parts": {
+      "motor": {
+        "name": "ri50",
+        "fields": {
+          "torqueConstantNmPerA": 0.0827,
+          "phaseResistanceOhm": 0.708
+        }
+      },
+      "drive": {
+        "name": "odrive-micro",
+        "fields": {
+          "supplyVoltageV": 24,
+          "velocityGainNmPerRevS": 1.5,
+          "velocityIntegratorGainNmPerRev": 3,
+          "currentLimitA": 7,
+          "motorTemperatureLimitC": 55
+        }
+      },
+      "reducer": {
+        "name": "half-path-swap",
+        "fields": {
+          "variant": "half-path",
+          "teeth": 72,
+          "displacement": 1,
+          "contactEndDeg": 45,
+          "engagement": 1.2,
+          "clearanceMm": 0.15,
+          "wallMm": 1.925,
+          "wheelTipMm": 0.4
+        }
+      }
+    },
+    "control": {
+      "name": "abs-greased",
+      "fields": {
+        "variant": "simulated",
+        "inertiaKgM2": 0.0001,
+        "frictionCoefficient": 0.15,
+        "toothStiffnessNPerMm": 750,
+        "otherDragNm": 0.2
+      }
+    },
+    "values": {
+      "weightLb": 4.3,
+      "balanceIn": 1.21875,
+      "pivotIn": 10,
+      "sweepDeg": 45,
+      "speedDegPerS": 10,
+      "passes": 3,
+      "sampleS": 0.05
+    }
+  }
+}

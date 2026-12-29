@@ -3,8 +3,9 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import type { TrialFile } from "../tools/lab-files.ts";
 
-const PROCEDURE = "lab/procedures/involute-prototype.md";
+const PROCEDURE = "lab/actuator/procedures/involute-prototype.md";
 let folder = "";
 
 beforeAll(() => {
@@ -19,10 +20,10 @@ test("the bridge keeps its safety limits", () => {
 test("the same runner and study work through the bridge", { timeout: 60_000 }, () => {
   const trial = join(folder, "fake");
   execFileSync("node", ["tools/run-trial.ts", PROCEDURE, trial, "--fake-drive"], { stdio: "pipe" });
-  const metadata = JSON.parse(readFileSync(join(trial, "metadata.json"), "utf8")) as { status: string; source: string };
-  expect(metadata).toMatchObject({ status: "completed", source: "fake drive" });
-  const out = execFileSync("node", ["tools/compare-friction.ts", "--a", "lab/trials/involute-simulated", "--b", trial], { encoding: "utf8" });
-  expect(out).toContain("The procedures are the same apart from their subject.");
+  const file = JSON.parse(readFileSync(join(trial, "trial.json"), "utf8")) as TrialFile;
+  expect(file).toMatchObject({ status: "completed", fakeDrive: true });
+  const out = execFileSync("node", ["tools/compare-friction.ts", "--a", "lab/actuator/trials/involute-simulated", "--b", trial], { encoding: "utf8" });
+  expect(out).toContain("- control: abs-greased → involute-1");
   expect(Number(/^lossBNm: (.*)$/m.exec(out)![1])).toBeCloseTo(2.5 * 0.0827, 3); // the stand-in's friction current
 });
 

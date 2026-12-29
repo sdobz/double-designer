@@ -11,10 +11,10 @@ export interface ToothFriction {
 
 const PHASES = 5; // of the wave generator, spread over the angle between two teeth
 
-export function toothFriction(gears: GearPair, assumptions: Fields): (loadNm: number) => ToothFriction {
+export function toothFriction(gears: GearPair, simulation: Fields): (loadNm: number) => ToothFriction {
   const contact = contactTable(gears);
-  const stiffness = numberField(assumptions, "toothStiffnessNPerMm");
-  const coefficient = numberField(assumptions, "frictionCoefficient");
+  const stiffness = numberField(simulation, "toothStiffnessNPerMm");
+  const coefficient = numberField(simulation, "frictionCoefficient");
   const pitchDeg = 360 / gears.teeth;
   const allTeeth = Array.from({ length: gears.teeth }, (_, n) => n * pitchDeg);
 

@@ -1,15 +1,16 @@
-// The baseline design as studies, the two gears at rest and the strain wave in motion, and the proposed tooth.
-import baseline from "../../designs/baseline.json";
+// The printed involute reducer as studies, the two gears at rest and the strain wave in motion, and the proposed tooth.
+import printed from "../../lab/actuator/parts/reducer/involute-printed.md?raw";
 import { computed, signal, type Signal } from "@preact/signals";
+import { frontmatter } from "../lab/markdown.ts";
 import { defaultCamera } from "../viewer/camera.ts";
 import { colors } from "../viewer/scene.ts";
 import type { Readout, Slider, Study } from "../workspace/study.ts";
-import { parseDesign } from "./design.ts";
+import { parseInvolute } from "./involute.ts";
 import { angleParams, flexParams, flexedFlexspline, toothPose, waveGenerator } from "./flexed.ts";
 import { circularSpline, flexspline, gearParams } from "./gears.ts";
 import { halfPathFlexspline, halfPathRing, halfPathTooth, proposedTooth, waveAngleParams, type HalfPathTooth } from "./half-path.ts";
 
-const design = parseDesign(baseline);
+const design = parseInvolute(frontmatter(printed));
 
 function waveAngleSlider(value: Signal<number>): Slider {
   return { label: "Wave generator angle", value, min: 0, max: 360, step: 0.1, unit: "°" };

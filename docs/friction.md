@@ -18,7 +18,7 @@ Rigid teeth say where the gears touch and how fast they slide, but not how hard 
 5. **Loss.** Sum `friction coefficient * stiffness * depth * sliding` over the teeth that touch. Work per radian is torque, so that is the
    torque lost at the motor. Average it over 5 places of the wave generator between one tooth and the next.
 
-With the assumptions of [abs-greased.md](../lab/assumptions/abs-greased.md), printed by `node tools/tooth-friction.ts`:
+With the guesses of [abs-greased.md](../lab/actuator/control/abs-greased.md), printed by `node tools/tooth-friction.ts`:
 
 | Load, N·m | Involute, N·m at the motor | Half path, N·m at the motor |
 |---|---|---|
@@ -46,9 +46,9 @@ With the assumptions of [abs-greased.md](../lab/assumptions/abs-greased.md), pri
 - **Left out:** the thicker wall of the half-path
   cup, which would add drag; wear; and the prints' real shape, which may differ by more than the overlap.
 
-## The machine: `src/strain-wave/simulated-actuator.ts`
+## The actuator: `src/strain-wave/simulated-control.ts`
 
-Implements `ControlDriver`, in steps of 0.5 ms:
+Implements `Control`, in steps of 0.5 ms:
 
 - **Drive:** speed error times a gain, plus its integral times another, gives the motor's torque, up to the current limit. The gains are the
   ODrive's, so they are per turn of the *output*. The ODrive runs the same loop faster, and filters its speed.
@@ -63,8 +63,8 @@ Implements `ControlDriver`, in steps of 0.5 ms:
 2. Average the motor's torque over *angle*, not time, in each direction.
 3. Half the difference is the loss. Half the sum is the weight, which should be about 0.106 N·m with the tube clamped at 10 inches. If it isn't, the
    weight, the angle or the torque constant is wrong.
-4. Pool the passes of all trials of a subject. A difference counts if it exceeds two standard errors.
-5. Name everything that differs between the procedures, apart from the subject.
+4. Pool the passes of each group's trials, which must have the same inputs. A difference counts if it exceeds two standard errors.
+5. Name everything that differs between the inputs. If that is more than one thing, the cause isn't clear.
 
 **What to expect of a prototype:** the teeth differ by about 0.03 N·m at 4 N·m of load. Other drag is guessed at 0.2, so it hides the difference
 unless it stays the same between the two builds within about a tenth. Reassembling and repeating shows whether it does.

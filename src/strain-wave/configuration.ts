@@ -1,8 +1,8 @@
-// A configuration file of either design, as the pair of gears it describes.
+// A configuration of either variant of the reducer, as the pair of gears it describes.
 import type { Params } from "../sdf/graph.ts";
 import type { Shape } from "../sdf/shape.ts";
 import { numberField, textField, type Fields } from "../lab/markdown.ts";
-import { parseDesign } from "./design.ts";
+import { parseInvolute } from "./involute.ts";
 import { angleParams, flexParams, flexedFlexspline } from "./flexed.ts";
 import { circularSpline, gearParams } from "./gears.ts";
 import { halfPathFlexspline, halfPathRing, halfPathTooth, waveAngleParams } from "./half-path.ts";
@@ -19,9 +19,9 @@ export interface GearPair {
 }
 
 export function gearPair(configuration: Fields): GearPair {
-  const design = textField(configuration, "design");
-  if (design === "involute") {
-    const parsed = parseDesign({ version: 1, ...configuration });
+  const variant = textField(configuration, "variant");
+  if (variant === "involute") {
+    const parsed = parseInvolute(configuration);
     const { flexspline: flex, circularSpline: ring } = parsed;
     const atRest = { ...gearParams(parsed), ...flexParams(parsed) };
     const ringPitchMm = (ring.teeth * ring.moduleMm) / 2;
@@ -36,7 +36,7 @@ export function gearPair(configuration: Fields): GearPair {
       paramsAt: (arcRad) => ({ ...atRest, ...angleParams(parsed, (-arcRad * flex.teeth * flex.moduleMm) / (2 * ringPitchMm)) }),
     };
   }
-  if (design === "half-path") {
+  if (variant === "half-path") {
     const tooth = halfPathTooth({
       teeth: numberField(configuration, "teeth"),
       displacement: numberField(configuration, "displacement"),
@@ -58,5 +58,5 @@ export function gearPair(configuration: Fields): GearPair {
       paramsAt: (arcRad) => ({ ...tooth.params, ...waveAngleParams(teeth, (-arcRad * teeth) / (teeth + 2)) }),
     };
   }
-  throw new Error(`unknown design: ${design}`);
+  throw new Error(`unknown reducer variant: ${variant}`);
 }

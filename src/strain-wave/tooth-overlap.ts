@@ -1,5 +1,5 @@
 // The overlap of the two gears, measured around one tooth. See docs/mechanism.md, "Overlap".
-import type { Design } from "./design.ts";
+import type { Involute } from "./involute.ts";
 import { angleParams, flexParams, flexedFlexspline, toothPose } from "./flexed.ts";
 import { circularSpline, gearParams } from "./gears.ts";
 import { halfPathFlexspline, halfPathRing, halfPathTooth, waveAngleParams, type HalfPathDesign } from "./half-path.ts";
@@ -26,7 +26,7 @@ function overlapAroundTooth(flexspline: Shape, ring: Shape, paramsAt: (arcAngleR
   };
 }
 
-export function toothOverlap(design: Design): OverlapAt {
+export function toothOverlap(design: Involute): OverlapAt {
   const base = { ...gearParams(design), ...flexParams(design) };
   const m = design.flexspline.moduleMm;
   const A = (design.circularSpline.teeth * design.circularSpline.moduleMm) / 2;

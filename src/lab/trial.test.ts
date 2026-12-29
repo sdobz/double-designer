@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Reading } from "./channels.ts";
-import type { ControlDriver } from "./driver.ts";
+import type { Control } from "./control.ts";
 import { frictionLoss } from "./friction-loss.ts";
 import type { Procedure } from "./procedure.ts";
 import { runTrial } from "./trial.ts";
 
-// A machine that moves exactly as told. The weight takes 2 A when horizontal, and friction 3 A.
-function perfectDriver(change: (reading: Reading) => Reading = (r) => r): ControlDriver & { stops: number } {
+// An assembly that moves exactly as told. The weight takes 2 A when horizontal, and friction 3 A.
+function perfectControl(change: (reading: Reading) => Reading = (r) => r): Control & { stops: number } {
   let deg = -90;
   let speed = 0;
   const read = () => change({
@@ -44,25 +44,25 @@ const procedure: Procedure = {
 
 describe("runTrial", () => {
   it("goes through the steps in order, labels every sample, and stops", async () => {
-    const driver = perfectDriver();
-    const { status, samples } = await runTrial(procedure, driver);
+    const control = perfectControl();
+    const { status, samples } = await runTrial(procedure, control);
     expect(status).toBe("completed");
     expect([...new Set(samples.map((s) => `${s.pass} ${s.phase}`))])
       .toEqual(["0 approaching", "1 raising", "1 lowering", "2 raising", "2 lowering", "0 returning"]);
     expect(samples[samples.length - 1].actuatorPositionDeg).toBeLessThanOrEqual(-85);
     expect(samples[9].timeS).toBeCloseTo(0.5, 9);
-    expect(driver.stops).toBe(1);
+    expect(control.stops).toBe(1);
   });
 
-  it("stops and says why when the machine is stuck, hot, or fails", async () => {
-    const stuck = perfectDriver((r) => ({ ...r, actuatorPositionDeg: -90 }));
+  it("stops and says why when the assembly is stuck, hot, or fails", async () => {
+    const stuck = perfectControl((r) => ({ ...r, actuatorPositionDeg: -90 }));
     expect(await runTrial(procedure, stuck)).toMatchObject({ status: "stopped", reason: "approaching took too long: it is at -90.0°" });
     expect(stuck.stops).toBe(1);
 
-    const hot = perfectDriver((r) => ({ ...r, motorTemperatureC: 60 }));
+    const hot = perfectControl((r) => ({ ...r, motorTemperatureC: 60 }));
     expect(await runTrial(procedure, hot)).toMatchObject({ status: "stopped", reason: "the motor reached 60 °C" });
 
-    const broken = perfectDriver();
+    const broken = perfectControl();
     broken.step = async () => { throw new Error("unplugged"); };
     expect(await runTrial(procedure, broken)).toMatchObject({ status: "stopped", reason: "unplugged", samples: [] });
     expect(broken.stops).toBe(1);
@@ -71,7 +71,7 @@ describe("runTrial", () => {
 
 describe("frictionLoss", () => {
   it("separates friction from the weight", async () => {
-    const { samples } = await runTrial(procedure, perfectDriver());
+    const { samples } = await runTrial(procedure, perfectControl());
     const loss = frictionLoss(samples, 0.1);
     expect(loss.passesNm).toHaveLength(2);
     expect(loss.meanNm).toBeCloseTo(0.3, 3); // 3 A at 0.1 N·m/A
@@ -80,7 +80,7 @@ describe("frictionLoss", () => {
   });
 
   it("needs both directions", async () => {
-    const { samples } = await runTrial(procedure, perfectDriver());
+    const { samples } = await runTrial(procedure, perfectControl());
     expect(() => frictionLoss(samples.filter((s) => s.phase !== "lowering"), 0.1)).toThrow("pass 1 needs both raising and lowering");
     expect(() => frictionLoss(samples.filter((s) => s.pass === 0), 0.1)).toThrow("the trial has no passes");
   });

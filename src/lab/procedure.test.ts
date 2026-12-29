@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { frontmatter } from "./markdown.ts";
+import { frontmatter, type Fields } from "./markdown.ts";
 import { fillIn } from "./procedure.ts";
 
 const EXPERIMENT = `---
-parameters: [sweepDeg, speedDegPerS, passes, sampleS, currentLimitA, motorTemperatureLimitC]
+parameters: [sweepDeg, speedDegPerS, passes, sampleS]
 needs: [motorCurrentA]
 before:
   - { phase: approaching, velocity: speedDegPerS, until: -sweepDeg }
@@ -14,9 +14,11 @@ after:
 ---
 Why.
 `;
-const values = { sweepDeg: 45, speedDegPerS: 10, passes: 2, sampleS: 0.1, currentLimitA: 7, motorTemperatureLimitC: 55 };
-const control = { velocityGainNmPerRevS: 1.5, velocityIntegratorGainNmPerRev: 3 };
+const values = { sweepDeg: 45, speedDegPerS: 10, passes: 2, sampleS: 0.1 };
+const drive = { velocityGainNmPerRevS: 1.5, velocityIntegratorGainNmPerRev: 3, currentLimitA: 7, motorTemperatureLimitC: 55 };
 const experiment = frontmatter(EXPERIMENT);
+const fill = (values: Fields, fields = experiment) =>
+  fillIn({ experiment: { name: "test", fields }, parts: { drive: { name: "test", fields: drive } }, values });
 
 describe("frontmatter", () => {
   it("rejects a file without it", () => {
@@ -27,18 +29,18 @@ describe("frontmatter", () => {
 
 describe("fillIn", () => {
   it("puts the values where the experiment names them, with their sign", () => {
-    const procedure = fillIn(experiment, { values, control });
+    const procedure = fill(values);
     expect(procedure.before).toEqual([{ phase: "approaching", velocityDegPerS: 10, untilDeg: -45 }]);
     expect(procedure.after).toEqual([{ phase: "returning", velocityDegPerS: -10, untilDeg: -85 }]);
     expect(procedure.passes).toBe(2);
-    expect(procedure.control).toEqual({ ...control, currentLimitA: 7, motorTemperatureLimitC: 55 });
+    expect(procedure.control).toEqual(drive);
   });
 
   it("rejects missing, unknown and impossible values", () => {
     const { sweepDeg: _, ...missing } = values;
-    expect(() => fillIn(experiment, { values: missing, control })).toThrow("sweepDeg must be a number");
-    expect(() => fillIn(experiment, { values: { ...values, colour: 1 }, control })).toThrow("colour is not a parameter of the experiment");
-    expect(() => fillIn(experiment, { values: { ...values, passes: 1.5 }, control })).toThrow("passes must be a whole number of at least 1");
-    expect(() => fillIn({ ...experiment, needs: ["smell"] }, { values, control })).toThrow("no machine has a channel smell");
+    expect(() => fill(missing)).toThrow("sweepDeg must be a number");
+    expect(() => fill({ ...values, colour: 1 })).toThrow("colour is not a parameter of the experiment");
+    expect(() => fill({ ...values, passes: 1.5 })).toThrow("passes must be a whole number of at least 1");
+    expect(() => fill(values, { ...experiment, needs: ["smell"] })).toThrow("no assembly has a channel smell");
   });
 });

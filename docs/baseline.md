@@ -39,7 +39,7 @@ FCSTD=/mnt/f/Dropbox/StrainWave/Printums/Attempt.FCStd OUT=designs/attempt.outli
 Points are in each gear's own frame, with its placement removed. They cover the whole outline: flanks, tips and roots of every tooth.
 Tips and roots are straight chords, not arcs. On our arcs, the worst chord (a circular spline tip) is about 0.0044 mm off.
 
-Largest distance from the sampled points to our boundary, with `gearParams` bound from `designs/baseline.json` (a point is on a
+Largest distance from the sampled points to our boundary, with `gearParams` bound from `lab/actuator/parts/reducer/involute-printed.md` (a point is on a
 tip or root if its radius is within 0.006 mm of the inner or outer radius above). FreeCAD's fitted flanks follow a true involute —
 every sampled flank point lies within 0.0007 mm of our boundary, at the limit of the 1 µm rounding of the points — while its tips and roots are straight chords, not arcs.
 

@@ -128,23 +128,10 @@ every shape of every study in `src/studies.ts` with JavaScript, so a formula tha
 Whether a node's distance is exact is not recorded yet, because nothing reads it before measurement exists. `union`, `intersection`,
 `subtract`, `polarRepeat`, `ellipse` and `alongEllipse` keep the boundary right but not always the distance.
 
-## Design files: `designs/` and `src/strain-wave/design.ts`
+## Involute configurations: `src/strain-wave/involute.ts`
 
-`designs/baseline.json` is the design the app shows. The values are from [baseline.md](baseline.md) and `designs/attempt.raw.json`.
-
-```json
-{
-  "version": 1,
-  "flexspline": {
-    "teeth": 72, "moduleMm": 1, "pressureAngleDeg": 20, "tipDiameterMm": 74, "rootDiameterMm": 69.5,
-    "pitchToInnerWallMm": 2.675
-  },
-  "circularSpline": {
-    "teeth": 74, "moduleMm": 1, "pressureAngleDeg": 20, "tipDiameterMm": 72.8, "rootDiameterMm": 76.5,
-    "outsideDiameterMm": 80
-  }
-}
-```
+`lab/actuator/parts/reducer/involute-printed.md` is the reducer the app shows. The values are from [baseline.md](baseline.md) and
+`designs/attempt.raw.json`. The app imports its text with Vite's `?raw`, and `frontmatter` from `src/lab/markdown.ts` reads the values.
 
 ```ts
 interface Gear {
@@ -154,19 +141,18 @@ interface Gear {
   readonly tipDiameterMm: number;
   readonly rootDiameterMm: number;
 }
-export interface Design {
+export interface Involute {
   readonly flexspline: Gear & { readonly pitchToInnerWallMm: number };
   readonly circularSpline: Gear & { readonly outsideDiameterMm: number };
 }
-export function parseDesign(json: unknown): Design; // drops version; throws Error on the first problem
+export function parseInvolute(json: unknown): Involute; // drops other fields; throws Error on the first problem
 ```
 
-Checks run in this order, for the file and then for `flexspline` before `circularSpline`. `<gear>` is the gear's key:
+Checks run in this order, for the configuration and then for `flexspline` before `circularSpline`. `<gear>` is the gear's key:
 
 | Problem | Message |
 |---|---|
-| the file isn't an object | `design must be an object` |
-| `version` isn't 1 | `unsupported design version: <version>` |
+| the configuration isn't an object | `the configuration must be an object` |
 | a gear isn't an object | `<gear> must be an object` |
 | a field isn't a finite number above 0 | `<gear>.<field> must be a positive number` |
 | `teeth` isn't whole, or is below 3 | `<gear>.teeth must be a whole number of at least 3` |
@@ -177,8 +163,7 @@ Checks run in this order, for the file and then for `flexspline` before `circula
 | `pitchToInnerWallMm` <= (flexspline pitch diameter - root) / 2 | `flexspline.pitchToInnerWallMm must be larger than the depth of the teeth` |
 | circular spline pitch diameter <= flexspline's, or >= 1.5 times it | `circularSpline pitch diameter must be between 1 and 1.5 times the flexspline's` |
 
-The last two run once, after both gears' base circle checks. A pitch diameter is `teeth * moduleMm`. The version is still 1, because the
-app has never saved a design.
+The last two run once, after both gears' base circle checks. A pitch diameter is `teeth * moduleMm`.
 Use a type guard `isRecord(value: unknown): value is Record<string, unknown>`, not casts or `any`.
 
 `designs/attempt.outlines.json` holds points on the outlines FreeCAD generated, in mm, for checking only. The app never loads it:
@@ -189,7 +174,7 @@ Use a type guard `isRecord(value: unknown): value is Record<string, unknown>`, n
 ```ts
 export function flexspline(): Shape;
 export function circularSpline(): Shape;
-export function gearParams(design: Design): Params; // for both gears
+export function gearParams(design: Involute): Params; // for both gears
 ```
 
 Both are undeformed and centred on the origin. A flexspline tooth is centred on +x, and so is a gap of the circular spline.
@@ -320,7 +305,7 @@ To add one, write it in its subject's folder and list it in `src/studies.ts`. `o
 or draws anything itself.
 
 - `circles` (`src/circles/study.ts`): two discs of radius 10 at (-6, 0) and (6, 0). Dragging one moves it.
-- `gears` (`src/strain-wave/studies.ts`): both gears of `designs/baseline.json`, undeformed. They really do overlap in places. It stays as
+- `gears` (`src/strain-wave/studies.ts`): both gears of the printed involute reducer, undeformed. They really do overlap in places. It stays as
   the reference that is checked against FreeCAD.
 - `strainWave` (same file): the flexed flexspline, the circular spline, and the wave generator as backdrop. The slider holds the angle in
   degrees, and a second view named "Tooth" follows tooth 0.

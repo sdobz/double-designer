@@ -1,7 +1,7 @@
 # Shop day
 
 Measures the friction of the printed involute reducer, to compare with the simulation. The method is
-[slow-raise-lower.md](../lab/experiments/slow-raise-lower.md), and the reasoning is in [friction.md](friction.md).
+[slow-raise-lower.md](../lab/actuator/experiments/slow-raise-lower.md), and the reasoning is in [friction.md](friction.md).
 
 **The weight falls whenever the motor is switched off,** and the software switches it off for any error, limit or lost connection. 4.3 lb on a
 22 inch tube breaks fingers. Keep everyone and everything out of its whole circle, and put something soft below it.
@@ -17,19 +17,20 @@ Write each into the file named, and commit.
 
 | What | Where |
 |---|---|
-| Weight of tube and slug together | `weightLb` in `lab/fixtures/tube-and-slug.md` |
-| Distance from joint to balance point | `balanceIn`, same file |
-| Distance from joint to the clamp's centre | `pivotIn` in **all three** `lab/procedures/` files |
-| Motor resistance, from the ODrive | `phaseResistanceOhm` in `lab/machines/actuator.md` |
-| Plastic, print settings, grease, anything odd | the text of `lab/prototypes/involute-abs.md` |
+| Weight of tube and slug together | `weightLb` in **all three** `lab/actuator/procedures/` files |
+| Distance from joint to balance point | `balanceIn`, same files |
+| Distance from joint to the clamp's centre | `pivotIn`, same files |
+| Motor resistance, from the ODrive | `phaseResistanceOhm` in `lab/actuator/parts/motor/ri50.md` |
+| Plastic, print settings, grease, anything odd | the text of `lab/actuator/control/involute-1.md` |
 
-Then make the simulated trials and their conclusion again, because `tools/check` compares them with what the simulation gives today. The commands are in
-`README.md`. Delete the old folders first. For a trial at another clamp position, copy the procedure into `build/`, fix its relative paths, and change `pivotIn` there.
+Then make the simulated trials again, because `tools/check` compares them with what the simulation gives today. The commands are in
+`README.md`. Delete the old folders first. For a trial at another clamp position, copy the procedure beside it under another name, change `pivotIn` there, and delete it afterwards:
+the trial keeps a copy of every value.
 
 ## Set the angles
 
 1. With the motor off, hold the tube level by hand, and read `odrv0.axis0.pos_estimate` in `odrivetool`. That is `horizontalRev` in
-   `lab/prototypes/involute-abs.md`.
+   `lab/actuator/control/involute-1.md`.
 2. Raise the weight a little by hand. If the reading grows, `raisingSign` is 1, otherwise -1. If it can't be moved by hand, use a slow speed
    command.
 3. Command a small positive torque. The reading must grow. If it falls, stop: the motor and the output encoder disagree.
@@ -40,8 +41,8 @@ Then make the simulated trials and their conclusion again, because `tools/check`
 ## Try the software
 
 ```bash
-node tools/run-trial.ts lab/procedures/involute-prototype.md build/fake --fake-drive   # no motor: tests the software
-ODRIVE_PYTHON=/path/to/python node tools/run-trial.ts lab/procedures/involute-prototype.md build/first
+node tools/run-trial.ts lab/actuator/procedures/involute-prototype.md build/fake --fake-drive   # no motor: tests the software
+ODRIVE_PYTHON=/path/to/python node tools/run-trial.ts lab/actuator/procedures/involute-prototype.md build/first
 ```
 
 Do the first real one with the tube clamped at 1.22 inches, its balance point, and `pivotIn: 1.21875`. Nothing can fall far. Watch the direction, and pull
@@ -53,20 +54,20 @@ and has at most 0.58.
 ## Run
 
 1. Warm it up: one trial that isn't kept.
-2. Run three trials, each into a new folder: `lab/trials/involute-prototype-1`, `-2` and `-3`. Let the motor cool below 30 °C between them.
-3. Take the reducer apart, put it back together, and run three more: `-4` to `-6`. How far they move is how much assembly matters.
+2. Run three trials, each into a new folder: `lab/actuator/trials/involute-prototype-1`, `-2` and `-3`. Let the motor cool below 30 °C between them.
+3. Take the reducer apart and put it back together. Copy `involute-1.md` to `involute-2.md`, set its angles again, name it in a copy of the
+   procedure, and run three more: `-4` to `-6`. How far they move is how much assembly matters.
 4. Clamp the tube at its balance point and run one more: friction without a load.
 
 ## Compare
 
 ```bash
-node tools/run-trial.ts lab/procedures/involute-simulated.md lab/trials/involute-simulated-2
-node tools/compare-friction.ts --a lab/trials/involute-simulated-2 --b lab/trials/involute-prototype-{1,2,3} \
-  > lab/conclusions/involute-simulated-against-prototype.md
+node tools/run-trial.ts lab/actuator/procedures/involute-simulated.md lab/actuator/trials/involute-simulated-2
+node tools/compare-friction.ts --a lab/actuator/trials/involute-simulated-2 --b lab/actuator/trials/involute-prototype-{1,2,3}
 ```
 
 - **Weight first.** It should agree with the simulation within a few percent. If not, stop and find out why: nothing else can be trusted.
-- **Then friction.** The difference is mostly `otherDragNm`, which was a guess. Set it so that the *unloaded* trial agrees, and see how well the
+- **Then friction.** The difference is mostly `otherDragNm`, which was a guess. Set it in `lab/actuator/control/abs-greased.md` so that the *unloaded* trial agrees, and see how well the
   loaded ones do.
 
 ## If it goes wrong

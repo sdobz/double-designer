@@ -1,6 +1,6 @@
-// Runs a procedure on a machine, and records what it does.
+// Runs a procedure on an assembly, and records what it does.
 import type { Reading } from "./channels.ts";
-import type { ControlDriver } from "./driver.ts";
+import type { Control } from "./control.ts";
 import type { Procedure } from "./procedure.ts";
 
 export interface Sample extends Reading {
@@ -15,7 +15,7 @@ interface Recording {
   readonly samples: readonly Sample[];
 }
 
-export async function runTrial(procedure: Procedure, driver: ControlDriver): Promise<Recording> {
+export async function runTrial(procedure: Procedure, assembly: Control): Promise<Recording> {
   const { control, sampleS } = procedure;
   const samples: Sample[] = [];
   const plan = [
@@ -25,14 +25,14 @@ export async function runTrial(procedure: Procedure, driver: ControlDriver): Pro
   ];
   let count = 0;
   try {
-    let reading = await driver.start(control);
+    let reading = await assembly.start(control);
     for (const { phase, pass, velocityDegPerS, untilDeg } of plan) {
       const direction = Math.sign(velocityDegPerS);
       const expectedS = Math.abs((untilDeg - reading.actuatorPositionDeg) / velocityDegPerS);
       const lastCount = count + Math.ceil((2 * expectedS + 5) / sampleS);
       while (direction * (untilDeg - reading.actuatorPositionDeg) > 0) {
         if (count >= lastCount) throw new Error(`${phase} took too long: it is at ${reading.actuatorPositionDeg.toFixed(1)}°`);
-        reading = await driver.step(velocityDegPerS, sampleS);
+        reading = await assembly.step(velocityDegPerS, sampleS);
         count++;
         samples.push({ phase, pass, timeS: count * sampleS, setpoint: velocityDegPerS, ...reading });
         if (reading.motorTemperatureC >= control.motorTemperatureLimitC) {
@@ -44,6 +44,6 @@ export async function runTrial(procedure: Procedure, driver: ControlDriver): Pro
   } catch (error) {
     return { status: "stopped", reason: error instanceof Error ? error.message : String(error), samples };
   } finally {
-    await driver.stop();
+    await assembly.stop();
   }
 }

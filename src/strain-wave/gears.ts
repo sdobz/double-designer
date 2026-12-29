@@ -8,7 +8,7 @@ import {
   union,
 } from "../sdf/shapes.ts";
 import { involuteTooth } from "./tooth.ts";
-import type { Design } from "./design.ts";
+import type { Involute } from "./involute.ts";
 
 type Gear = "flexspline" | "circularSpline";
 
@@ -31,7 +31,7 @@ export function circularSpline(): Shape {
   return subtract(circle(param("circularSpline.outsideRadiusMm")), toothedDisc("circularSpline"));
 }
 
-export function gearParams(design: Design): Params {
+export function gearParams(design: Involute): Params {
   const values: Record<string, number> = {};
   for (const gear of ["flexspline", "circularSpline"] as const) {
     const g = design[gear];

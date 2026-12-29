@@ -11,7 +11,7 @@ import {
 } from "../sdf/shapes.ts";
 import { alongEllipse, arcSeries, solveSemiMinorMm } from "./flex-path.ts";
 import { involuteTooth } from "./tooth.ts";
-import type { Design } from "./design.ts";
+import type { Involute } from "./involute.ts";
 
 const p = (name: string) => param(`flex.${name}`);
 const f = (name: string) => param(`flexspline.${name}`);
@@ -56,7 +56,7 @@ export function pitchCurveParams(semiMajorMm: number, perimeterMm: number) {
   };
 }
 
-export function flexParams(design: Design): Params {
+export function flexParams(design: Involute): Params {
   const flex = design.flexspline;
   const circ = design.circularSpline;
   const A = (circ.teeth * circ.moduleMm) / 2;
@@ -74,7 +74,7 @@ export function flexParams(design: Design): Params {
   };
 }
 
-export function angleParams(design: Design, angleRad: number): Params {
+export function angleParams(design: Involute, angleRad: number): Params {
   const A = (design.circularSpline.teeth * design.circularSpline.moduleMm) / 2;
   return {
     "flex.waveAngleRad": angleRad,

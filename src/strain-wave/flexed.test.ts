@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { lower } from "../sdf/shape.ts";
 import { toJs, type Field } from "../sdf/to-js.ts";
-import { parseDesign, type Design } from "./design.ts";
+import { parseInvolute, type Involute } from "./involute.ts";
 import { angleParams, flexParams, flexedFlexspline, toothPose } from "./flexed.ts";
 import { gearParams } from "./gears.ts";
 
@@ -14,12 +14,10 @@ type RawGear = {
   rootDiameterMm: number;
 };
 type RawDesign = {
-  version: number;
   flexspline: RawGear & { pitchToInnerWallMm: number };
   circularSpline: RawGear & { outsideDiameterMm: number };
 };
 const BASELINE: RawDesign = {
-  version: 1,
   flexspline: {
     teeth: 72,
     moduleMm: 1,
@@ -37,7 +35,7 @@ const BASELINE: RawDesign = {
     outsideDiameterMm: 80,
   },
 };
-const baseline: Design = parseDesign(BASELINE);
+const baseline: Involute = parseInvolute(BASELINE);
 const params = (angleRad: number) => ({
   ...gearParams(baseline),
   ...flexParams(baseline),

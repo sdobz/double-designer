@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { readProcedure, type TrialFile } from "../tools/lab-files.ts";
 
 const node = (...args: string[]) => execFileSync("node", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 const names = ["half-path", "involute"];
@@ -10,25 +11,32 @@ let folder = "";
 
 beforeAll(() => {
   folder = mkdtempSync(join(tmpdir(), "trials-"));
-  for (const name of names) node("tools/run-trial.ts", `lab/procedures/${name}-simulated.md`, join(folder, name));
+  for (const name of names) node("tools/run-trial.ts", `lab/actuator/procedures/${name}-simulated.md`, join(folder, name));
 }, 60_000);
 
 afterAll(() => rmSync(folder, { recursive: true }));
 
 test("the trials in the lab are what the simulation gives today", () => {
   for (const name of names) {
-    expect(readFileSync(join(folder, name, "signals.jsonl"), "utf8") === readFileSync(`lab/trials/${name}-simulated/signals.jsonl`, "utf8"), name).toBe(true);
+    expect(readFileSync(join(folder, name, "signals.jsonl"), "utf8") === readFileSync(`lab/actuator/trials/${name}-simulated/signals.jsonl`, "utf8"), name).toBe(true);
   }
 });
 
 test("a trial is never overwritten", () => {
-  expect(() => node("tools/run-trial.ts", "lab/procedures/involute-simulated.md", join(folder, "involute"))).toThrow("never overwritten");
+  expect(() => node("tools/run-trial.ts", "lab/actuator/procedures/involute-simulated.md", join(folder, "involute"))).toThrow("never overwritten");
 });
 
-test("the conclusion in the lab is what the study finds", () => {
-  const out = node("tools/compare-friction.ts", "--a", "lab/trials/half-path-simulated", "--b", "lab/trials/involute-simulated");
-  expect(readFileSync("lab/conclusions/tooth-friction-simulated.md", "utf8")).toBe(out);
-  expect(out).toContain("The procedures are the same apart from their subject.");
+test("a trial holds a copy of every input", () => {
+  const { inputs, code } = JSON.parse(readFileSync(join(folder, "half-path", "trial.json"), "utf8")) as TrialFile;
+  expect(inputs).toEqual(readProcedure("lab/actuator/procedures/half-path-simulated.md"));
+  expect(inputs.control.fields.frictionCoefficient).toBe(0.15);
+  expect(code.commit).toMatch(/^[0-9a-f]{40}$/);
+});
+
+test("the study says which is lower, and what was compared", () => {
+  const out = node("tools/compare-friction.ts", "--a", "lab/actuator/trials/half-path-simulated", "--b", "lab/actuator/trials/involute-simulated");
+  expect(out).toContain("- reducer: half-path-swap → involute-printed");
+  expect(out).toContain("Only one input differs");
   expect(out).toMatch(/^lower: A$/m);
 });
 

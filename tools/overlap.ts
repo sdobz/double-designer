@@ -1,10 +1,10 @@
 // tools/overlap.ts: the overlap table of docs/baseline.md, per docs/mechanism.md, "Overlap table".
-// Reads designs/baseline.json and prints the Markdown table and nothing else.
-import { readFileSync } from "node:fs";
-import { parseDesign } from "../src/strain-wave/design.ts";
+// Reads the printed involute reducer and prints the Markdown table and nothing else.
+import { parseInvolute } from "../src/strain-wave/involute.ts";
+import { readLab } from "./lab-files.ts";
 import { toothOverlap } from "../src/strain-wave/tooth-overlap.ts";
 
-const design = parseDesign(JSON.parse(readFileSync("designs/baseline.json", "utf8")));
+const design = parseInvolute(readLab("lab/actuator/parts/reducer/involute-printed.md"));
 const overlap = toothOverlap(design);
 const rad = (deg: number) => (deg * Math.PI) / 180;
 
