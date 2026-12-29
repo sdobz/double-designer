@@ -25,3 +25,14 @@ Result: done; log: .ralph/logs/vibes-06-tooth-friction-md--1-acceptance-test--wo
 Result: done; log: .ralph/logs/vibes-06-tooth-friction-md--2-a-configuration-as-a-pair-of-gears--worker-1798502967666.log
 
 ### Done: 2. A configuration as a pair of gears
+
+## Task: 3-contact-and-friction
+
+### Attempt 1: 3. Contact and friction (completed)
+- Facts: took `src/strain-wave/tooth-contact.ts` (117 lines), `src/strain-wave/tooth-friction.ts` (46 lines), `tools/tooth-friction.ts` (12 lines) verbatim from `prototype/friction` branch. All imports already exist (`lower`, `toJs`/`Field`, `GearPair`/`gearPair`, `toothPose`, `numberField`/`Fields`, `readLab`), no other file changed. Compared every comment with docs/friction.md § Teeth steps 1–5; all match (1°/0–90°, ±0.3 mm in 0.01 mm, deepest outline penetration, sliding = |v × n|, all 72 teeth via phase offsets, energy bisect, 5 phases between teeth) — no wording fixes needed. `tools/check` full run: CHECK PASS.
+- Dead ends: none.
+- Next: task 4 — take `src/strain-wave/tooth-friction.test.ts` from the prototype branch and run `nix develop -c npx vitest run src/strain-wave/tooth-friction.test.ts`.
+
+Result: done; log: .ralph/logs/vibes-06-tooth-friction-md--3-contact-and-friction--worker-1798503025953.log
+
+### Done: 3. Contact and friction

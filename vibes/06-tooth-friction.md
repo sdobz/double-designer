@@ -54,7 +54,7 @@ for (const name of ['involute-printed', 'half-path-swap']) {
 nix develop -c npx --no-install tsc -p . && nix develop -c npx vitest run accept/06
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 4. Test them
 
