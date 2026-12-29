@@ -22,7 +22,7 @@ It must fail now, and only because the tool is missing.
 mkdir -p build && nix develop -c npx --no-install tsc -p . && ! nix develop -c npx vitest run accept/06 > build/06.log 2>&1 && grep -q "tools/tooth-friction.ts" build/06.log
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 2. A configuration as a pair of gears
 
