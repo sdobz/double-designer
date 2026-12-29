@@ -39,3 +39,16 @@ Result: done; log: .ralph/logs/vibes-07-simulated-trials-md--2-the-simulated-act
 Result: done; log: .ralph/logs/vibes-07-simulated-trials-md--3-run-a-trial-from-the-command-line--worker-1798506824772.log
 
 ### Done: 3. Run a trial from the command line
+
+## Task: 4-the-trials-and-their-conclusion
+
+### Attempt 1: 4. The trials and their conclusion (2026-12-29T01:14)
+- Facts: took `tools/compare-friction.ts` from `prototype/friction-07` (61 lines, imports `src/lab/compare.ts`, `friction-loss.ts`, `trial.ts` — all already in the tree from milestone 06). Ran the two trials (`lab/trials/involute-simulated`: 1953 samples, `lab/trials/half-path-simulated`: 1863) and generated `lab/conclusions/tooth-friction-simulated.md` with compare-friction (A=half-path 0.2197 N·m, B=involute 0.2503 N·m, lower: A). `nix develop` prints "warning: Git tree ... is dirty" on stderr; the redirected conclusion file is clean (starts with `---`).
+- Dead ends: none; first attempt passed straight through.
+- Next: task 5 (Consolidate and accept) — `tools/check`, README and LESSONS updates.
+
+Result: done (tsc clean, accept/07 4/4 passed).
+
+Result: done; log: .ralph/logs/vibes-07-simulated-trials-md--4-the-trials-and-their-conclusion--worker-1798506899096.log
+
+### Done: 4. The trials and their conclusion

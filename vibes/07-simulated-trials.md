@@ -68,7 +68,7 @@ nix develop -c npx --no-install tsc -p . && rm -rf build/trial && nix develop -c
 nix develop -c npx --no-install tsc -p . && nix develop -c npx vitest run accept/07
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 5. Consolidate and accept
 
