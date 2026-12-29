@@ -47,3 +47,14 @@ Result: done; log: .ralph/logs/vibes-06-tooth-friction-md--3-contact-and-frictio
 Result: done; log: .ralph/logs/vibes-06-tooth-friction-md--4-test-them--worker-1798503275132.log
 
 ### Done: 4. Test them
+
+## Task: 5-consolidate-and-accept
+
+### Attempt 1: 5. Consolidate and accept (2026-12-29T00:15)
+- Facts: tree was clean (tasks 1-4 done). `git diff prototype/friction -- src/strain-wave tools/tooth-friction.ts accept/06-tooth-friction.test.ts` shows only the two simulated-actuator files deleted, which is the expected 07 gap. `docs/friction.md` § Teeth matches the code (1° arc steps 0-90, ±0.3 mm in 0.01 mm, 5 phases, bisection, loss sum) and its table matches `node tools/tooth-friction.ts` output exactly. The doc's "The machine" section names `simulated-actuator.ts`, which is 07's file; left untouched. `tools/check` passes (typecheck, test, deps, unused, accept); `docs/baseline.md` unchanged vs HEAD.
+- Dead ends: none.
+- Next: ticked Done; ralph's re-run of `tools/check && git diff --quiet HEAD -- docs/baseline.md` should pass.
+
+Result: done; log: .ralph/logs/vibes-06-tooth-friction-md--5-consolidate-and-accept--worker-1798503321533.log
+
+### Done: 5. Consolidate and accept

@@ -85,4 +85,4 @@ No new features.
 tools/check && git diff --quiet HEAD -- docs/baseline.md
 ```
 
-- [ ] Done
+- [x] Done
