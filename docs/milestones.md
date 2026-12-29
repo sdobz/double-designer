@@ -1,7 +1,8 @@
 # Milestones
 
 The whole arc, kept minimal on purpose. Run it with `pi-ralph docs/milestones.md`; see `pi-ralph guide` for the format.
-Each goal is planned only when it is next, against the code as it is by then. Boxes marked `- [!]` are yours.
+Each goal is planned only when it is next, against the code as it is by then. 08b to 08d are an exception: they were planned
+together, because they share their interfaces. Boxes marked `- [!]` are yours.
 
 Every plan follows `docs/design.md`: make room first, name what each task replaces, and consolidate before finishing.
 UI work follows `docs/ui.md`: a milestone that changes workspaces or panels updates its outline first.
@@ -170,7 +171,7 @@ Assemblies replaces Design Selection, and lists the actuator and Circles. Choose
 
 The layout holds two columns today, so make room for more first. The starting values of the half-path study become a configuration in `lab/`.
 
-- [ ] Done
+- [ ] Done → [08b-assembly-and-configuration-benches.md](../vibes/08b-assembly-and-configuration-benches.md)
 
 ### Look at the benches
 - [!] Swap the reducer, then tune its wall with both benches open. Does each bench have one job? Is anything on it that you never reach for?
@@ -180,7 +181,7 @@ List the trials in `lab/` on the Assembly bench, and open one or several on the 
 **Done when** the two simulated trials can be plotted over each other, the bench shows the same losses as `tools/actuator/compare-friction.ts` and names the reducer as the
 only difference, and one trial's inputs can be put back on the Assembly bench.
 
-- [ ] Done
+- [ ] Done → [08c-trials-bench.md](../vibes/08c-trials-bench.md)
 
 ### 08d — Run it in the browser
 Choose an experiment or a procedure, change its values, and run it on the simulated control. The Configuration bench takes the motor, drive and control too.
@@ -191,7 +192,7 @@ Choose an experiment or a procedure, change its values, and run it on the simula
 - trials run in the browser survive a reload, and can be deleted;
 - choosing hardware explains how to run it from the command line instead.
 
-- [ ] Done
+- [ ] Done → [08d-run-in-the-browser.md](../vibes/08d-run-in-the-browser.md)
 
 ### Use it for a real question
 - [!] Find a wall and clearance that lose less than `half-path-swap`, without leaving the app. Where did you have to go looking for something?

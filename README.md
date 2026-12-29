@@ -7,6 +7,7 @@ prototype of the same machine, each used to improve the other. [docs/assemblies.
 
 - [docs/assemblies.md](docs/assemblies.md): assemblies, parts, configurations, experiments and trials
 - [docs/ui.md](docs/ui.md): the workbenches
+- [docs/workbench-interfaces.md](docs/workbench-interfaces.md): names and signatures of the workbenches still to be built
 - [docs/architecture.md](docs/architecture.md): how it fits together, the folders, and why
 - [docs/design.md](docs/design.md): code patterns, and rules for changing code
 - [docs/interfaces.md](docs/interfaces.md): names, signatures and data shapes, and the tooling

@@ -103,7 +103,8 @@ go away. Mounting something whose required needs are unmet is a bug, and fails l
 
 ## Current outline
 
-What is built today. The planned outline replaces it, one milestone at a time.
+What is built today. The planned outline replaces it, one milestone at a time. Its names and signatures are in
+[workbench-interfaces.md](workbench-interfaces.md).
 
 ```
 workspace Studies                     the root, titled "Design Selection"
@@ -164,7 +165,8 @@ workspace Configuration               tune one configuration, of a part or of th
   opens on  tune, beside a part or the control
   needs     selection, part           which part, or the control
   provides  configuration             the draft that the Assembly bench shows
-  panel Values: change it                     a slider or number for each value its variant declares, and the reason for it. Guesses are marked
+  panel Values: change it                     a slider or number for each value its variant declares, with a number field where it has no range
+  panel Why: remember the reasons             the text of the file, which also says what is a guess
   panel View: see its shape                   only if the variant supplies one
     needs    configuration
   panel Checks: is it any good                only if the variant supplies studies of a configuration
