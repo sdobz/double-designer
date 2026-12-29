@@ -30,3 +30,20 @@ Facts:
 Result: done; log: .ralph/logs/vibes-08-drive-the-prototype-md--2-the-bridge-and-its-stand-in--worker-1798507322388.log
 
 ### Done: 2. The bridge and its stand-in
+
+## Task: 3-use-it-from-the-runner
+
+### Attempt 1: 3. Use it from the runner (2026-12-29T01:23)
+
+Facts:
+- `git show prototype/friction:tools/run-trial.ts` is byte-identical to main's except the additions the task asks for (prototype `kind` branch, `--fake-drive` arg filtering, `source: "fake drive"`, two comment lines), so it was taken verbatim; `tools/bridge-driver.ts` also taken verbatim.
+- `bridgeDriver` spawns `[ODRIVE_PYTHON ?? "python3", "tools/odrive_bridge.py", "--fake"?]` with one JSON line per call; `stop()` ends stdin, which the bridge treats as stop.
+- Verify passed: `tsc -p .` clean; `vitest run accept/08 accept/07` 2 files, 7 tests, 0 failures (~2 s). accept/08's fake-drive trial compares against the simulated involute trial and recovers the stand-in's friction current.
+- Dead ends: none.
+- Next: task 4 — consolidate, `tools/check`, run the shop-day first command with `--fake-drive`, `git rm --cached tools/__pycache__/extract-outlines.cpython-314.pyc`.
+
+Result: done; Verify exits 0.
+
+Result: done; log: .ralph/logs/vibes-08-drive-the-prototype-md--3-use-it-from-the-runner--worker-1798507411041.log
+
+### Done: 3. Use it from the runner

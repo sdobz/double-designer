@@ -51,7 +51,7 @@ python3 tools/test_odrive_bridge.py && grep -q "__pycache__" .gitignore
 nix develop -c npx --no-install tsc -p . && nix develop -c npx vitest run accept/08 accept/07
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 4. Consolidate and accept
 
