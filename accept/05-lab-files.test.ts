@@ -1,9 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { expect, test } from "vitest";
-import { differences } from "../src/lab/compare.ts";
-import { fillIn } from "../src/lab/procedure.ts";
-import { gearPair } from "../src/strain-wave/configuration.ts";
+import { differences } from "../src/lab/differences.ts";
+import { fillIn } from "../src/actuator/procedure.ts";
+import { gearPair } from "../src/actuator/reducer/configuration.ts";
 import { readLab, readProcedure } from "../tools/lab-files.ts";
 
 const LAB = "lab/actuator";

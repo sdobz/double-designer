@@ -1,5 +1,5 @@
-import type { Params } from "../sdf/graph.ts";
-import { param, type Shape } from "../sdf/shape.ts";
+import type { Params } from "../../sdf/graph.ts";
+import { param, type Shape } from "../../sdf/shape.ts";
 import {
   circle,
   ellipse,
@@ -8,7 +8,7 @@ import {
   subtract,
   translate,
   union,
-} from "../sdf/shapes.ts";
+} from "../../sdf/shapes.ts";
 import { alongEllipse, arcSeries, solveSemiMinorMm } from "./flex-path.ts";
 import { involuteTooth } from "./tooth.ts";
 import type { Involute } from "./involute.ts";

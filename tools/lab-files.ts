@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { readInputs, type Inputs } from "../src/lab/inputs.ts";
 import { frontmatter, type Fields } from "../src/lab/markdown.ts";
-import type { Sample } from "../src/lab/trial.ts";
+import type { Sample } from "../src/actuator/trial.ts";
 
 export interface TrialFile { // trial.json
   readonly status: "completed" | "stopped";

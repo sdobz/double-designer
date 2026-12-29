@@ -1,5 +1,5 @@
 // The involute tooth, before it is cut to a tip and a root.
-import { valueRef, type Shape, type Value } from "../sdf/shape.ts";
+import { valueRef, type Shape, type Value } from "../../sdf/shape.ts";
 
 // The region between two mirrored involutes of the base circle, centred on +x.
 export function involuteTooth(baseRadiusMm: Value, baseHalfAngleRad: Value): Shape {

@@ -1,8 +1,8 @@
 // A tooth made from its own motion: each flank advances at half the speed of the tooth, so the two gears' flanks
 // touch all along it. The reasoning is in docs/flex-spline-geometry.md; § As built has the details.
-import type { Params } from "../sdf/graph.ts";
-import { param, valueRef, type Shape, type Value } from "../sdf/shape.ts";
-import { circle, intersection, polarRepeat, rotate, subtract } from "../sdf/shapes.ts";
+import type { Params } from "../../sdf/graph.ts";
+import { param, valueRef, type Shape, type Value } from "../../sdf/shape.ts";
+import { circle, intersection, polarRepeat, rotate, subtract } from "../../sdf/shapes.ts";
 import { alongEllipse } from "./flex-path.ts";
 import { flexPath, pitchCurveParams, toothPose, wallInside } from "./flexed.ts";
 

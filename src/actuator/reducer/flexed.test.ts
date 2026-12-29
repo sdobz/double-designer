@@ -1,7 +1,7 @@
 // The baseline's values as a design literal; the tests never read designs/.
 import { describe, expect, it } from "vitest";
-import { lower } from "../sdf/shape.ts";
-import { toJs, type Field } from "../sdf/to-js.ts";
+import { lower } from "../../sdf/shape.ts";
+import { toJs, type Field } from "../../sdf/to-js.ts";
 import { parseInvolute, type Involute } from "./involute.ts";
 import { angleParams, flexParams, flexedFlexspline, toothPose } from "./flexed.ts";
 import { gearParams } from "./gears.ts";

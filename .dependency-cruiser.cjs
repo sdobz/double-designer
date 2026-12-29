@@ -1,4 +1,4 @@
-// src/sdf and src/lab are plain computation, and the shared folders never import a subject such as src/strain-wave.
+// src/sdf and src/lab are plain computation, and the shared folders never import a subject such as src/actuator.
 const shared = "^src/(sdf|viewer|workspace|lab)/";
 
 module.exports = {

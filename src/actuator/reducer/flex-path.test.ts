@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { lower } from "../sdf/shape.ts";
-import { circle, translate } from "../sdf/shapes.ts";
-import { toJs } from "../sdf/to-js.ts";
+import { lower } from "../../sdf/shape.ts";
+import { circle, translate } from "../../sdf/shapes.ts";
+import { toJs } from "../../sdf/to-js.ts";
 import { alongEllipse, arcSeries, solveSemiMinorMm } from "./flex-path.ts";
 
 // Baseline figures from docs/mechanism.md: semi-major axis 37, perimeter 72π.

@@ -1,10 +1,10 @@
 // The printed involute reducer as studies, the two gears at rest and the strain wave in motion, and the proposed tooth.
-import printed from "../../lab/actuator/parts/reducer/involute-printed.md?raw";
+import printed from "../../../lab/actuator/parts/reducer/involute-printed.md?raw";
 import { computed, signal, type Signal } from "@preact/signals";
-import { frontmatter } from "../lab/markdown.ts";
-import { defaultCamera } from "../viewer/camera.ts";
-import { colors } from "../viewer/scene.ts";
-import type { Readout, Slider, Study } from "../workspace/study.ts";
+import { frontmatter } from "../../lab/markdown.ts";
+import { defaultCamera } from "../../viewer/camera.ts";
+import { colors } from "../../viewer/scene.ts";
+import type { Readout, Slider, Study } from "../../workspace/study.ts";
 import { parseInvolute } from "./involute.ts";
 import { angleParams, flexParams, flexedFlexspline, toothPose, waveGenerator } from "./flexed.ts";
 import { circularSpline, flexspline, gearParams } from "./gears.ts";

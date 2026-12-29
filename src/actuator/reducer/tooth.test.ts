@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { lower } from "../sdf/shape.ts";
-import { toJs } from "../sdf/to-js.ts";
+import { lower } from "../../sdf/shape.ts";
+import { toJs } from "../../sdf/to-js.ts";
 import { involuteTooth } from "./tooth.ts";
 
 describe("the involute tooth", () => {

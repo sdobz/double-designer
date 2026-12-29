@@ -1,7 +1,7 @@
 // A configuration of either variant of the reducer, as the pair of gears it describes.
-import type { Params } from "../sdf/graph.ts";
-import type { Shape } from "../sdf/shape.ts";
-import { numberField, textField, type Fields } from "../lab/markdown.ts";
+import type { Params } from "../../sdf/graph.ts";
+import type { Shape } from "../../sdf/shape.ts";
+import { numberField, textField, type Fields } from "../../lab/markdown.ts";
 import { parseInvolute } from "./involute.ts";
 import { angleParams, flexParams, flexedFlexspline } from "./flexed.ts";
 import { circularSpline, gearParams } from "./gears.ts";

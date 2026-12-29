@@ -62,7 +62,7 @@ silence errors, or optional fields meaning "old format".
 
 ## Dependency direction
 
-    studies -> strain-wave, circles -> workspace -> viewer -> sdf
+    studies -> actuator, circles -> workspace -> viewer -> sdf
 
 Any folder may import from one further right, never the other way. `tools/check` enforces this.
 

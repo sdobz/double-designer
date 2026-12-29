@@ -1,7 +1,7 @@
 # Lab
 
 One folder per assembly, kept as flat files apart from the application so they can move to their own repo. The words are defined in
-[docs/manufacturing-workflow.md](../docs/manufacturing-workflow.md).
+[docs/assemblies.md](../docs/assemblies.md).
 
 Rules:
 

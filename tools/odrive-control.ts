@@ -1,8 +1,8 @@
 // Operates a prototype through a Python process, tools/odrive_bridge.py, with one line of JSON per call and per answer.
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import type { Reading } from "../src/lab/channels.ts";
-import type { Control } from "../src/lab/control.ts";
+import type { Reading } from "../src/actuator/channels.ts";
+import type { Control } from "../src/actuator/control.ts";
 
 interface Mounting { readonly horizontalRev: number; readonly raisingSign: number }
 

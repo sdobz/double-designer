@@ -27,7 +27,7 @@ Tooth `k` sits `k - phase` pitches of arc from the major axis. One full turn mov
 
 The coefficients are parameters, computed when a design is bound. The scalar graph sees only `sin`, `mul` and `add`.
 
-## Ellipse helpers: `src/strain-wave/flex-path.ts`
+## Ellipse helpers: `src/actuator/reducer/flex-path.ts`
 
 ```ts
 interface ArcSeries { readonly toArc: number; readonly toAngle: readonly [number, number, number] }
@@ -47,7 +47,7 @@ accurate to rounding. `speed(t) = hypot(A * sin(t), B * cos(t))`, and the perime
 
 For the baseline, `toArc` is about -0.0140 and `toAngle` about 0.0140, 0.000245 and 0.0000066.
 
-## Flexed shapes: `src/strain-wave/flexed.ts`
+## Flexed shapes: `src/actuator/reducer/flexed.ts`
 
 ```ts
 export function flexedFlexspline(): Shape;
@@ -91,7 +91,7 @@ points. It reads `A`, `B`, `toAngle1` to `toAngle3`, `phase`, `waveAngleRad` and
 
 Check, worked by hand: at `angleRad` 1.0019, tooth 0 is at (35.5055, -0.5419) and points at -0.0640 rad, give or take 0.001.
 
-## Overlap: `src/sdf/penetration.ts` and `src/strain-wave/tooth-overlap.ts`
+## Overlap: `src/sdf/penetration.ts` and `src/actuator/reducer/tooth-overlap.ts`
 
 ```ts
 interface Box { readonly x0: number; readonly x1: number; readonly y0: number; readonly y1: number }

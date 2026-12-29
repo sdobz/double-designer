@@ -1,6 +1,6 @@
 // tools/tooth-friction.ts: what the teeth of both reducers cost the motor, by load. Prints the table of docs/friction.md.
-import { gearPair } from "../src/strain-wave/configuration.ts";
-import { toothFriction } from "../src/strain-wave/tooth-friction.ts";
+import { gearPair } from "../src/actuator/reducer/configuration.ts";
+import { toothFriction } from "../src/actuator/reducer/tooth-friction.ts";
 import { readLab } from "./lab-files.ts";
 
 const simulation = readLab("lab/actuator/control/abs-greased.md");

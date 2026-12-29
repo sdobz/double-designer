@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { lower, type Shape } from "../sdf/shape.ts";
-import { toJs, type Field } from "../sdf/to-js.ts";
+import { lower, type Shape } from "../../sdf/shape.ts";
+import { toJs, type Field } from "../../sdf/to-js.ts";
 import { parseInvolute, type Involute } from "./involute.ts";
 import { circularSpline, flexspline, gearParams } from "./gears.ts";
 

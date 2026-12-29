@@ -77,7 +77,7 @@ The zoom stops at 10,000 px/mm. The machine shop's finest measurement is 0.001 i
 ### 04b — Half-path tooth study
 A new study, "Half-path tooth", beside the baseline: the tooth proposed in [flex-spline-geometry.md](flex-spline-geometry.md)
 § Proposed tooth. It is not an involute. Both flanks come from the tooth's path, so the ring needs no sweeping yet.
-Its shapes and studies live in `src/strain-wave`. Views and wave generator angle are as in Strain wave.
+Its shapes and studies live in `src/actuator/reducer`. Views and wave generator angle are as in Strain wave.
 Sliders, with their starting values:
 
 - teeth, 72: even numbers from 60 to 120. The pitch diameter stays 72 mm, so the module follows;
@@ -106,13 +106,14 @@ The unknowns are settled by a prototype on the branch `prototype/half-path`: see
 ## Measure: friction, simulated and real
 
 Four milestones that end with a simulated comparison of the two teeth, and everything ready for a shop day. The words are defined in
-[manufacturing-workflow.md](manufacturing-workflow.md), and the maths in [friction.md](friction.md). A working prototype of all four is on the
+[assemblies.md](assemblies.md), and the maths in [friction.md](friction.md). A working prototype of all four is on the
 branch `prototype/friction`. Nothing here changes the app in the browser.
 
-The plans in `vibes/` use the words and folders from before the lab was reorganized around assemblies, parts and controls.
+The plans in `vibes/` use the words and folders from before the lab was reorganized around assemblies, parts and controls, and `src/strain-wave` became
+`src/actuator`.
 
 ### 05 — The lab
-The assembly, its parts, controls, experiments and procedures as Markdown files in `lab/`. Code in `src/lab` that reads them, runs a procedure on
+The assembly, its parts, controls, experiments and procedures as Markdown files in `lab/`. Code that reads them, runs a procedure on
 any `Control`, and holds two studies: friction loss, and whether A is lower than B.
 **Done when** all of these hold:
 - every procedure in `lab/` fills in its experiment, and every link in the files leads somewhere;
@@ -151,6 +152,52 @@ The same runner on the real actuator, through a Python bridge to the ODrive that
 
 - [ ] Done → [08-drive-the-prototype.md](../vibes/08-drive-the-prototype.md)
 
+## Work on it: the workbenches
+
+The words and the outline are in [ui.md](ui.md) § Workbenches and § Planned outline. `lab/` stays read only.
+
+### 08b — The Assembly and Configuration benches
+Assemblies replaces Design Selection, and lists the actuator and Circles. Choose configurations from `lab/` on the Assembly bench, and tune a reducer on the Configuration bench.
+**Done when** all of these hold:
+- the actuator's parts and control are dropdowns, filled from the files in `lab/actuator`;
+- switching the reducer between involute and half path changes the view without opening a column;
+- a value changed on the Configuration bench changes the Assembly bench's view at once, is marked as edited, and survives a reload and collapsing;
+- discarding the draft brings back the values in the file;
+- everything the Gears, Strain wave and Half-path tooth studies show can still be reached, and those studies are gone;
+- Circles works as before, without panels for experiments;
+- the benches are the program's: nothing in `src/workspace` names a part, variant or value of the actuator, which `src/actuator` supplies;
+- it all works from the keyboard.
+
+The layout holds two columns today, so make room for more first. The starting values of the half-path study become a configuration in `lab/`.
+
+- [ ] Done
+
+### Look at the benches
+- [!] Swap the reducer, then tune its wall with both benches open. Does each bench have one job? Is anything on it that you never reach for?
+
+### 08c — The Trials bench
+List the trials in `lab/` on the Assembly bench, and open one or several on the Trials bench.
+**Done when** the two simulated trials can be plotted over each other, the bench shows the same losses as `tools/compare-friction.ts` and names the reducer as the
+only difference, and one trial's inputs can be put back on the Assembly bench.
+
+- [ ] Done
+
+### 08d — Run it in the browser
+Choose an experiment or a procedure, change its values, and run it on the simulated control. The Configuration bench takes the motor, drive and control too.
+**Done when** all of these hold:
+- a procedure run in the browser gives the same signals as `tools/run-trial.ts`;
+- a run with a tuned reducer or friction shows up as edited in the trial, and the Trials bench names the value that changed;
+- the page stays responsive during a run, which can be stopped;
+- trials run in the browser survive a reload, and can be deleted;
+- choosing hardware explains how to run it from the command line instead.
+
+- [ ] Done
+
+### Use it for a real question
+- [!] Find a wall and clearance that lose less than `half-path-swap`, without leaving the app. Where did you have to go looking for something?
+
+## At the shop
+
 ### Shop day
 - [!] Follow `docs/shop-day.md`. Does the measured weight agree with the simulation, and how far off is the friction?
 
@@ -164,4 +211,4 @@ Trace the boundary, fit lines and arcs, check each against the SDF, and split th
 
 ## Later
 
-Text syntax for the AST. A direct graphics IR backend. Tooth bending, cup coning and load.
+Saving configurations, procedures and trials from the app into `lab/`. Running hardware from the app. A Fitting bench. Generating URDF. Text syntax for the AST. A direct graphics IR backend. Tooth bending, cup coning and load.

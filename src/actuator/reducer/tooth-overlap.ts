@@ -3,10 +3,10 @@ import type { Involute } from "./involute.ts";
 import { angleParams, flexParams, flexedFlexspline, toothPose } from "./flexed.ts";
 import { circularSpline, gearParams } from "./gears.ts";
 import { halfPathFlexspline, halfPathRing, halfPathTooth, waveAngleParams, type HalfPathDesign } from "./half-path.ts";
-import type { Params } from "../sdf/graph.ts";
-import { toJs, type Field } from "../sdf/to-js.ts";
-import { lower, type Shape } from "../sdf/shape.ts";
-import { penetrationMm, type Box } from "../sdf/penetration.ts";
+import type { Params } from "../../sdf/graph.ts";
+import { toJs, type Field } from "../../sdf/to-js.ts";
+import { lower, type Shape } from "../../sdf/shape.ts";
+import { penetrationMm, type Box } from "../../sdf/penetration.ts";
 
 type OverlapAt = (arcAngleRad: number) => number; // an arc angle from the major axis gives the overlap at tooth 0, in mm
 

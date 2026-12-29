@@ -113,7 +113,7 @@ Starting point: `r` 0.75, contact from 21° to about 45°, clearance beyond, eng
 
 ## Construction
 
-How `src/strain-wave/half-path.ts` builds the tooth. This replaces the half-size copy with its exact form: at each `φ` the point of contact
+How `src/actuator/reducer/half-path.ts` builds the tooth. This replaces the half-size copy with its exact form: at each `φ` the point of contact
 moves along the ring at **half the velocity of the tooth there**, tilt included. In the tooth's own frame it then moves at minus half. Both
 flanks run along the velocity, so their tangents always agree.
 

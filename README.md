@@ -1,19 +1,26 @@
 # strain-wave
 
-A browser tool for looking at, and then designing, strain wave gear teeth. Shapes are signed distance fields (SDFs).
+A program for creating digital doubles, and the first one made with it: an actuator with a strain wave reducer. A digital double is a simulation and a
+prototype of the same machine, each used to improve the other. [docs/assemblies.md](docs/assemblies.md) says which is which, and defines the words.
 
-1. Reproduce an existing design (involute teeth, elliptical wave generator), scrub it, and see overlap in red.
-2. Describe what a good tooth does as geometric principles, and use them to design a new spline.
+**The program**
 
+- [docs/assemblies.md](docs/assemblies.md): assemblies, parts, configurations, experiments and trials
+- [docs/ui.md](docs/ui.md): the workbenches
 - [docs/architecture.md](docs/architecture.md): how it fits together, the folders, and why
 - [docs/design.md](docs/design.md): code patterns, and rules for changing code
-- [docs/interfaces.md](docs/interfaces.md): names, signatures and data shapes, and the tooling
-- [docs/baseline.md](docs/baseline.md): the existing design we validate against
-- [docs/flex-spline-geometry.md](docs/flex-spline-geometry.md): what a new tooth and cup must do, and the proposed shape
+- [docs/interfaces.md](docs/interfaces.md): names, signatures and data shapes, and the tooling, for both the program and the actuator
 - [docs/milestones.md](docs/milestones.md): the development arc
-- [docs/manufacturing-workflow.md](docs/manufacturing-workflow.md): the words, and the loop of building real reducers
+
+**The actuator**
+
+- [docs/manufacturing-workflow.md](docs/manufacturing-workflow.md): the prototype, and the loop of building real reducers
+- [docs/baseline.md](docs/baseline.md): the existing reducer we validate against
+- [docs/mechanism.md](docs/mechanism.md): the maths of the strain wave
+- [docs/flex-spline-geometry.md](docs/flex-spline-geometry.md): what a new tooth and cup must do, and the proposed shape
 - [docs/friction.md](docs/friction.md): how the simulation and the study work out a reducer's friction
-- [lab/](lab/README.md): the lab: parts, controls, experiments, procedures and trials, kept as flat files
+- [docs/test-stand.md](docs/test-stand.md) and [docs/shop-day.md](docs/shop-day.md): measuring the prototype
+- [lab/](lab/README.md): its parts, controls, experiments, procedures and trials, kept as flat files
 
 ## Run it
 

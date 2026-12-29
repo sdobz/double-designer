@@ -4,12 +4,12 @@
 // With --fake-drive it uses a stand-in instead, which tests the software and measures nothing.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import type { Control } from "../src/lab/control.ts";
+import type { Control } from "../src/actuator/control.ts";
 import type { Inputs } from "../src/lab/inputs.ts";
 import { numberField } from "../src/lab/markdown.ts";
-import { fillIn } from "../src/lab/procedure.ts";
-import { runTrial } from "../src/lab/trial.ts";
-import { simulatedControl } from "../src/strain-wave/simulated-control.ts";
+import { fillIn } from "../src/actuator/procedure.ts";
+import { runTrial } from "../src/actuator/trial.ts";
+import { simulatedControl } from "../src/actuator/simulated-control.ts";
 import { readProcedure, type TrialFile } from "./lab-files.ts";
 import { odriveControl } from "./odrive-control.ts";
 

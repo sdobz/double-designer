@@ -80,7 +80,7 @@ export function intersection(a: Shape, b: Shape): Shape;
 export function subtract(a: Shape, b: Shape): Shape;                     // a without b
 export function polarRepeat(child: Shape, count: Value): Shape;          // copies about the origin; the child sits on +x
 
-// src/strain-wave/tooth.ts and flex-path.ts: shapes only the strain wave uses
+// src/actuator/reducer/tooth.ts and flex-path.ts: shapes only the strain wave uses
 export function involuteTooth(baseRadiusMm: Value, baseHalfAngleRad: Value): Shape; // centred on +x, no tip or root
 export function alongEllipse(child: Shape, path: EllipsePath, count: Value, phase: Value): Shape;
 ```
@@ -128,7 +128,7 @@ every shape of every study in `src/studies.ts` with JavaScript, so a formula tha
 Whether a node's distance is exact is not recorded yet, because nothing reads it before measurement exists. `union`, `intersection`,
 `subtract`, `polarRepeat`, `ellipse` and `alongEllipse` keep the boundary right but not always the distance.
 
-## Involute configurations: `src/strain-wave/involute.ts`
+## Involute configurations: `src/actuator/reducer/involute.ts`
 
 `lab/actuator/parts/reducer/involute-printed.md` is the reducer the app shows. The values are from [baseline.md](baseline.md) and
 `designs/attempt.raw.json`. The app imports its text with Vite's `?raw`, and `frontmatter` from `src/lab/markdown.ts` reads the values.
@@ -169,7 +169,7 @@ Use a type guard `isRecord(value: unknown): value is Record<string, unknown>`, n
 `designs/attempt.outlines.json` holds points on the outlines FreeCAD generated, in mm, for checking only. The app never loads it:
 `{ "flexspline": [[x, y], ...], "circularSpline": [[x, y], ...] }`. See [baseline.md](baseline.md) § Tooth outlines.
 
-## Gears: `src/strain-wave/gears.ts`
+## Gears: `src/actuator/reducer/gears.ts`
 
 ```ts
 export function flexspline(): Shape;
@@ -305,7 +305,7 @@ To add one, write it in its subject's folder and list it in `src/studies.ts`. `o
 or draws anything itself.
 
 - `circles` (`src/circles/study.ts`): two discs of radius 10 at (-6, 0) and (6, 0). Dragging one moves it.
-- `gears` (`src/strain-wave/studies.ts`): both gears of the printed involute reducer, undeformed. They really do overlap in places. It stays as
+- `gears` (`src/actuator/reducer/studies.ts`): both gears of the printed involute reducer, undeformed. They really do overlap in places. It stays as
   the reference that is checked against FreeCAD.
 - `strainWave` (same file): the flexed flexspline, the circular spline, and the wave generator as backdrop. The slider holds the angle in
   degrees, and a second view named "Tooth" follows tooth 0.
@@ -419,5 +419,5 @@ then `CHECK FAIL <step>`, and exits 1.
 
 - `src/sdf` and `src/lab` import nothing from outside themselves, except `vitest` in tests and `yaml` in `src/lab`;
 - `src/viewer` doesn't import `src/workspace`;
-- `src/sdf`, `src/lab`, `src/viewer` and `src/workspace` import no subject, such as `src/strain-wave`;
+- `src/sdf`, `src/lab`, `src/viewer` and `src/workspace` import no subject, such as `src/actuator`;
 - there are no import cycles.

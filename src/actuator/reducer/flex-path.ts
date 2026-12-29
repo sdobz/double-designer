@@ -1,5 +1,5 @@
 // The flexspline's pitch curve: an ellipse with teeth at equal arc lengths. The maths is in docs/mechanism.md.
-import { valueRef, type Shape, type Value } from "../sdf/shape.ts";
+import { valueRef, type Shape, type Value } from "../../sdf/shape.ts";
 
 interface EllipsePath { // an ellipse, with the series that turn arc length into angle
   readonly semiMajorMm: Value;

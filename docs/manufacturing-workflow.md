@@ -5,85 +5,17 @@ Milestone 04b gave us a proposed tooth. Next, the software has to help build and
 The loop: configure, export, build, drive, compare with a simulation, and change the configuration. The long-term goal is a digital double:
 a simulation close enough to the prototype that we can trust it before cutting metal.
 
-Each machine is an **assembly** with its own simulator. There is no general simulator that assembles itself from descriptions: assemblies share
-code, not data. The actuator is the first one.
+This is about one assembly, the **actuator**: a motor and drive turning a strain wave reducer. The program that it is developed with, and the words
+for parts, configurations, experiments and trials, are in [assemblies.md](assemblies.md).
 
-## Words
+Decided for the actuator:
 
-| Word | Meaning | In the actuator |
-|---|---|---|
-| **Assembly** | The machine: its parts, what goes in and what comes out. Also the scope of one simulator | motor, drive and reducer |
-| **Part** | Something that can be swapped on its own | the reducer |
-| **Variant** | One way to implement a part or the control, in code | involute, half path |
-| **Configuration** | The values that characterize a variant, with the reasons for them | [involute-printed.md](../lab/actuator/parts/reducer/involute-printed.md), [half-path-swap.md](../lab/actuator/parts/reducer/half-path-swap.md) |
-| **Control** | How an assembly is operated and read. Its variants are the simulation and the hardware | [abs-greased.md](../lab/actuator/control/abs-greased.md), [involute-1.md](../lab/actuator/control/involute-1.md) |
-| **Experiment** | A setup and its steps, the parameters it leaves open, and the channels it needs | slow raise and lower, with a weight |
-| **Procedure** | Those parameters filled in, with a configuration for every part and for the control | 10°/s, clamped at 10 inches, half path, simulated |
-| **Trial** | One execution of a procedure: the data, and a copy of every input | `lab/actuator/trials/half-path-simulated` |
-| **Study** | A question about trials or configurations, answered in code | friction loss; is A better than B; does it overlap |
-| **Conclusion** | What a study found. Derived, so it isn't kept | |
-
-    Experiment + values + parts + control = Procedure
-    Procedure, executed                   = Trial
-    Study(trials or configurations)       = Conclusion
-
-- **Different code is a new variant. Different numbers are a new configuration.** Versions of either are git's job.
-- **A part may have several pieces.** The cup, ring and wave generator of a reducer depend on each other, so they are one part. Pieces matter for
-  export.
-- **An experiment only sees the control.** It can't tell a simulation from a prototype.
-
-### Where a value goes
-
-| Value | Goes in | Because |
-|---|---|---|
-| Teeth, wall, clearance, torque constant, gains, limits | the part's configuration | it describes what we make, buy or set |
-| Friction, tooth stiffness, drag, inertia | the simulated control's configuration | it is what we believe about the whole assembly |
-| Encoder zero and direction, what is fitted, build notes | the hardware control's configuration | it describes one build |
-| Weight, balance point, clamp, speed, passes | the procedure | the experiment asks for it |
-
-**The simulated control belongs to its assembly.** Its guesses are fitted to the parts working together, so they mean nothing without them, and there
-is no simulation apart from particular parts. This keeps the two halves of the loop apart:
-
-- **Fitting** changes the control's configuration, until the simulation agrees with the prototype.
-- **Improving** changes a part's configuration, to decide what to build next.
-
-A digital double is then two procedures that differ only in their control. Fit on some trials, and test on others.
-
-### The interfaces
-
-```ts
-interface Control { start(settings): Promise<Reading>; step(command, seconds): Promise<Reading>; stop(): Promise<void> }
-interface Configuration { name: string; fields: Fields }
-interface Inputs { experiment: Configuration; parts: Record<string, Configuration>; control: Configuration; values: Fields }
-```
-
-- **`readInputs`** reads a procedure and every file it names into `Inputs`. `fillIn` checks them against the experiment, and `runTrial` runs the steps
-  on a `Control`.
-- **A trial keeps its `Inputs`,** not links to files that may change, and the git commit, because variants are code. `changed` says whether `src/` or `tools/`
-  had uncommitted changes.
-- **Hardware says what is fitted,** and a procedure that names other parts is refused.
-- **A trial fits a study** if it has the channels *and phases* the study needs. A phase is a labelled stretch of a trial, such as `raising`,
-  `lowering` or `holding`. Channels alone aren't enough: friction from a weight needs the same angles passed in both directions.
-- **Trials can be compared** if they are of the same experiment. Whatever differs between their inputs is what is being compared. If that is more than
-  one thing, the study warns that the cause isn't clear. Another configuration of a part counts as one thing.
-- **Studies build on studies.** Is A better than B takes two groups of trials, and a study that gives a number. A and B can be two teeth, two sets
-  of gains, or prototype and simulation.
-- **Planned and actual are kept apart.** The inputs say which limits to use. The signals say what was measured, such as temperature.
-
-The channels are time, setpoint, motor position, actuator position, motor current, supply current, supply voltage, motor
-temperature and drive temperature.
-
-Decided:
-
-- **The viewer** belongs to neither part nor study. A variant supplies shapes, a study adds motion and overlays, the viewer shows them.
+- **The reducer is one part.** Its cup, ring and wave generator depend on each other, and only matter as pieces for export.
+- **Channels:** time, setpoint, motor position, actuator position, motor current, supply current, supply voltage, motor
+  temperature and drive temperature.
+- **Phases:** friction from a weight needs `raising` and `lowering` over the same angles, not just the right channels.
 - **Export** goes configuration → piece → profile → file. Clicking a path in the flexed view would select deformed geometry. Selection can
   come later, as a tool for measuring.
-- **"Fixed" and "variable"** aren't kinds of parameter. A study says which ones it varies.
-- **Flat files, kept apart,** in [`lab/`](../lab/README.md), with a folder per assembly. Nothing there imports code, so it can move to its own repo.
-- **Files are Markdown** with the values in YAML frontmatter, so the reasons sit beside them.
-- **Nothing hard-coded** that is a simple variable someone may want to change.
-- **`src/lab` still knows an actuator:** its channels, its command (a speed), its limits and the friction study. Split them out when a second assembly
-  needs something else. Running the motor alone is the likely first.
 
 ## The prototype
 
@@ -195,7 +127,7 @@ its spread.
 
 ## 3. Configurations
 
-Open, edit and save configurations in the app.
+Open, edit and save configurations in the app. Opening and editing them are milestone 08b in [milestones.md](milestones.md); saving comes later.
 
 **Done when** a configuration can be opened, copied, edited and saved as Markdown, and studies open on the one that is chosen.
 
@@ -204,7 +136,7 @@ Open, edit and save configurations in the app.
 - The editor is generated from the parameters a variant declares, with room for bespoke panels.
 - A study declares what it needs from a configuration, as panels do now.
 - Combined "handles" that move several parameters at once come later. Keep the smallest set of parameters as the stored form.
-- [ ] May the app write files through its development server, or should saving be a download?
+- Saving writes new files through the development server, with a name and a reason, and never over an existing one.
 
 ## 4. Export
 

@@ -1,8 +1,9 @@
 // tools/compare-friction.ts: does A or B lose less to friction? Prints a conclusion as Markdown.
 //   node tools/compare-friction.ts --a TRIAL... --b TRIAL...
 import { parseArgs } from "node:util";
-import { compare, differences } from "../src/lab/compare.ts";
-import { frictionLoss, summarize } from "../src/lab/friction-loss.ts";
+import { compare } from "../src/actuator/compare.ts";
+import { differences } from "../src/lab/differences.ts";
+import { frictionLoss, summarize } from "../src/actuator/friction-loss.ts";
 import { numberField } from "../src/lab/markdown.ts";
 import { readTrial } from "./lab-files.ts";
 

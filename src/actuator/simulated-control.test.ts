@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Control } from "../lab/control.ts";
+import type { Control } from "./control.ts";
 import type { Fields } from "../lab/markdown.ts";
 import { simulatedControl } from "./simulated-control.ts";
 

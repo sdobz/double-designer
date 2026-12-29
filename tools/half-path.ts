@@ -1,7 +1,7 @@
 // tools/half-path.ts: the largest overlap of the half-path tooth over 0 to 90° of arc, for docs/flex-spline-geometry.md.
 // Any field of HalfPathDesign can be given: node tools/half-path.ts teeth=100 clearanceMm=0
-import { proposedTooth } from "../src/strain-wave/half-path.ts";
-import { halfPathOverlap } from "../src/strain-wave/tooth-overlap.ts";
+import { proposedTooth } from "../src/actuator/reducer/half-path.ts";
+import { halfPathOverlap } from "../src/actuator/reducer/tooth-overlap.ts";
 
 const design: Record<string, number> = { ...proposedTooth };
 for (const arg of process.argv.slice(2)) {

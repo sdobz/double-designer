@@ -1,10 +1,10 @@
 // The actuator as numbers only: motor, drive, reducer and the weight on the test stand. See docs/friction.md.
-import type { Reading } from "../lab/channels.ts";
-import type { Control, ControlSettings } from "../lab/control.ts";
+import type { Reading } from "./channels.ts";
+import type { Control, ControlSettings } from "./control.ts";
 import type { Inputs } from "../lab/inputs.ts";
 import { numberField } from "../lab/markdown.ts";
-import { gearPair } from "./configuration.ts";
-import { toothFriction } from "./tooth-friction.ts";
+import { gearPair } from "./reducer/configuration.ts";
+import { toothFriction } from "./reducer/tooth-friction.ts";
 
 const STEP_S = 0.0005;
 const HANGING_DEG = -90;

@@ -1,12 +1,12 @@
-import type { Params } from "../sdf/graph.ts";
-import { param, type Shape } from "../sdf/shape.ts";
+import type { Params } from "../../sdf/graph.ts";
+import { param, type Shape } from "../../sdf/shape.ts";
 import {
   circle,
   intersection,
   polarRepeat,
   subtract,
   union,
-} from "../sdf/shapes.ts";
+} from "../../sdf/shapes.ts";
 import { involuteTooth } from "./tooth.ts";
 import type { Involute } from "./involute.ts";
 

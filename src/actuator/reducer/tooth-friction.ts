@@ -1,5 +1,5 @@
 // The torque that sliding teeth cost the motor, against the torque on the output. See docs/friction.md.
-import { numberField, type Fields } from "../lab/markdown.ts";
+import { numberField, type Fields } from "../../lab/markdown.ts";
 import type { GearPair } from "./configuration.ts";
 import { contactTable, MAX_TURN_MM } from "./tooth-contact.ts";
 

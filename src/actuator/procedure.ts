@@ -1,8 +1,8 @@
 // An experiment with its parameters filled in.
 import { channels, type Channel } from "./channels.ts";
 import type { ControlSettings } from "./control.ts";
-import type { Inputs } from "./inputs.ts";
-import { numberField, textField, type Fields } from "./markdown.ts";
+import type { Inputs } from "../lab/inputs.ts";
+import { numberField, textField, type Fields } from "../lab/markdown.ts";
 
 interface Step {
   readonly phase: string;

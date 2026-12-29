@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { frontmatter, type Fields } from "./markdown.ts";
+import { frontmatter, type Fields } from "../lab/markdown.ts";
 import { fillIn } from "./procedure.ts";
 
 const EXPERIMENT = `---

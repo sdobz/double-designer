@@ -1,7 +1,7 @@
 // How deep a tooth presses into the ring, and how fast it slides there, for each place on its path and each small turn
 // of the ring. Teeth are rigid here; docs/friction.md turns the depth into a force.
-import { lower } from "../sdf/shape.ts";
-import { toJs, type Field } from "../sdf/to-js.ts";
+import { lower } from "../../sdf/shape.ts";
+import { toJs, type Field } from "../../sdf/to-js.ts";
 import type { GearPair } from "./configuration.ts";
 import { toothPose } from "./flexed.ts";
 
