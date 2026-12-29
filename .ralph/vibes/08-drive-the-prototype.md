@@ -47,3 +47,18 @@ Result: done; Verify exits 0.
 Result: done; log: .ralph/logs/vibes-08-drive-the-prototype-md--3-use-it-from-the-runner--worker-1798507411041.log
 
 ### Done: 3. Use it from the runner
+
+## Task: 4-consolidate-and-accept
+
+### Attempt 1: 4. Consolidate and accept (2026-12-29T01:25)
+<!-- worker: add Facts / Dead ends / Next bullets below -->
+
+- Facts: `git ls-files tools/__pycache__` is empty on main — the extract-outlines .pyc exists only on prototype/friction; nothing to `git rm --cached`, the verify's `test -z` already passes. Worktree pycache (fake_odrive, odrive_bridge) is untracked and .gitignored.
+- Facts: `git diff prototype/friction -- src tools accept/08` shows only the pyc deletion; src/tools/accept match the branch exactly.
+- Facts: shop-day.md cross-checked: all referenced files exist; weightLb/balanceIn in lab/fixtures/tube-and-slug.md, phaseResistanceOhm in lab/machines/actuator.md, pivotIn in all 3 procedures; bridge messages "the weight must hang to start", "the ODrive reports error", "the ODrive bridge stopped" exist in odrive_bridge.py/bridge-driver.ts; "approaching took too long" is a prefix in src/lab/trial.test.ts/run-trial path.
+- Facts: first shop-day command with --fake-drive runs: build/fake written, metadata source "fake drive".
+- Next: none — task 4 verified (full Verify command exits 0) and ticked.
+
+Result: done; log: .ralph/logs/vibes-08-drive-the-prototype-md--4-consolidate-and-accept--worker-1798507510268.log
+
+### Done: 4. Consolidate and accept

@@ -70,4 +70,4 @@ No new features.
 tools/check && rm -rf build/fake && nix develop -c node tools/run-trial.ts lab/procedures/involute-prototype.md build/fake --fake-drive && test -z "$(git ls-files tools/__pycache__)" && grep -q "must hang to start" docs/shop-day.md
 ```
 
-- [ ] Done
+- [x] Done
