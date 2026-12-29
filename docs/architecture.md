@@ -8,15 +8,15 @@ How the system fits together. For how to write and change the code, see [design.
 
 | Folder | Knows about |
 |---|---|
-| `src/actuator`, `src/circles` | one subject each. The actuator has its control, trials and studies, and a folder for its reducer |
+| `src/assemblies/<name>` | one assembly each. The actuator has its simulation, channels and friction study, and a folder for its reducer |
 | `src/workspace` | the application around a study: columns, panels, sliders |
 | `src/viewer` | looking at a scene: camera, drawing, dragging |
 | `src/sdf` | shapes, the scalar graph, and what it compiles to |
-| `src/lab` | configurations and procedures of any assembly, and what differs between them. It reads the text of the files in `lab/`, but never the disk |
+| `src/lab` | experiments on any assembly: configurations, procedures, running trials, and comparing them. It reads the text of the files in `lab/`, but never the disk |
 
-Subjects use the other four, and those never import a subject: they are the program, and a subject is what it is used on. See
-[assemblies.md](assemblies.md). What only one subject needs stays in its folder: a tooth is part of the
-strain wave, even though it is geometry. When a second subject needs it, it moves to `src/sdf`.
+Assemblies use the other four, and those never import an assembly: they are the program, and an assembly is what it is used on. See
+[assemblies.md](assemblies.md). What only one assembly needs stays in its folder: a tooth is part of the
+strain wave, even though it is geometry. When a second assembly needs it, it moves to `src/sdf`.
 
 ## Geometry is signed distance
 
@@ -58,7 +58,7 @@ replaced. The maths is in [mechanism.md](mechanism.md).
 
 Preact, signals, Vite and strict TypeScript. The angle signal feeds the renderer directly, without re-rendering the UI.
 
-- `src/sdf`, and everything in `src/actuator` except `reducer/studies.ts`, has no UI code. The same code runs headless for tests and agents.
+- `src/sdf`, and everything in `src/assemblies/actuator` except `reducer/studies.ts`, has no UI code. The same code runs headless for tests and agents.
 
 ## Principles
 

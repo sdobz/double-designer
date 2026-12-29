@@ -114,7 +114,7 @@ test("every slider changes the picture live, without compiling", { timeout: 30_0
 });
 
 test("the tool finds no overlap with at most 0.05 mm of clearance", { timeout: 30_000 }, () => {
-  const out = execFileSync("node", ["tools/half-path.ts"], { encoding: "utf8" });
+  const out = execFileSync("node", ["tools/actuator/half-path.ts"], { encoding: "utf8" });
   expect(Number(/clearanceMm=([\d.]+)/.exec(out)![1])).toBeLessThanOrEqual(0.05);
   expect(out).toContain("no overlap");
 });

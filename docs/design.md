@@ -12,11 +12,11 @@ changing existing code part of the job.
 | New general shape or combinator | a function in `src/sdf/shapes.ts` | backends, UI |
 | New scalar operation (rare) | the op union, then every backend | shapes, except those using it |
 | New backend | one module in `src/sdf` | shapes, studies |
-| New study | its subject's folder, and one line in `src/studies.ts` | `src/viewer`, `src/workspace` |
+| New study | its assembly's folder, and one line in `src/studies.ts` | `src/viewer`, `src/workspace` |
 | New mechanism model | a shape and a function `(design, angle) -> Params` | `src/sdf` |
 | New measurement | a pure function over fields | UI, studies |
 | New principle relation | one relation definition | the evaluation loop, drawing code for other relations |
-| New UI control | a component in `src/workspace` | `src/sdf` and the subjects |
+| New UI control | a component in `src/workspace` | `src/sdf` and the assemblies |
 
 If a change doesn't fit its row, the boundary is wrong. Fix the boundary first, in its own commit, then make the change.
 
@@ -43,7 +43,7 @@ A boolean parameter that changes what a function does is two functions.
 **Interchangeable backends.** Every backend reads the same scalar graph and none of them knows about shapes. JavaScript is the reference,
 and the others are compared with it on the same points. A fix for one backend's quirk stays inside that backend.
 
-**Pure core, thin shell.** `src/sdf` and the subjects, apart from their studies, are pure functions: no DOM, clock, files or globals.
+**Pure core, thin shell.** `src/sdf` and the assemblies, apart from their studies, are pure functions: no DOM, clock, files or globals.
 Canvas, URL, storage and animation frames live at the edge. An animation frame only advances the angle.
 
 **State goes one way.** Action, reducer, new immutable state, derived values, view. Derived values are computed, and may be
@@ -62,7 +62,8 @@ silence errors, or optional fields meaning "old format".
 
 ## Dependency direction
 
-    studies -> actuator, circles -> workspace -> viewer -> sdf
+    studies -> assemblies -> workspace -> viewer -> sdf
+                  assemblies -> lab
 
 Any folder may import from one further right, never the other way. `tools/check` enforces this.
 

@@ -109,7 +109,7 @@ function redPixels(label: string): Promise<number> {
 }
 
 test("the overlap table in baseline.md is what the tool measures", { timeout: 30_000 }, () => {
-  const out = execFileSync("node", ["tools/overlap.ts"], { encoding: "utf8" });
+  const out = execFileSync("node", ["tools/actuator/overlap.ts"], { encoding: "utf8" });
   const doc = readFileSync("docs/baseline.md", "utf8");
   expect(doc).toContain(out.trim());
   const lines = out.trim().split("\n");

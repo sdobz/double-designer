@@ -11,9 +11,9 @@ There is no general simulator that builds itself from descriptions. An assembly 
 
 | | The program | The actuator |
 |---|---|---|
-| Code | `src/lab`, `src/workspace`, `src/viewer`, `src/sdf` | `src/actuator`, with a folder for each part that has code of its own |
+| Code | everything else in `src/`; `tools/` | `src/assemblies/actuator`, with a folder for each part that has code of its own; `tools/actuator`, for its hardware and studies |
 | Data | the layout of `lab/<assembly>/` | `lab/actuator/` |
-| Docs | this, [ui.md](ui.md), [architecture.md](architecture.md), [design.md](design.md) | [manufacturing-workflow.md](manufacturing-workflow.md), [friction.md](friction.md), [mechanism.md](mechanism.md), [flex-spline-geometry.md](flex-spline-geometry.md), [baseline.md](baseline.md), [test-stand.md](test-stand.md), [shop-day.md](shop-day.md) |
+| Docs | this, [ui.md](ui.md), [architecture.md](architecture.md), [design.md](design.md), [interfaces.md](interfaces.md) | [manufacturing-workflow.md](manufacturing-workflow.md), [friction.md](friction.md), [mechanism.md](mechanism.md), [reducer-interfaces.md](reducer-interfaces.md), [flex-spline-geometry.md](flex-spline-geometry.md), [baseline.md](baseline.md), [test-stand.md](test-stand.md), [shop-day.md](shop-day.md) |
 
 **The test:** would the sentence, name or line still be true of a grinder? If not, it belongs to the actuator. `tools/check` refuses an import from the
 program's folders into an assembly's.
@@ -66,12 +66,12 @@ A digital double is then two procedures that differ only in their control. Fit o
 |---|---|---|
 | **Parts** | reading configurations, choosing and tuning them | the list of parts, and a variant's code: its values, shapes and checks |
 | **Control** | choosing between simulation and hardware, and what is fitted | the commands, the channels, the simulation, and the link to the hardware |
-| **Experiments** | the parameters, and procedures that fill them in | how steps are described and run, and when to stop |
-| **Trials** | a copy of every input, and what differs between two | what a sample holds |
-| **Studies** | where their results are shown | the studies |
+| **Experiments** | the parameters, the order of the steps, and running them | what a step commands, when it is done, and when it isn't safe to go on |
+| **Trials** | recording samples with a copy of every input, and what differs between two | the channels in a sample |
+| **Studies** | comparing the numbers they give, and where they are shown | the studies |
 
-Running steps is the actuator's for now, in `src/actuator/trial.ts`: its only command is a speed, and each step ends at an angle. The general part of it moves to
-the program when a second assembly shows what that is. Running the motor alone is the likely first.
+In code, the right-hand column is the `Assembly` interface of [interfaces.md](interfaces.md) § Lab. What the workbenches need from it, such as views, checks and
+plots, joins it when they are built.
 
 ### Rules
 

@@ -14,6 +14,11 @@ function sameNames(what: string, actual: readonly string[], expected: readonly s
   for (const name of actual) if (!expected.includes(name)) throw new Error(`${what} names a ${name}, which the assembly doesn't have`);
 }
 
+// Every other variant of a control is hardware.
+export function isSimulated(control: Configuration): boolean {
+  return textField(control.fields, "variant") === "simulated";
+}
+
 // `read` gives the text of a file, by its path inside the assembly's folder.
 export function readInputs(procedureName: string, read: (path: string) => string): Inputs {
   const fieldsOf = (path: string): Fields => {
@@ -34,7 +39,7 @@ export function readInputs(procedureName: string, read: (path: string) => string
   const control = load("control", textField(procedure, "control"));
 
   // Hardware can't become what a procedure asks for, so it says what is fitted.
-  if (control.fields.fitted !== undefined) {
+  if (!isSimulated(control)) {
     const fitted = groupField(control.fields, "fitted");
     sameNames("fitted", Object.keys(fitted), partNames.map(String));
     for (const part of Object.keys(chosen)) {

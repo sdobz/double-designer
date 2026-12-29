@@ -2,8 +2,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { expect, test } from "vitest";
 import { differences } from "../src/lab/differences.ts";
-import { fillIn } from "../src/actuator/procedure.ts";
-import { gearPair } from "../src/actuator/reducer/configuration.ts";
+import { actuator } from "../src/assemblies/actuator/assembly.ts";
+import { fillIn } from "../src/lab/procedure.ts";
+import { gearPair } from "../src/assemblies/actuator/reducer/configuration.ts";
 import { readLab, readProcedure } from "../tools/lab-files.ts";
 
 const LAB = "lab/actuator";
@@ -12,7 +13,7 @@ const procedure = (name: string) => readProcedure(`${LAB}/procedures/${name}.md`
 test("every procedure fills in its experiment", () => {
   const names = readdirSync(`${LAB}/procedures`);
   expect(names.sort()).toEqual(["half-path-simulated.md", "involute-prototype.md", "involute-simulated.md"]);
-  for (const name of names) expect(fillIn(readProcedure(`${LAB}/procedures/${name}`)).passes).toBeGreaterThanOrEqual(1);
+  for (const name of names) expect(fillIn(actuator, readProcedure(`${LAB}/procedures/${name}`)).steps.length).toBeGreaterThan(0);
 });
 
 test("each planned comparison changes one thing", () => {

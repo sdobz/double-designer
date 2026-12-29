@@ -113,7 +113,7 @@ Starting point: `r` 0.75, contact from 21° to about 45°, clearance beyond, eng
 
 ## Construction
 
-How `src/actuator/reducer/half-path.ts` builds the tooth. This replaces the half-size copy with its exact form: at each `φ` the point of contact
+How `src/assemblies/actuator/reducer/half-path.ts` builds the tooth. This replaces the half-size copy with its exact form: at each `φ` the point of contact
 moves along the ring at **half the velocity of the tooth there**, tilt included. In the tooth's own frame it then moves at minus half. Both
 flanks run along the velocity, so their tangents always agree.
 
@@ -129,7 +129,7 @@ flanks run along the velocity, so their tangents always agree.
    doesn't fit between two teeth, the largest that does is used.
 7. **Clearance:** each gear's flanks and tips are set back by half of it.
 
-`tools/half-path.ts` measures the largest overlap, every half degree from 0 to 90°:
+`tools/actuator/half-path.ts` measures the largest overlap, every half degree from 0 to 90°:
 
 | Change from the proposed tooth | Result |
 |---|---|

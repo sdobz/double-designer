@@ -42,7 +42,7 @@ Principles:
 
 ## One application
 
-There is one entrypoint. A **study** is a subject opened to look at, move and measure. It has a name
+There is one entrypoint. A **study** is something opened to look at, move and measure. It has a name
 and describes its scene, views and sliders. The Design Selection workspace lists the studies.
 
 - Studies import application types. The application never imports a study, except for the list in `src/studies.ts`.

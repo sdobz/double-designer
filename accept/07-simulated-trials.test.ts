@@ -3,7 +3,8 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { readProcedure, type TrialFile } from "../tools/lab-files.ts";
+import type { Trial } from "../src/lab/trial.ts";
+import { readProcedure } from "../tools/lab-files.ts";
 
 const node = (...args: string[]) => execFileSync("node", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 const names = ["half-path", "involute"];
@@ -27,21 +28,21 @@ test("a trial is never overwritten", () => {
 });
 
 test("a trial holds a copy of every input", () => {
-  const { inputs, code } = JSON.parse(readFileSync(join(folder, "half-path", "trial.json"), "utf8")) as TrialFile;
+  const { inputs, code } = JSON.parse(readFileSync(join(folder, "half-path", "trial.json"), "utf8")) as Trial;
   expect(inputs).toEqual(readProcedure("lab/actuator/procedures/half-path-simulated.md"));
   expect(inputs.control.fields.frictionCoefficient).toBe(0.15);
   expect(code.commit).toMatch(/^[0-9a-f]{40}$/);
 });
 
 test("the study says which is lower, and what was compared", () => {
-  const out = node("tools/compare-friction.ts", "--a", "lab/actuator/trials/half-path-simulated", "--b", "lab/actuator/trials/involute-simulated");
+  const out = node("tools/actuator/compare-friction.ts", "--a", "lab/actuator/trials/half-path-simulated", "--b", "lab/actuator/trials/involute-simulated");
   expect(out).toContain("- reducer: half-path-swap → involute-printed");
   expect(out).toContain("Only one input differs");
   expect(out).toMatch(/^lower: A$/m);
 });
 
 test("the study recovers the friction that was put in", () => {
-  const out = node("tools/compare-friction.ts", "--a", join(folder, "half-path"), "--b", join(folder, "involute"));
+  const out = node("tools/actuator/compare-friction.ts", "--a", join(folder, "half-path"), "--b", join(folder, "involute"));
   const number = (name: string) => Number(new RegExp(`^${name}: (.*)$`, "m").exec(out)![1]);
   // 0.2 of other drag, plus the teeth at about 4 N·m, from docs/friction.md
   expect(number("lossANm")).toBeCloseTo(0.2 + 0.021, 2);

@@ -77,7 +77,7 @@ The zoom stops at 10,000 px/mm. The machine shop's finest measurement is 0.001 i
 ### 04b — Half-path tooth study
 A new study, "Half-path tooth", beside the baseline: the tooth proposed in [flex-spline-geometry.md](flex-spline-geometry.md)
 § Proposed tooth. It is not an involute. Both flanks come from the tooth's path, so the ring needs no sweeping yet.
-Its shapes and studies live in `src/actuator/reducer`. Views and wave generator angle are as in Strain wave.
+Its shapes and studies live in `src/assemblies/actuator/reducer`. Views and wave generator angle are as in Strain wave.
 Sliders, with their starting values:
 
 - teeth, 72: even numbers from 60 to 120. The pitch diameter stays 72 mm, so the module follows;
@@ -110,7 +110,7 @@ Four milestones that end with a simulated comparison of the two teeth, and every
 branch `prototype/friction`. Nothing here changes the app in the browser.
 
 The plans in `vibes/` use the words and folders from before the lab was reorganized around assemblies, parts and controls, and `src/strain-wave` became
-`src/actuator`.
+`src/assemblies/actuator`.
 
 ### 05 — The lab
 The assembly, its parts, controls, experiments and procedures as Markdown files in `lab/`. Code that reads them, runs a procedure on
@@ -165,7 +165,7 @@ Assemblies replaces Design Selection, and lists the actuator and Circles. Choose
 - discarding the draft brings back the values in the file;
 - everything the Gears, Strain wave and Half-path tooth studies show can still be reached, and those studies are gone;
 - Circles works as before, without panels for experiments;
-- the benches are the program's: nothing in `src/workspace` names a part, variant or value of the actuator, which `src/actuator` supplies;
+- the benches are the program's: nothing in `src/workspace` names a part, variant or value of the actuator, which `src/assemblies/actuator` supplies;
 - it all works from the keyboard.
 
 The layout holds two columns today, so make room for more first. The starting values of the half-path study become a configuration in `lab/`.
@@ -177,7 +177,7 @@ The layout holds two columns today, so make room for more first. The starting va
 
 ### 08c — The Trials bench
 List the trials in `lab/` on the Assembly bench, and open one or several on the Trials bench.
-**Done when** the two simulated trials can be plotted over each other, the bench shows the same losses as `tools/compare-friction.ts` and names the reducer as the
+**Done when** the two simulated trials can be plotted over each other, the bench shows the same losses as `tools/actuator/compare-friction.ts` and names the reducer as the
 only difference, and one trial's inputs can be put back on the Assembly bench.
 
 - [ ] Done

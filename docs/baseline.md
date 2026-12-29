@@ -1,7 +1,7 @@
 # Baseline design
 
 Source: `/mnt/f/Dropbox/StrainWave/Printums/Attempt.FCStd`. Raw values: `designs/attempt.raw.json`, regenerated with
-`tools/extract-fcstd.py FILE.FCStd > designs/attempt.raw.json`.
+`tools/actuator/extract-fcstd.py FILE.FCStd > designs/attempt.raw.json`.
 
 | mm unless noted | Flexspline | Circular spline |
 |---|---|---|
@@ -28,12 +28,12 @@ Notes:
 The FCStd is a zip. `InvoluteGear.Shape.brp` and `InternalInvoluteGear.Shape.brp` are ASCII BREP files with the outlines
 FreeCAD actually generated, in the undeformed state. There is no reference for the flexed state.
 
-`designs/attempt.outlines.json` holds points sampled from them. `tools/extract-outlines.py` regenerates it, and runs inside FreeCAD
+`designs/attempt.outlines.json` holds points sampled from them. `tools/actuator/extract-outlines.py` regenerates it, and runs inside FreeCAD
 because that reads the curves and their placements for us:
 
 ```bash
 FCSTD=/mnt/f/Dropbox/StrainWave/Printums/Attempt.FCStd OUT=designs/attempt.outlines.json \
-  nix shell --inputs-from . nixpkgs#freecad -c freecadcmd tools/extract-outlines.py < /dev/null
+  nix shell --inputs-from . nixpkgs#freecad -c freecadcmd tools/actuator/extract-outlines.py < /dev/null
 ```
 
 Points are in each gear's own frame, with its placement removed. They cover the whole outline: flanks, tips and roots of every tooth.
@@ -51,7 +51,7 @@ every sampled flank point lies within 0.0007 mm of our boundary, at the limit of
 ## Overlap
 
 The deepest that a point of one gear lies inside the other, in mm, at each whole degree of arc angle from the major axis
-(see [mechanism.md](mechanism.md) § Overlap), printed by `nix develop -c node tools/overlap.ts`:
+(see [mechanism.md](mechanism.md) § Overlap), printed by `nix develop -c node tools/actuator/overlap.ts`:
 
 | Arc angle from major axis | Overlap in mm |
 |---|---|

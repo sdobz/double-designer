@@ -79,10 +79,6 @@ export function union(a: Shape, b: Shape): Shape;
 export function intersection(a: Shape, b: Shape): Shape;
 export function subtract(a: Shape, b: Shape): Shape;                     // a without b
 export function polarRepeat(child: Shape, count: Value): Shape;          // copies about the origin; the child sits on +x
-
-// src/actuator/reducer/tooth.ts and flex-path.ts: shapes only the strain wave uses
-export function involuteTooth(baseRadiusMm: Value, baseHalfAngleRad: Value): Shape; // centred on +x, no tip or root
-export function alongEllipse(child: Shape, path: EllipsePath, count: Value, phase: Value): Shape;
 ```
 
 A shape is anything with a `lower`. A study defines its own in its own folder, and they combine with the general ones:
@@ -127,77 +123,6 @@ every shape of every study in `src/studies.ts` with JavaScript, so a formula tha
 
 Whether a node's distance is exact is not recorded yet, because nothing reads it before measurement exists. `union`, `intersection`,
 `subtract`, `polarRepeat`, `ellipse` and `alongEllipse` keep the boundary right but not always the distance.
-
-## Involute configurations: `src/actuator/reducer/involute.ts`
-
-`lab/actuator/parts/reducer/involute-printed.md` is the reducer the app shows. The values are from [baseline.md](baseline.md) and
-`designs/attempt.raw.json`. The app imports its text with Vite's `?raw`, and `frontmatter` from `src/lab/markdown.ts` reads the values.
-
-```ts
-interface Gear {
-  readonly teeth: number;
-  readonly moduleMm: number;
-  readonly pressureAngleDeg: number;
-  readonly tipDiameterMm: number;
-  readonly rootDiameterMm: number;
-}
-export interface Involute {
-  readonly flexspline: Gear & { readonly pitchToInnerWallMm: number };
-  readonly circularSpline: Gear & { readonly outsideDiameterMm: number };
-}
-export function parseInvolute(json: unknown): Involute; // drops other fields; throws Error on the first problem
-```
-
-Checks run in this order, for the configuration and then for `flexspline` before `circularSpline`. `<gear>` is the gear's key:
-
-| Problem | Message |
-|---|---|
-| the configuration isn't an object | `the configuration must be an object` |
-| a gear isn't an object | `<gear> must be an object` |
-| a field isn't a finite number above 0 | `<gear>.<field> must be a positive number` |
-| `teeth` isn't whole, or is below 3 | `<gear>.teeth must be a whole number of at least 3` |
-| flexspline tip <= root | `flexspline.tipDiameterMm must be larger than rootDiameterMm` |
-| circular spline root <= tip | `circularSpline.rootDiameterMm must be larger than tipDiameterMm` |
-| circular spline outside <= root | `circularSpline.outsideDiameterMm must be larger than rootDiameterMm` |
-| the smaller of tip and root < `teeth * moduleMm * cos(pressure angle)` | `<gear>: teeth must start outside the base circle` |
-| `pitchToInnerWallMm` <= (flexspline pitch diameter - root) / 2 | `flexspline.pitchToInnerWallMm must be larger than the depth of the teeth` |
-| circular spline pitch diameter <= flexspline's, or >= 1.5 times it | `circularSpline pitch diameter must be between 1 and 1.5 times the flexspline's` |
-
-The last two run once, after both gears' base circle checks. A pitch diameter is `teeth * moduleMm`.
-Use a type guard `isRecord(value: unknown): value is Record<string, unknown>`, not casts or `any`.
-
-`designs/attempt.outlines.json` holds points on the outlines FreeCAD generated, in mm, for checking only. The app never loads it:
-`{ "flexspline": [[x, y], ...], "circularSpline": [[x, y], ...] }`. See [baseline.md](baseline.md) § Tooth outlines.
-
-## Gears: `src/actuator/reducer/gears.ts`
-
-```ts
-export function flexspline(): Shape;
-export function circularSpline(): Shape;
-export function gearParams(design: Involute): Params; // for both gears
-```
-
-Both are undeformed and centred on the origin. A flexspline tooth is centred on +x, and so is a gap of the circular spline.
-The flexspline is solid here. The flexed one, its inner wall and the wave generator are in [mechanism.md](mechanism.md).
-
-The circular spline is a disc with a gear-shaped hole, so both gears use one private function `toothedDisc(gear)`, where `gear` is
-`"flexspline"` or `"circularSpline"` and prefixes the parameter names:
-
-    intersection(circle(outerRadiusMm), union(circle(innerRadiusMm), polarRepeat(involuteTooth(baseRadiusMm, baseHalfAngleRad), teeth)))
-
-- `flexspline()` is `toothedDisc("flexspline")`.
-- `circularSpline()` is `subtract(circle(param("circularSpline.outsideRadiusMm")), toothedDisc("circularSpline"))`.
-
-| Parameter, after `<gear>.` | Value |
-|---|---|
-| `teeth` | `teeth` |
-| `innerRadiusMm` | half the smaller of tip and root diameter |
-| `outerRadiusMm` | half the larger |
-| `baseRadiusMm` | `teeth * moduleMm / 2 * cos(a)`, with `a` the pressure angle in radians |
-| `baseHalfAngleRad` | `π / (2 * teeth) + tan(a) - a` |
-| `outsideRadiusMm` | half `outsideDiameterMm`; circular spline only |
-
-Tooth and gap are equally wide on the pitch circle, because the baseline has no backlash or shift.
 
 ## JavaScript: `src/sdf/to-js.ts`
 
@@ -290,6 +215,53 @@ A pixel is sampled at its centre, and is inside a shape when the distance is `< 
   `Math.exp(-deltaY * 0.001)`.
 - **Size:** one canvas pixel per CSS pixel, kept current by a `ResizeObserver`. It is 0 while collapsed.
 
+## Lab: `src/lab/`
+
+What experiments need, for any assembly. Nothing here knows what is being tested. The words are in [assemblies.md](assemblies.md).
+
+```ts
+// control.ts: how an assembly is operated
+export type Command = Readonly<Record<string, number>>;
+export type Reading = Readonly<Record<string, number>>;
+export interface Control<C, R> {
+  start(): Promise<R>;
+  step(command: C, seconds: number): Promise<R>; // holds the command, then reads
+  stop(): Promise<void>;                         // at any time, more than once
+}
+
+// assembly.ts: what an assembly's code supplies
+export interface Step<C, R> {
+  readonly command: C;
+  done(reading: R): boolean;
+  expectedS(from: R): number;
+  progress(reading: R): string;
+}
+export interface Assembly<C, R> {
+  readonly channels: readonly string[];
+  readStep(step: Fields, numberAt: (field: string) => number): Step<C, R>;
+  stopReason(inputs: Inputs, reading: R): string | undefined;
+  simulate(inputs: Inputs): Control<C, R>;
+}
+
+// inputs.ts, procedure.ts, trial.ts: from files to a recording
+export function readInputs(procedureName: string, read: (path: string) => string): Inputs;
+export function fillIn(assembly: Assembly<C, R>, inputs: Inputs): Procedure<C, R>;
+export function runTrial(procedure: Procedure<C, R>, control: Control<C, R>): Promise<Outcome & { samples: Sample<C, R>[] }>;
+
+// differences.ts, compare.ts: between trials
+export function differences(a: Inputs, b: Inputs): Difference[];
+export function summarize(values: readonly number[]): Summary;
+export function compare(a: Summary, b: Summary, rounding: number): Comparison;
+```
+
+- **A sample** is `phase`, `pass` and `timeS`, then the command, then the reading.
+- **An experiment file** has `parameters`, `needs`, and lists of steps in `before`, `repeat` and `after`. `passes` and `sampleS` are parameters of every
+  experiment. A step has a `phase`, and otherwise the fields its assembly reads: the actuator's are `velocity` and `until`.
+- **A step fails** if it takes more than twice `expectedS`, plus 5 s. Any error, or a `stopReason`, stops the control and ends the trial with a reason.
+- **`isSimulated`:** the control variant `simulated` is the assembly's `simulate`. Every other variant is hardware, and must say what is `fitted`.
+- **Hardware needs Node,** so it isn't in `src/`. `tools/assemblies.ts` lists each assembly with its hardware, and `tools/run-trial.ts` runs any of them.
+- **`kettle.ts`** is a tiny assembly for the tests, so that they can't come to depend on the actuator.
+
 ## Studies: `src/workspace/study.ts` and `src/studies.ts`
 
 A study is something the user opens to look at, move and measure. The app knows it only through these types.
@@ -301,11 +273,11 @@ export interface StudyContent { scene: Scene; views: readonly View[]; sliders: r
 export interface Study { readonly name: string; open(): StudyContent }  // fresh state each time
 ```
 
-To add one, write it in its subject's folder and list it in `src/studies.ts`. `open` returns plain descriptions: a study never compiles
+To add one, write it in its assembly's folder and list it in `src/studies.ts`. `open` returns plain descriptions: a study never compiles
 or draws anything itself.
 
-- `circles` (`src/circles/study.ts`): two discs of radius 10 at (-6, 0) and (6, 0). Dragging one moves it.
-- `gears` (`src/actuator/reducer/studies.ts`): both gears of the printed involute reducer, undeformed. They really do overlap in places. It stays as
+- `circles` (`src/assemblies/circles/study.ts`): two discs of radius 10 at (-6, 0) and (6, 0). Dragging one moves it.
+- `gears` (`src/assemblies/actuator/reducer/studies.ts`): both gears of the printed involute reducer, undeformed. They really do overlap in places. It stays as
   the reference that is checked against FreeCAD.
 - `strainWave` (same file): the flexed flexspline, the circular spline, and the wave generator as backdrop. The slider holds the angle in
   degrees, and a second view named "Tooth" follows tooth 0.
@@ -415,9 +387,10 @@ Chromium.
 `build/check/<step>.log`. It prints `ok <step>` for each, then `CHECK PASS`. At the first failure it prints the last 30 lines of the log,
 then `CHECK FAIL <step>`, and exits 1.
 
-`.dependency-cruiser.cjs` checks five rules:
+`.dependency-cruiser.cjs` checks six rules:
 
 - `src/sdf` and `src/lab` import nothing from outside themselves, except `vitest` in tests and `yaml` in `src/lab`;
 - `src/viewer` doesn't import `src/workspace`;
-- `src/sdf`, `src/lab`, `src/viewer` and `src/workspace` import no subject, such as `src/actuator`;
+- `src/sdf`, `src/lab`, `src/viewer` and `src/workspace` don't import `src/assemblies`;
+- one assembly doesn't import another;
 - there are no import cycles.

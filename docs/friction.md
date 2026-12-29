@@ -3,7 +3,7 @@
 How the simulation works out what a reducer loses to friction, and how a study finds the same number from a trial. The words are defined in
 [assemblies.md](assemblies.md).
 
-## Teeth: `src/actuator/reducer/tooth-contact.ts` and `tooth-friction.ts`
+## Teeth: `src/assemblies/actuator/reducer/tooth-contact.ts` and `tooth-friction.ts`
 
 Rigid teeth say where the gears touch and how fast they slide, but not how hard they press. So each tooth is given a stiffness.
 
@@ -18,7 +18,7 @@ Rigid teeth say where the gears touch and how fast they slide, but not how hard 
 5. **Loss.** Sum `friction coefficient * stiffness * depth * sliding` over the teeth that touch. Work per radian is torque, so that is the
    torque lost at the motor. Average it over 5 places of the wave generator between one tooth and the next.
 
-With the guesses of [abs-greased.md](../lab/actuator/control/abs-greased.md), printed by `node tools/tooth-friction.ts`:
+With the guesses of [abs-greased.md](../lab/actuator/control/abs-greased.md), printed by `node tools/actuator/tooth-friction.ts`:
 
 | Load, N·m | Involute, N·m at the motor | Half path, N·m at the motor |
 |---|---|---|
@@ -46,7 +46,7 @@ With the guesses of [abs-greased.md](../lab/actuator/control/abs-greased.md), pr
 - **Left out:** the thicker wall of the half-path
   cup, which would add drag; wear; and the prints' real shape, which may differ by more than the overlap.
 
-## The actuator: `src/actuator/simulated-control.ts`
+## The actuator: `src/assemblies/actuator/simulated-control.ts`
 
 Implements `Control`, in steps of 0.5 ms:
 
@@ -57,7 +57,7 @@ Implements `Control`, in steps of 0.5 ms:
   It is the same at rest and moving, so the simulation doesn't stick and slip as the prototype does.
 - Teeth don't rattle in their gap, nothing twists, and nothing heats up.
 
-## The study: `src/actuator/friction-loss.ts` and `compare.ts`
+## The study: `src/assemblies/actuator/friction-loss.ts`, and `src/lab/compare.ts`
 
 1. For each pass, take the angles that raising and lowering both covered, less 5° at each end.
 2. Average the motor's torque over *angle*, not time, in each direction.

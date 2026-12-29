@@ -9,7 +9,7 @@ prototype of the same machine, each used to improve the other. [docs/assemblies.
 - [docs/ui.md](docs/ui.md): the workbenches
 - [docs/architecture.md](docs/architecture.md): how it fits together, the folders, and why
 - [docs/design.md](docs/design.md): code patterns, and rules for changing code
-- [docs/interfaces.md](docs/interfaces.md): names, signatures and data shapes, and the tooling, for both the program and the actuator
+- [docs/interfaces.md](docs/interfaces.md): names, signatures and data shapes, and the tooling
 - [docs/milestones.md](docs/milestones.md): the development arc
 
 **The actuator**
@@ -17,6 +17,7 @@ prototype of the same machine, each used to improve the other. [docs/assemblies.
 - [docs/manufacturing-workflow.md](docs/manufacturing-workflow.md): the prototype, and the loop of building real reducers
 - [docs/baseline.md](docs/baseline.md): the existing reducer we validate against
 - [docs/mechanism.md](docs/mechanism.md): the maths of the strain wave
+- [docs/reducer-interfaces.md](docs/reducer-interfaces.md): names, signatures and data shapes of the reducer
 - [docs/flex-spline-geometry.md](docs/flex-spline-geometry.md): what a new tooth and cup must do, and the proposed shape
 - [docs/friction.md](docs/friction.md): how the simulation and the study work out a reducer's friction
 - [docs/test-stand.md](docs/test-stand.md) and [docs/shop-day.md](docs/shop-day.md): measuring the prototype
@@ -42,5 +43,5 @@ nix develop -c node tools/run-trial.ts lab/actuator/procedures/involute-simulate
 The study compares trials and prints a conclusion to standard output:
 
 ```bash
-nix develop -c node tools/compare-friction.ts --a lab/actuator/trials/half-path-simulated --b lab/actuator/trials/involute-simulated
+nix develop -c node tools/actuator/compare-friction.ts --a lab/actuator/trials/half-path-simulated --b lab/actuator/trials/involute-simulated
 ```

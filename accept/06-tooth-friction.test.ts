@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 
 test("the friction table in friction.md is what the tool works out", { timeout: 30_000 }, () => {
-  const out = execFileSync("node", ["tools/tooth-friction.ts"], { encoding: "utf8" }).trim();
+  const out = execFileSync("node", ["tools/actuator/tooth-friction.ts"], { encoding: "utf8" }).trim();
   expect(readFileSync("docs/friction.md", "utf8")).toContain(out);
   const rows = out.split("\n").slice(2).map((line) => line.split("|").slice(1, 4).map(Number));
   expect(rows).toHaveLength(6);

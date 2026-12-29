@@ -35,13 +35,13 @@ the trial keeps a copy of every value.
    command.
 3. Command a small positive torque. The reading must grow. If it falls, stop: the motor and the output encoder disagree.
 4. Turn the output by a tenth of a turn, and check that `commutation_mapper.pos_rel / 7` changes by about 3.7. If not, fix
-   `motorPositionRev` in `tools/odrive_bridge.py`.
+   `motorPositionRev` in `tools/actuator/odrive_bridge.py`.
 5. Let the weight hang. The bridge refuses to start from anywhere else.
 
 ## Try the software
 
 ```bash
-node tools/run-trial.ts lab/actuator/procedures/involute-prototype.md build/fake --fake-drive   # no motor: tests the software
+node tools/run-trial.ts lab/actuator/procedures/involute-prototype.md build/fake --stand-in   # no motor: tests the software
 ODRIVE_PYTHON=/path/to/python node tools/run-trial.ts lab/actuator/procedures/involute-prototype.md build/first
 ```
 
@@ -63,7 +63,7 @@ and has at most 0.58.
 
 ```bash
 node tools/run-trial.ts lab/actuator/procedures/involute-simulated.md lab/actuator/trials/involute-simulated-2
-node tools/compare-friction.ts --a lab/actuator/trials/involute-simulated-2 --b lab/actuator/trials/involute-prototype-{1,2,3}
+node tools/actuator/compare-friction.ts --a lab/actuator/trials/involute-simulated-2 --b lab/actuator/trials/involute-prototype-{1,2,3}
 ```
 
 - **Weight first.** It should agree with the simulation within a few percent. If not, stop and find out why: nothing else can be trusted.

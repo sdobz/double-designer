@@ -1,6 +1,6 @@
 # Mechanism
 
-The maths of the flexed state. Signatures of the shapes are in [interfaces.md](interfaces.md); why the model looks like this is
+The maths of the flexed state. Signatures of the shapes are in [reducer-interfaces.md](reducer-interfaces.md); why the model looks like this is
 in [architecture.md](architecture.md) § Mechanism model.
 
 ## Motion
@@ -27,7 +27,7 @@ Tooth `k` sits `k - phase` pitches of arc from the major axis. One full turn mov
 
 The coefficients are parameters, computed when a design is bound. The scalar graph sees only `sin`, `mul` and `add`.
 
-## Ellipse helpers: `src/actuator/reducer/flex-path.ts`
+## Ellipse helpers: `src/assemblies/actuator/reducer/flex-path.ts`
 
 ```ts
 interface ArcSeries { readonly toArc: number; readonly toAngle: readonly [number, number, number] }
@@ -47,7 +47,7 @@ accurate to rounding. `speed(t) = hypot(A * sin(t), B * cos(t))`, and the perime
 
 For the baseline, `toArc` is about -0.0140 and `toAngle` about 0.0140, 0.000245 and 0.0000066.
 
-## Flexed shapes: `src/actuator/reducer/flexed.ts`
+## Flexed shapes: `src/assemblies/actuator/reducer/flexed.ts`
 
 ```ts
 export function flexedFlexspline(): Shape;
@@ -91,7 +91,7 @@ points. It reads `A`, `B`, `toAngle1` to `toAngle3`, `phase`, `waveAngleRad` and
 
 Check, worked by hand: at `angleRad` 1.0019, tooth 0 is at (35.5055, -0.5419) and points at -0.0640 rad, give or take 0.001.
 
-## Overlap: `src/sdf/penetration.ts` and `src/actuator/reducer/tooth-overlap.ts`
+## Overlap: `src/sdf/penetration.ts` and `src/assemblies/actuator/reducer/tooth-overlap.ts`
 
 ```ts
 interface Box { readonly x0: number; readonly x1: number; readonly y0: number; readonly y1: number }
@@ -116,9 +116,9 @@ its size is the clearance.
 Every tooth makes the same motion, so tooth 0 stands for all of them, and by symmetry 0 to 90° covers everything.
 Worked by hand from the tooth's leading tip corner: about 0.052 mm at 59°. At 90° a tip faces a tip, 0.414 mm clear.
 
-## Overlap table: `tools/overlap.ts`
+## Overlap table: `tools/actuator/overlap.ts`
 
-`nix develop -c node tools/overlap.ts` reads `lab/actuator/parts/reducer/involute-printed.md` and prints a Markdown table and nothing else. It measures each whole
+`nix develop -c node tools/actuator/overlap.ts` reads `lab/actuator/parts/reducer/involute-printed.md` and prints a Markdown table and nothing else. It measures each whole
 degree of arc angle from 0 to 90. `mm` is the overlap:
 
     | Arc angle from major axis | Overlap in mm |
