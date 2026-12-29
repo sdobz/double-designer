@@ -48,7 +48,7 @@ nix develop -c npx --no-install tsc -p . && nix develop -c npx vitest run src/st
 nix develop -c npx --no-install tsc -p . && rm -rf build/trial && nix develop -c node tools/run-trial.ts lab/procedures/involute-simulated.md build/trial && test -s build/trial/signals.jsonl && test -s build/trial/procedure.md && grep -q '"status": "completed"' build/trial/metadata.json && ! nix develop -c node tools/run-trial.ts lab/procedures/involute-simulated.md build/trial
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 4. The trials and their conclusion
 

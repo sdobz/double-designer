@@ -28,3 +28,14 @@ Next:
 Result: done; log: .ralph/logs/vibes-07-simulated-trials-md--2-the-simulated-actuator--worker-1798506727018.log
 
 ### Done: 2. The simulated actuator
+
+## Task: 3-run-a-trial-from-the-command-line
+
+### Attempt 1: 3. Run a trial from the command line (2026-12-29T01:13)
+- Facts: took `tools/run-trial.ts` verbatim from `prototype/friction-07`; all its imports (`src/lab/*`, `src/strain-wave/simulated-actuator.ts`, `tools/lab-files.ts`) already exist on main after tasks 1–2. Verify exits 0: `completed, 1953 samples in build/trial`; the expected re-run failure is the thrown `Error: build/trial already exists`, which node exits non-zero on, satisfying the final `!` clause. tsc clean. `build/` is uncommitted as the plan says.
+- Dead ends: none.
+- Next: task 4 (take `tools/compare-friction.ts`).
+
+Result: done; log: .ralph/logs/vibes-07-simulated-trials-md--3-run-a-trial-from-the-command-line--worker-1798506824772.log
+
+### Done: 3. Run a trial from the command line
