@@ -24,7 +24,7 @@ It must fail now, and only because the tool is missing.
 mkdir -p build && nix develop -c npx --no-install tsc -p . && ! nix develop -c npx vitest run accept/07 > build/07.log 2>&1 && grep -q "tools/run-trial.ts" build/07.log
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 2. The simulated actuator
 
