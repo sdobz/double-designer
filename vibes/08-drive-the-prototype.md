@@ -38,7 +38,7 @@ mkdir -p build && nix develop -c npx --no-install tsc -p . && ! nix develop -c n
 python3 tools/test_odrive_bridge.py && grep -q "__pycache__" .gitignore
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 3. Use it from the runner
 

@@ -1,5 +1,5 @@
 node_modules/
 dist/
 build/
-__pycache__/
 .direnv/
+__pycache__/

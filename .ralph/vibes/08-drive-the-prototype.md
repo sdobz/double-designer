@@ -14,3 +14,19 @@ Facts:
 Result: done; log: .ralph/logs/vibes-08-drive-the-prototype-md--1-acceptance-test--worker-1798507229720.log
 
 ### Done: 1. Acceptance test
+
+## Task: 2-the-bridge-and-its-stand-in
+
+### Attempt 1: 2. The bridge and its stand-in (2026-12-29T01:22)
+
+Facts:
+- Took `tools/odrive_bridge.py`, `tools/fake_odrive.py`, `tools/test_odrive_bridge.py` verbatim via `git show prototype/friction:... > ...` (all `diff -q` identical to the branch).
+- Took the prototype `.gitignore` verbatim too; it differed from main only in the line order of `.direnv/` vs `__pycache__/` (both contain `__pycache__/`).
+- All five docstring promises of `odrive_bridge.py` hold: one-JSON-line in/out via `serve()`; start/step return a reading and stop returns null; `serve`'s `except` calls `bridge.stop()` before answering `{"error": ...}`; `finally: bridge.stop()` covers end of input; `start` arms the ODrive watchdog (0.5 s) and each `step` re-feeds it. Each is covered by one of the 7 unit tests.
+- `python3 tools/test_odrive_bridge.py`: 7 tests OK. Full Verify exits 0.
+- Dead ends: none.
+- Next: task 3 — take `tools/bridge-driver.ts` and `tools/run-trial.ts` from the prototype; `run-trial.ts` must gain prototypes and `--fake-drive`.
+
+Result: done; log: .ralph/logs/vibes-08-drive-the-prototype-md--2-the-bridge-and-its-stand-in--worker-1798507322388.log
+
+### Done: 2. The bridge and its stand-in
