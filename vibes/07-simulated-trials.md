@@ -86,4 +86,4 @@ No new features.
 tools/check && grep -q "run-trial" README.md && grep -q "friction.md" README.md && grep -qi "conclusions" .ralph/LESSONS.md
 ```
 
-- [ ] Done
+- [x] Done

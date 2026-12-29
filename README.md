@@ -11,6 +11,9 @@ A browser tool for looking at, and then designing, strain wave gear teeth. Shape
 - [docs/baseline.md](docs/baseline.md): the existing design we validate against
 - [docs/flex-spline-geometry.md](docs/flex-spline-geometry.md): what a new tooth and cup must do, and the proposed shape
 - [docs/milestones.md](docs/milestones.md): the development arc
+- [docs/manufacturing-workflow.md](docs/manufacturing-workflow.md): the words, and the loop of building real reducers
+- [docs/friction.md](docs/friction.md): how the simulation and the study work out a reducer's friction
+- [lab/](lab/README.md): the lab — procedures, trials and conclusions, kept as flat files
 
 ## Run it
 
@@ -20,3 +23,17 @@ nix develop -c npm run dev
 ```
 
 `tools/check` typechecks and runs the unit, acceptance and lint steps. In the browser: drag a circle to move it, drag the background to pan, and scroll to zoom.
+
+## Trials
+
+A trial runs a procedure on the machine and writes a folder, which is never overwritten: delete the folder to run it again.
+
+```bash
+nix develop -c node tools/run-trial.ts lab/procedures/involute-simulated.md lab/trials/involute-simulated
+```
+
+The study compares trials and prints a conclusion to standard output:
+
+```bash
+nix develop -c node tools/compare-friction.ts --a lab/trials/half-path-simulated --b lab/trials/involute-simulated > lab/conclusions/tooth-friction-simulated.md
+```

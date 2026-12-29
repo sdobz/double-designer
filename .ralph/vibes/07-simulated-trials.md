@@ -52,3 +52,16 @@ Result: done (tsc clean, accept/07 4/4 passed).
 Result: done; log: .ralph/logs/vibes-07-simulated-trials-md--4-the-trials-and-their-conclusion--worker-1798506899096.log
 
 ### Done: 4. The trials and their conclusion
+
+## Task: 5-consolidate-and-accept
+
+### Attempt 1: 5. Consolidate and accept (2026-12-29T01:16)
+
+- Facts: `git diff prototype/friction-07 -- src tools lab/procedures lab/conclusions accept/07` is empty (code taken as-is). docs/friction.md § The machine and § The study match the code (ratio 37 = 74/(74-72), weight 0.1061 N·m at pivot 10 in, 5° margins, angle-averaged torque, 2 SE rule).
+- Facts: committed `tools/__pycache__/extract-outlines.cpython-314.pyc` was junk; removed it and added `__pycache__/` to .gitignore.
+- Facts: README.md got docs/manufacturing-workflow.md, docs/friction.md and lab/ in the list plus a Trials section with the run-trial and compare-friction commands; LESSONS.md got the generated lab/ line.
+- Next: `tools/check` running in the background (log .ralph/logs/check07.log); tick line 89 when it passes.
+
+Result: done; log: .ralph/logs/vibes-07-simulated-trials-md--5-consolidate-and-accept--worker-1798506982211.log
+
+### Done: 5. Consolidate and accept

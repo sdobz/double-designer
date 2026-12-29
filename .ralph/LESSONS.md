@@ -5,6 +5,7 @@ Facts every task should know. Prefer a check or a doc; keep this under 4 KB.
 ## Checks and tools
 - `tools/check` runs everything (types, unit tests, dependency direction, unused exports, acceptance) and enters the nix shell itself. Partial checks miss failures: run it before finishing. An export used by no other file fails it (`tools/**` counts as a user).
 - Generated data (including the overlap table in `docs/baseline.md`): if the output is wrong, fix the script and regenerate. Never edit the output by hand.
+- Trials and conclusions in `lab/` are generated. If the simulation changes on purpose, delete and regenerate them.
 - Nix flakes: write `outputs = { nixpkgs, ... }:`. The local Nix passes `self`, so a bare `{ nixpkgs }:` fails to evaluate.
 - `nix develop -c node --input-type=module -e ...` resolves relative imports against `$HOME`; write a script file in the repo instead (node runs `.ts` directly there).
 
