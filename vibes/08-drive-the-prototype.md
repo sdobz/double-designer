@@ -25,7 +25,7 @@ It must fail now, and only because the bridge is missing.
 mkdir -p build && nix develop -c npx --no-install tsc -p . && ! nix develop -c npx vitest run accept/08 > build/08.log 2>&1 && grep -q "test_odrive_bridge.py" build/08.log
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 2. The bridge and its stand-in
 
