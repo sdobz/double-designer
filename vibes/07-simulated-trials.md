@@ -36,7 +36,7 @@ mkdir -p build && nix develop -c npx --no-install tsc -p . && ! nix develop -c n
 nix develop -c npx --no-install tsc -p . && nix develop -c npx vitest run src/strain-wave/simulated-actuator.test.ts
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 3. Run a trial from the command line
 

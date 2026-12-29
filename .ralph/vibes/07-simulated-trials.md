@@ -11,3 +11,20 @@
 Result: done; log: .ralph/logs/vibes-07-simulated-trials-md--1-acceptance-test--worker-1798506662352.log
 
 ### Done: 1. Acceptance test
+
+## Task: 2-the-simulated-actuator
+
+### Attempt 1: 2. The simulated actuator (2026-12-29T01:12)
+
+Facts:
+- Took both files verbatim from `prototype/friction-07` (`git show ... > PATH`); nothing in `src/strain-wave` needed first.
+- Code matches `docs/friction.md` § The machine: 0.5 ms steps (`STEP_S`), PI loop with ODrive gains per output turn, load `weight*(pivot-balance)*cos(angle)/ratio`, ratio `ringTeeth/(ringTeeth-teeth)` = 37 for 72 teeth, drag = `otherDragNm` + tooth loss interpolated over 10 load steps, holds at rest, never reverses.
+- Deps (`src/lab/channels.ts`, `driver.ts`, `markdown.ts`, `configuration.ts`, `tooth-friction.ts`) are identical on main and the branch; `src/lab` differs only in files already present.
+- Verify passes: tsc clean, vitest 4/4 in `src/strain-wave/simulated-actuator.test.ts`.
+
+Next:
+- Task 3: take `tools/run-trial.ts` from the branch.
+
+Result: done; log: .ralph/logs/vibes-07-simulated-trials-md--2-the-simulated-actuator--worker-1798506727018.log
+
+### Done: 2. The simulated actuator
