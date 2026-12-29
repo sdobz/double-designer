@@ -41,7 +41,7 @@ for (const name of ['involute-printed', 'half-path-swap']) {
 "
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 3. Contact and friction
 
