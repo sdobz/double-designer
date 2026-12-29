@@ -36,3 +36,14 @@ Result: done; log: .ralph/logs/vibes-06-tooth-friction-md--2-a-configuration-as-
 Result: done; log: .ralph/logs/vibes-06-tooth-friction-md--3-contact-and-friction--worker-1798503025953.log
 
 ### Done: 3. Contact and friction
+
+## Task: 4-test-them
+
+### Attempt 1: 4. Test them (2026-12-29T00:14)
+- Facts: `src/strain-wave/tooth-friction.test.ts` taken verbatim from `prototype/friction` (6 `it(` tests: overlap agreement, symmetry, no-load drag, load growth, load too great, unknown design). `git diff prototype/friction -- src/strain-wave/tooth-contact.ts src/strain-wave/tooth-friction.ts src/strain-wave/configuration.ts tools/tooth-friction.ts` is empty, so no code fixes were needed. Verify exits 0: `nix develop -c npx vitest run src/strain-wave/tooth-friction.test.ts` → 6 passed (6). Task 3's record says `tools/check` was already CHECK PASS.
+- Dead ends: none.
+- Next: task 5 — consolidate: check docs describe the code, review the git diff vs `prototype/friction`, run `tools/check`.
+
+Result: done; log: .ralph/logs/vibes-06-tooth-friction-md--4-test-them--worker-1798503275132.log
+
+### Done: 4. Test them

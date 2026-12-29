@@ -67,7 +67,7 @@ nix develop -c npx --no-install tsc -p . && nix develop -c npx vitest run accept
 nix develop -c npx vitest run src/strain-wave/tooth-friction.test.ts
 ```
 
-- [ ] Done
+- [x] Done
 
 ### 5. Consolidate and accept
 
